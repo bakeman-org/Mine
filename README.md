@@ -29,6 +29,16 @@ clip split at the playhead, and the 1080p H.264 MP4 export settings.
 | --- | --- | --- |
 | [![Jianying editor and timeline](docs/media/jianying-editor-2x.png)](docs/media/jianying-editor-2x.png) | [![Two clips after a timeline split](docs/media/jianying-timeline-split.png)](docs/media/jianying-timeline-split.png) | [![Jianying 1080p MP4 export settings](docs/media/jianying-export-mp4-2x.png)](docs/media/jianying-export-mp4-2x.png) |
 
+### x86_64 VLC · Intel 版
+
+The original macOS x86_64 build of VLC 3.0.24 playing a synthetic H.264 test
+clip through Mine on x86_64 Linux. This capture uses a KWin session at 2×
+scale and Intel VAAPI hardware decoding.
+
+| Early playback · 0.750 s | Mid-playback · 4.125 s |
+| --- | --- |
+| [![x86_64 VLC playing the test clip at 0.750 seconds](docs/media/vlc-x86_64-playback-start.png)](docs/media/vlc-x86_64-playback-start.png) | [![x86_64 VLC playing the test clip at 4.125 seconds](docs/media/vlc-x86_64-playback.png)](docs/media/vlc-x86_64-playback.png) |
+
 ### ARM64 VLC
 
 The original ARM64 VLC 3.0.24 player running through Mine, with Intel VAAPI
