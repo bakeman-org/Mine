@@ -17,6 +17,12 @@ testing on x86_64 Linux. The release handoff explains supported paths, build
 requirements, validation results and remaining compatibility gaps.
 [中文交接报告](docs/HANDOFF.zh-CN.md)
 
+## Architecture
+
+![Mine loads macOS Mach-O applications on x86_64 Linux. It executes x86_64 code directly and runs ARM64 code through its interpreter and JIT. Guest libraries and Darwin ABI adapters connect both paths to Linux services.](docs/media/mine-runtime-architecture.png)
+
+[Runtime architecture and ABI boundaries](docs/architecture.md) · [Editable SVG](docs/media/mine-runtime-architecture.svg)
+
 ## Demonstrations
 
 ### Jianying 11.8 · 剪映

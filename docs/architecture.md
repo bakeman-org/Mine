@@ -1,4 +1,21 @@
-# M0/M1 implementation boundaries
+# Mine architecture
+
+## Runtime overview
+
+![Mine runtime architecture from Mach-O loading through x86_64 native execution and ARM64 translation to Linux backends](media/mine-runtime-architecture.png)
+
+The Linux `mine` launcher selects a Mach-O architecture. The shared loader
+loads the application and its architecture-matched guest libraries. The
+x86_64 path executes guest instructions directly. The ARM64 path uses a
+checked interpreter and translates hot blocks to x86_64 machine code.
+
+Guest libraries use `libHost` and other host adapters for Linux services.
+The dashed paths show direct guest system calls. x86_64 `syscall` uses SUD
+or ptrace, while ARM64 `SVC` is handled inside the translation runtime.
+The headers and link interfaces in `sdk/` are build inputs for guest
+libraries and probes.
+
+[Editable diagram source](media/mine-runtime-architecture.svg)
 
 ## Two executable formats
 
