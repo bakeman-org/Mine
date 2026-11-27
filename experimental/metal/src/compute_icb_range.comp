@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: MIT
+#version 450
+layout(local_size_x=64) in;
+
+layout(std430,set=0,binding=0) readonly buffer Range { uint words[]; } rangeBuffer;
+layout(std430,set=0,binding=1) readonly buffer Commands { uvec4 entries[]; } commands;
+layout(std430,set=0,binding=2) writeonly buffer Arguments { uint words[]; } arguments;
+layout(push_constant) uniform Selection {
+    uint recordCount;
+    uint rangeWordOffset;
+    uint commandCapacity;
+} selection;
+
+void main() {
+    uint record=gl_GlobalInvocationID.x;
+    if (record>=selection.recordCount) return;
+    uint first=rangeBuffer.words[selection.rangeWordOffset];
+    uint count=rangeBuffer.words[selection.rangeWordOffset+1];
+    uvec4 entry=commands.entries[record];
+    // Check the complete range without overflowing a 32-bit end index.
+    bool valid=first<=selection.commandCapacity && count<=selection.commandCapacity-first && count<=0x4000u;
+    bool selected=valid && entry.w>=first && entry.w-first<count;
+    uvec3 groups=selected ? entry.xyz : uvec3(0);
+    uint offset=3*record;
+    arguments.words[offset]=groups.x;
+    arguments.words[offset+1]=groups.y;
+    arguments.words[offset+2]=groups.z;
+}

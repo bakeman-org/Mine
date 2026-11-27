@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "component": "llvm-libcxxabi",
+  "output": "runtime/usr/lib/libc++abi.dylib",
+  "install_name": "/usr/lib/libc++abi.dylib",
+  "sources": [
+    "src/cxa_aux_runtime.cpp", "src/cxa_default_handlers.cpp", "src/cxa_demangle.cpp",
+    "src/cxa_exception_storage.cpp", "src/cxa_guard.cpp", "src/cxa_handlers.cpp",
+    "src/cxa_vector.cpp", "src/cxa_virtual.cpp", "src/stdlib_exception.cpp",
+    "src/stdlib_stdexcept.cpp", "src/stdlib_typeinfo.cpp", "src/abort_message.cpp",
+    "src/fallback_malloc.cpp", "src/private_typeinfo.cpp", "src/stdlib_new_delete.cpp",
+    "src/cxa_exception.cpp", "src/cxa_personality.cpp"
+  ],
+  "flags": [
+    "-std=c++23", "-O2", "-funwind-tables", "-fexceptions", "-frtti",
+    "-fsized-deallocation", "-D_LIBCXXABI_BUILDING_LIBRARY", "-D_LIBCPP_BUILDING_LIBRARY",
+    "-D_LIBCXXABI_FORGIVING_DYNAMIC_CAST", "-DNDEBUG"
+  ],
+  "notes": [
+    "The source set and C++23 language mode follow upstream libcxxabi/src/CMakeLists.txt for Apple with exceptions, threads and new/delete enabled.",
+    "No no-exception substitute, host C++ ABI, proprietary SDK or unresolved-symbol fallback is used.",
+    "Follow the upstream Apple cache for dynamic_cast. Retry by name only when the initial search detects an inconsistent RTTI hierarchy."
+  ]
+}

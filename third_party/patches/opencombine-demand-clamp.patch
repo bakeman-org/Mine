@@ -1,0 +1,20 @@
+--- a/Sources/OpenCombine/Subscribers/Subscribers.Demand.swift
++++ b/Sources/OpenCombine/Subscribers/Subscribers.Demand.swift
+@@ -156,7 +156,7 @@
+                     let lhsValue: Int = numericCast(lhs.rawValue)
+                     let rhsValue: Int = numericCast(rhs.rawValue)
+                     let r = lhsValue.subtractingReportingOverflow(rhsValue)
+-                    if r.overflow {
++                    if r.overflow || r.partialValue < 0 {
+                         return .max(0)
+                     } else {
+                         return .max(r.partialValue)
+@@ -190,7 +190,7 @@
+             } else {
+                 let lhsValue: Int = numericCast(lhs.rawValue)
+                 let r = lhsValue.subtractingReportingOverflow(rhs)
+-                if r.overflow {
++                if r.overflow || r.partialValue < 0 {
+                     return .max(0)
+                 } else {
+                     return .max(r.partialValue)

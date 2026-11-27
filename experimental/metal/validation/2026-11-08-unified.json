@@ -1,0 +1,641 @@
+{
+  "schema": 1,
+  "date": "2026-11-08",
+  "status": "unified Release / CTest / install / installed C consumer passed",
+  "scope": "standalone experimental/metal only, not default Mine runtime or full application compatibility",
+  "build": {
+    "exit": 0,
+    "type": "Release",
+    "sources_unchanged_during_build_test_install": true
+  },
+  "ctest": {
+    "passed": 11,
+    "total": 11,
+    "skipped": 0,
+    "suite": [
+      "metal_air_semantics",
+      "metal_metallib_semantics",
+      "metal_msl_semantics",
+      "metal_msl_graphics",
+      "metal_msl_graphics_constants",
+      "metal_vulkan_compute",
+      "metal_metallib_compute",
+      "metal_metallib_second_kernel",
+      "metal_vulkan_storage_image",
+      "metal_vulkan_constant_fp",
+      "metal_vulkan_shared_merge"
+    ],
+    "observed_validation_error_strings": 0
+  },
+  "own_semantics": {
+    "AIR_compiler_checks": 65,
+    "metallib_checks": 56,
+    "buffer_runtime_checks_each_of_three": 6256,
+    "storage_image_checks": 7233,
+    "AS2_FP_checks": 687,
+    "CFG_checks": 2387,
+    "MSL_compiler_checks": 47,
+    "MSL_gpu_cases": 2,
+    "MSL_gpu_checks_each": 49,
+    "MSL_pixels_each": 4096,
+    "MSL_max_channel_error": 0,
+    "device": "Intel(R) Iris(R) Xe Graphics (ADL GT2)",
+    "vendor": 32902,
+    "device_id": 18086,
+    "original_application_shader_executed": false
+  },
+  "installed_C_consumer": {
+    "exit": 0,
+    "headers": [
+      "mine_air.h",
+      "mine_metallib.h",
+      "mine_vk.h",
+      "mine_msl.h"
+    ],
+    "binding_resource_ABIs": [
+      24,
+      40,
+      32
+    ],
+    "options_metrics_MSL_ABIs": [
+      16,
+      32
+    ],
+    "modules_outlive_libraries": true
+  },
+  "C_exports": {
+    "mine_air": 13,
+    "mine_metallib": 8,
+    "mine_vk": 17,
+    "mine_msl": 12,
+    "only_mine_prefix": true
+  },
+  "implementation": {
+    "AIR": "own AIR metadata/SSA mapping, generic LLVM parser/analysis/function/CFG helpers, SPIRV-Tools validation",
+    "MSL": "own lexer/parser/typed AST and direct binary SPIR-V, no LLVM/glslang compiler/Metal translator link",
+    "src_air_sha256": "06fb3971c8ce7a86fb82e8aced9f830a7c15b963af5b10556da9c2e27cd9b8b7",
+    "src_msl_sha256": "044dbf2726623ee31b22c3052c5888e88ffbe4ea0a09f0344c0f2955cf3f9471",
+    "license": "MIT project code; LLVM Apache-2.0 WITH LLVM-exception; SPIRV-Tools Apache-2.0; enums MIT; Vulkan headers Apache-2.0 OR MIT"
+  },
+  "previous_private_readonly_original_AIR_inventory": {
+    "files": 50,
+    "compute_entries": 122,
+    "prepared_records": 30,
+    "prepared_unique_payloads": 22,
+    "lowered_records": 1,
+    "lowered_unique_payloads": 1,
+    "original_shader_GPU_executed": false,
+    "body_bitcode_or_SPV_copied_into_source_fixtures": false
+  },
+  "phase_measurement": {
+    "scope": "same authored VS+FS pair; compiler API clocks only, no GPU/application latency",
+    "context": "Root main build/CTest/install complete; static snapshots see no listed compiler/test processes. Not an exclusive/isolated OS run; user/GUI/background services may execute.",
+    "first_request_in_process": {
+      "wall_ns": 547003,
+      "parse_charge_ns": 73898,
+      "lower_emit_ns": 20569,
+      "validate_ns": 447192,
+      "cache_hits": 0
+    },
+    "pairs_each_mode": 32,
+    "fresh_library_median_ns": {
+      "wall_ns": 161857.5,
+      "parse_charge_ns": 24096.0,
+      "lower_emit_ns": 6265.5,
+      "validate_ns": 128099.5
+    },
+    "cached_library_median_ns": {
+      "wall_ns": 191.5,
+      "parse_charge_ns": 0.0,
+      "lower_emit_ns": 0.0,
+      "validate_ns": 0.0
+    },
+    "byte_identity_checks": 128,
+    "shared_storage_checks": 64,
+    "peak_rss_kib": 16140,
+    "all_samples_retained": true,
+    "first_overlap_record_preserved": "msl-phase-benchmark-raw.json",
+    "limits": "compiler API for this same VS+FS pair only; not shader execution/app timing or a speed comparison with other translators",
+    "samples": [
+      {
+        "fresh_library": {
+          "wall_ns": 339805,
+          "parse_charge_ns": 56861,
+          "lower_emit_ns": 13367,
+          "validate_ns": 267562,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 644,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 342329,
+          "parse_charge_ns": 63729,
+          "lower_emit_ns": 14988,
+          "validate_ns": 261860,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 493,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 284404,
+          "parse_charge_ns": 39025,
+          "lower_emit_ns": 13135,
+          "validate_ns": 230418,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 366,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 271877,
+          "parse_charge_ns": 32199,
+          "lower_emit_ns": 12384,
+          "validate_ns": 225646,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 230,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 268808,
+          "parse_charge_ns": 32008,
+          "lower_emit_ns": 12092,
+          "validate_ns": 223056,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 397,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 277872,
+          "parse_charge_ns": 32105,
+          "lower_emit_ns": 17962,
+          "validate_ns": 226130,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 214,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 267291,
+          "parse_charge_ns": 31922,
+          "lower_emit_ns": 12136,
+          "validate_ns": 221587,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 376,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 265802,
+          "parse_charge_ns": 31843,
+          "lower_emit_ns": 12001,
+          "validate_ns": 220391,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 179,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 263844,
+          "parse_charge_ns": 31925,
+          "lower_emit_ns": 11753,
+          "validate_ns": 218528,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 370,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 276130,
+          "parse_charge_ns": 31498,
+          "lower_emit_ns": 11843,
+          "validate_ns": 231122,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 218,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 261959,
+          "parse_charge_ns": 31613,
+          "lower_emit_ns": 11666,
+          "validate_ns": 216959,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 366,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 259527,
+          "parse_charge_ns": 31001,
+          "lower_emit_ns": 11815,
+          "validate_ns": 215121,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 208,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 265598,
+          "parse_charge_ns": 30661,
+          "lower_emit_ns": 11798,
+          "validate_ns": 216885,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 398,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 316411,
+          "parse_charge_ns": 32669,
+          "lower_emit_ns": 15254,
+          "validate_ns": 266051,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 215,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 166324,
+          "parse_charge_ns": 30934,
+          "lower_emit_ns": 7566,
+          "validate_ns": 126960,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 264,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 150874,
+          "parse_charge_ns": 21767,
+          "lower_emit_ns": 6483,
+          "validate_ns": 122071,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 115,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 146830,
+          "parse_charge_ns": 25331,
+          "lower_emit_ns": 5193,
+          "validate_ns": 115730,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 222,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 141905,
+          "parse_charge_ns": 22861,
+          "lower_emit_ns": 5756,
+          "validate_ns": 112757,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 169,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 157391,
+          "parse_charge_ns": 21565,
+          "lower_emit_ns": 6048,
+          "validate_ns": 129239,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 198,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 130342,
+          "parse_charge_ns": 19558,
+          "lower_emit_ns": 4892,
+          "validate_ns": 105444,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 156,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 126250,
+          "parse_charge_ns": 18718,
+          "lower_emit_ns": 4445,
+          "validate_ns": 102611,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 142,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 122155,
+          "parse_charge_ns": 18478,
+          "lower_emit_ns": 4479,
+          "validate_ns": 98771,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 118,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 126264,
+          "parse_charge_ns": 18333,
+          "lower_emit_ns": 4389,
+          "validate_ns": 103074,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 185,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 131860,
+          "parse_charge_ns": 20175,
+          "lower_emit_ns": 4871,
+          "validate_ns": 106326,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 141,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 124796,
+          "parse_charge_ns": 18860,
+          "lower_emit_ns": 4531,
+          "validate_ns": 100891,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 136,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 121973,
+          "parse_charge_ns": 18056,
+          "lower_emit_ns": 4263,
+          "validate_ns": 99150,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 118,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 148016,
+          "parse_charge_ns": 17547,
+          "lower_emit_ns": 4328,
+          "validate_ns": 125585,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 154,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 186361,
+          "parse_charge_ns": 17648,
+          "lower_emit_ns": 5245,
+          "validate_ns": 162890,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 121,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 150278,
+          "parse_charge_ns": 21662,
+          "lower_emit_ns": 5898,
+          "validate_ns": 122178,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 139,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 122514,
+          "parse_charge_ns": 17531,
+          "lower_emit_ns": 4333,
+          "validate_ns": 100195,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 125,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 148274,
+          "parse_charge_ns": 17294,
+          "lower_emit_ns": 4370,
+          "validate_ns": 126090,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 153,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      },
+      {
+        "fresh_library": {
+          "wall_ns": 150396,
+          "parse_charge_ns": 22192,
+          "lower_emit_ns": 6047,
+          "validate_ns": 121617,
+          "cache_hits": 0
+        },
+        "cached_library": {
+          "wall_ns": 160,
+          "parse_charge_ns": 0,
+          "lower_emit_ns": 0,
+          "validate_ns": 0,
+          "cache_hits": 2
+        }
+      }
+    ],
+    "first_overlapped_run": "Preserved separately in work evidence, not selected as quiet-after result; both runs retain all 32 pairs."
+  },
+  "limits": [
+    "Restricted AIR and MSL subsets; no general shader translator support claim",
+    "No Metal.framework/ObjC runtime or CAMetalLayer/Wayland presentation integrated here",
+    "No comparison against other translators or whole-app speed claim",
+    "Earlier validation JSON files are historical records, retained without overwrite"
+  ]
+}

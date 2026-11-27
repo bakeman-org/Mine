@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "component": "llvm-compiler-rt-c-personality",
+  "sources": [
+    "lib/builtins/gcc_personality_v0.c",
+    "lib/builtins/int_util.c"
+  ],
+  "flags": [
+    "-std=c11",
+    "-O2"
+  ],
+  "notes": [
+    "Unmodified LLVM C cleanup personality, linked into libSystem after libunwind is built; used by C exception cleanup tables."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "scope": "Complete historical official Swift5 _CFObject protocol/default methods calling real normal CFHash/CFEqual, not the complete modern CoreFoundation SDK overlay.",
+  "upstream": {
+    "repository": "https://github.com/swiftlang/swift",
+    "tag": "swift-5.0-RELEASE",
+    "license": "Apache-2.0 WITH Swift-exception",
+    "source_path": "stdlib/public/SDK/CoreFoundation/CoreFoundation.swift",
+    "source_sha256": "345adea0d76e45c97c11e270436cecf74b85695865c62f5e56d99514b57a11f0"
+  },
+  "licenses": [
+    {
+      "path": "third_party/licenses/swift-LICENSE.txt",
+      "sha256": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55"
+    }
+  ],
+  "shared_inputs": [],
+  "overlays": {
+    "CoreFoundation": {
+      "source": {
+        "path": "src/runtime/swift/CoreFoundation.swift",
+        "sha256": "8a7137a0d8affbea6defe4c9129f102eb6c5f0f8e1e04ccb60d35a65763592f9"
+      },
+      "adaptations": [
+        "Only compare the UInt8 Boolean CFEqual result with zero. Preserve upstream class-constrained protocol, hashValue, hash(into:), and equality signatures and actual calls.",
+        "Reuse normal Mine CFRuntime CFHash and CFEqual implementations; no duplicate C runtime/library and no force-load-only placeholder.",
+        "Re-export the existing genuine source-built CoreGraphics nominal CGFloat implementation for observed original two-level SwiftCF binds; never duplicate or rename that type. The normal target requires MINE_BUILD_SWIFT_FOUNDATION and depends on mine_swift_coregraphics."
+      ]
+    }
+  }
+}

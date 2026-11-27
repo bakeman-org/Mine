@@ -1,0 +1,82 @@
+{
+  "schema": "mine-own-metal-storage-image-validation-v1",
+  "date": "2026-11-08",
+  "scope": "standalone experimental/metal; not enabled in the default Mine runtime; no Metal.framework/Jianying execution claim",
+  "public_build": {
+    "configuration": "Release",
+    "configure_exit": 0,
+    "build_exit": 0,
+    "build_elapsed_seconds": 8.767433794,
+    "ctest_exit": 0,
+    "ctest_passed": 6,
+    "ctest_total": 6,
+    "ctest_skipped": 0,
+    "install_exit": 0
+  },
+  "checks": {
+    "air": 65,
+    "metallib": 56,
+    "legacy_buffer_runtime_per_case": 6256,
+    "new_storage_image": 7233,
+    "installed_storage_image": 7233
+  },
+  "gpu": {
+    "name": "Intel(R) Iris(R) Xe Graphics (ADL GT2)",
+    "vendor": 32902,
+    "device": 18086,
+    "ICD": "intel_icd.json",
+    "synchronization_validation_errors": 0
+  },
+  "storage_image": {
+    "required_format": "RGBA32Float",
+    "dimensions": [
+      23,
+      13
+    ],
+    "active_rectangle": [
+      19,
+      11
+    ],
+    "guard_pixels": 90,
+    "bitwise_cpu_comparison": true,
+    "raw_war_waw_barriers": 4,
+    "retained_resources_after_handle_destruction": true,
+    "explicit_staging_copies": true,
+    "zero_copy_claim": false
+  },
+  "compatibility": {
+    "legacy_binding_bytes": 24,
+    "resource_record_bytes": 40,
+    "buffer_set": 0,
+    "texture_set": 1,
+    "installed_c_consumer_exit": 0,
+    "defined_exports_only_mine_prefix": true
+  },
+  "actual_original_application": {
+    "readonly_metallib_files": 50,
+    "compute_records": 122,
+    "graphics_records": 44,
+    "AIR_prepare_success": 0,
+    "lowerer_success": 0,
+    "shader_bodies_copied": false
+  },
+  "unsupported": [
+    "other pixel formats",
+    "samplers/filtering",
+    "half/integer textures",
+    "array/multisampled textures",
+    "unobserved control marker modes",
+    "fast-math flags",
+    "graphics stages"
+  ],
+  "historical_benchmarks_rerun": false,
+  "private_freeze_sha256": "f1c9214d623ffbc846dee55d87cf38a26166aed513bef2b53b8ba8dea31d8b86",
+  "source_patch_sha256": "81fa7bfe7a06ef552d372cc637ff3d5b1c7322b65edf35a1229e873cf329d856",
+  "formal_patch_sha256": "3cbca551ad568c84a841a446cbe7ed46b1bda4a81e2a4bad0a8e3b7d6abd7c60",
+  "raw_evidence_directory": "work/metal-texture-release-private",
+  "installed_library_sha256": {
+    "libmine_air.so": "86c6f492eb4ee9fc8e6ceb897e69ea59008722d75fd12199525ade5711ecca8d",
+    "libmine_metallib.so": "529a66d99f64ea654f4477a27c54b0e1eef6f5275b61eb1f85d70094a689ac49",
+    "libmine_vk.so": "b53c2c75f16737ccefefb549fa4139abf7b432e0b222f2e0a14a16c7e7be6fb4"
+  }
+}

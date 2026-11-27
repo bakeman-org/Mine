@@ -1,0 +1,29 @@
+{
+  "component": "nv-codec-headers",
+  "version": "n12.1.14.0",
+  "full_archive": true,
+  "required_source_files": [
+    ".gitignore",
+    "Makefile",
+    "README",
+    "ffnvcodec.pc.in",
+    "include/ffnvcodec/dynlink_cuda.h",
+    "include/ffnvcodec/dynlink_cuviddec.h",
+    "include/ffnvcodec/dynlink_loader.h",
+    "include/ffnvcodec/dynlink_nvcuvid.h",
+    "include/ffnvcodec/nvEncodeAPI.h"
+  ],
+  "source_sha256": {
+    ".gitignore": "6d8389a0bc56fd8574a5b472203b4f0fdf7cc258aa8cf65038fbed9228e0679f",
+    "Makefile": "050fc2231bd2b523adc758efb3cbfb1a290fa84e1acc7e321b63c0344a9631d0",
+    "README": "92377c5ff66665659ca83cca6b6e4797d380c4e18a587a2a310ebe53bbf9332f",
+    "ffnvcodec.pc.in": "86fa12fa55089a287da06f27bc4aa8aa455e7e462b6f4924cbe9390cacdd6d7c",
+    "include/ffnvcodec/dynlink_cuda.h": "2c74cf9b0ace0503ca18d2c43645d6cb1ec0dd7ea7163f7880bba5141586f275",
+    "include/ffnvcodec/dynlink_cuviddec.h": "583811de4cfb34468bc39070c0db6c67e832e48c9a4496208b4cf1a7d013aedc",
+    "include/ffnvcodec/dynlink_loader.h": "307713c9e46ab1d3fcb9c456dde8da2967a11003d951cd0efdf1329678ff0934",
+    "include/ffnvcodec/dynlink_nvcuvid.h": "59790155910c3556720107385607154205983ad35c5395fcd1cb01af6673a803",
+    "include/ffnvcodec/nvEncodeAPI.h": "dbdaa8bcbc2b9325bd24bc68b36170a8432411518040e8d4c8421608cf217425"
+  },
+  "license": "MIT",
+  "scope": "FFmpeg NVENC compile-time API headers only; NVIDIA driver remains an external runtime dependency, not redistributed."
+}

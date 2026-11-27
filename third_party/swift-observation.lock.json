@@ -1,0 +1,31 @@
+{
+  "scope": "Official Swift Observation registrar, access tracking, one-shot notifications, SwiftUI tracking SPI and native lock/TLS support. Five Swift and two C++ files are unmodified.",
+  "repository": "https://github.com/swiftlang/swift",
+  "revision": "swift-6.0.3-RELEASE",
+  "archive_sha256": "eef9f312d00540cfabc35cb1da9221dd15d3aaca546497a14f29a641ee6484e3",
+  "source_directory": "swift-swift-6.0.3-RELEASE",
+  "host_directory": "swift-6.0.3-RELEASE-ubuntu22.04",
+  "license": "Apache-2.0 WITH Swift-exception",
+  "swift_sources": [
+    "Locking.swift",
+    "Observable.swift",
+    "ObservationRegistrar.swift",
+    "ObservationTracking.swift",
+    "ThreadLocal.swift"
+  ],
+  "native_sources": [
+    "Locking.cpp",
+    "ThreadLocal.cpp"
+  ],
+  "files": {
+    "LICENSE.txt": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55",
+    "stdlib/public/Observation/Sources/Observation/Locking.cpp": "ea1448b16b2f57a619d00506e85628285607d8f2f70ad05b3c2c343f377761ec",
+    "stdlib/public/Observation/Sources/Observation/Locking.swift": "a679f8ccd75265030d6cd28b81cb49e810bc97e8d9c42c78626cce7c3ea66b2d",
+    "stdlib/public/Observation/Sources/Observation/Observable.swift": "c73375c60f1630591978ab44b1d307465557a9aee331c262e400ab7a3f644ab1",
+    "stdlib/public/Observation/Sources/Observation/ObservationRegistrar.swift": "3260fe9c41fd903810f00ebc587b5aef9c4125c783562bb72288ac7c06434e73",
+    "stdlib/public/Observation/Sources/Observation/ObservationTracking.swift": "55d96c0732212825b751dc20040a147b2e33265d5ca4ae0ef827785d6ff486bc",
+    "stdlib/public/Observation/Sources/Observation/ThreadLocal.cpp": "c4c960a073a357c5145e1a3e83d5b90579adf825ac7e19f5dbee3a869c392a47",
+    "stdlib/public/Observation/Sources/Observation/ThreadLocal.swift": "f597674fe55b4ddc3d22a6cab27e25baffb06c7fbe403cd686af74be615a5757",
+    "utils/availability-macros.def": "9fcf808ddf842c6fbb450ec501ef277078c64211d46c2b9d9dba1af15d136e3c"
+  }
+}

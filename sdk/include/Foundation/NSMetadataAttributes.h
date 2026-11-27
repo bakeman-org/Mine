@@ -1,0 +1,17 @@
+/* SPDX-License-Identifier: MIT */
+#pragma once
+#import <Foundation/NSString.h>
+
+FOUNDATION_EXPORT NSString *const NSMetadataItemFSNameKey, *const NSMetadataItemDisplayNameKey;
+FOUNDATION_EXPORT NSString *const NSMetadataItemURLKey, *const NSMetadataItemPathKey, *const NSMetadataItemFSSizeKey;
+FOUNDATION_EXPORT NSString *const NSMetadataItemFSCreationDateKey, *const NSMetadataItemFSContentChangeDateKey;
+FOUNDATION_EXPORT NSString *const NSMetadataItemContentTypeKey, *const NSMetadataItemContentTypeTreeKey;
+FOUNDATION_EXPORT NSString *const NSMetadataItemIsUbiquitousKey, *const NSMetadataUbiquitousItemHasUnresolvedConflictsKey;
+FOUNDATION_EXPORT NSString *const NSMetadataUbiquitousItemDownloadingStatusKey, *const NSMetadataUbiquitousItemIsDownloadedKey;
+FOUNDATION_EXPORT NSString *const NSMetadataUbiquitousItemDownloadingStatusNotDownloaded;
+FOUNDATION_EXPORT NSString *const NSMetadataUbiquitousItemDownloadingStatusDownloaded, *const NSMetadataUbiquitousItemDownloadingStatusCurrent;
+FOUNDATION_EXPORT NSString *const NSMetadataUbiquitousItemIsDownloadingKey, *const NSMetadataUbiquitousItemIsUploadedKey;
+FOUNDATION_EXPORT NSString *const NSMetadataUbiquitousItemIsUploadingKey, *const NSMetadataUbiquitousItemPercentDownloadedKey;
+FOUNDATION_EXPORT NSString *const NSMetadataUbiquitousItemPercentUploadedKey;
+FOUNDATION_EXPORT NSString *const NSMetadataUbiquitousItemIsExternalDocumentKey;
+FOUNDATION_EXPORT NSString *const NSMetadataUbiquitousItemURLInLocalContainerKey;

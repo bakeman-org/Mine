@@ -1,0 +1,51 @@
+/* SPDX-License-Identifier: MIT -- own ABI declarations from public ColorSync contracts. */
+#pragma once
+#include <CoreFoundation/CoreFoundation.h>
+#ifdef __cplusplus
+extern "C" {
+#endif
+typedef const struct __ColorSyncProfile *ColorSyncProfileRef;
+typedef struct __ColorSyncProfile *ColorSyncMutableProfileRef;
+typedef const struct __ColorSyncTransform *ColorSyncTransformRef;
+typedef const struct __CFError *CFErrorRef;
+typedef struct { unsigned char digest[16]; } ColorSyncMD5;
+CFUUIDRef CGDisplayCreateUUIDFromDisplayID(uint32_t displayID);
+uint32_t CGDisplayGetDisplayIDFromUUID(CFUUIDRef uuid);
+ColorSyncProfileRef ColorSyncProfileCreate(CFDataRef,CFErrorRef *);
+CFDataRef ColorSyncProfileCopyData(ColorSyncProfileRef,CFErrorRef *);
+CFStringRef ColorSyncProfileCopyDescriptionString(ColorSyncProfileRef);
+CFDataRef ColorSyncProfileCopyHeader(ColorSyncProfileRef);
+CFDataRef ColorSyncProfileCopyTag(ColorSyncProfileRef,CFStringRef);
+CFArrayRef ColorSyncProfileCopyTagSignatures(ColorSyncProfileRef);
+ColorSyncMutableProfileRef ColorSyncProfileCreateMutableCopy(ColorSyncProfileRef);
+ColorSyncMD5 ColorSyncProfileGetMD5(ColorSyncProfileRef);
+void ColorSyncProfileSetHeader(ColorSyncMutableProfileRef,CFDataRef);
+void ColorSyncProfileSetTag(ColorSyncMutableProfileRef,CFStringRef,CFDataRef);
+ColorSyncTransformRef ColorSyncTransformCreate(CFArrayRef,CFDictionaryRef);
+CFTypeRef ColorSyncTransformCopyProperty(ColorSyncTransformRef,CFTypeRef,CFDictionaryRef);
+#define MINE_CS_CONSTANT(name) extern const CFStringRef name;
+MINE_CS_CONSTANT(kColorSyncConversion1DLut)
+MINE_CS_CONSTANT(kColorSyncConversion3DLut)
+MINE_CS_CONSTANT(kColorSyncConversionChannelID)
+MINE_CS_CONSTANT(kColorSyncConversionGridPoints)
+MINE_CS_CONSTANT(kColorSyncConversionInpChan)
+MINE_CS_CONSTANT(kColorSyncConversionMatrix)
+MINE_CS_CONSTANT(kColorSyncConversionOutChan)
+MINE_CS_CONSTANT(kColorSyncConversionParamCurve0)
+MINE_CS_CONSTANT(kColorSyncConversionParamCurve1)
+MINE_CS_CONSTANT(kColorSyncConversionParamCurve2)
+MINE_CS_CONSTANT(kColorSyncConversionParamCurve3)
+MINE_CS_CONSTANT(kColorSyncConversionParamCurve4)
+MINE_CS_CONSTANT(kColorSyncProfile)
+MINE_CS_CONSTANT(kColorSyncRenderingIntent)
+MINE_CS_CONSTANT(kColorSyncRenderingIntentUseProfileHeader)
+MINE_CS_CONSTANT(kColorSyncTransformDeviceToPCS)
+MINE_CS_CONSTANT(kColorSyncTransformFullConversionData)
+MINE_CS_CONSTANT(kColorSyncTransformPCSToDevice)
+MINE_CS_CONSTANT(kColorSyncTransformSimplifiedConversionData)
+MINE_CS_CONSTANT(kColorSyncTransformTag)
+MINE_CS_CONSTANT(kColorSyncTransformUseITU709OETF)
+#undef MINE_CS_CONSTANT
+#ifdef __cplusplus
+}
+#endif

@@ -1,0 +1,17 @@
+/* SPDX-License-Identifier: MIT -- same DOM API, explicit ARM64 host boundary. */
+#define mine_host_xml_parse mine_host_arm64_xml_parse
+#define mine_host_xml_destroy mine_host_arm64_xml_destroy
+#define mine_host_xml_root mine_host_arm64_xml_root
+#define mine_host_xml_create_document mine_host_arm64_xml_create_document
+#define mine_host_xml_dtd mine_host_arm64_xml_dtd
+#define mine_host_xml_create_dtd mine_host_arm64_xml_create_dtd
+#define mine_host_xml_set_dtd mine_host_arm64_xml_set_dtd
+#define mine_host_xml_destroy_dtd mine_host_arm64_xml_destroy_dtd
+#define mine_host_xml_set_text mine_host_arm64_xml_set_text
+#define mine_host_xml_validate mine_host_arm64_xml_validate
+#define mine_host_xml_serialize mine_host_arm64_xml_serialize
+#define mine_host_xml_serialize_data mine_host_arm64_xml_serialize_data
+#define mine_host_xml_info mine_host_arm64_xml_info
+#define mine_host_xml_text mine_host_arm64_xml_text
+#define mine_host_xml_nodes mine_host_arm64_xml_nodes
+#include "../system/xml.c"

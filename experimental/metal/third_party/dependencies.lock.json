@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "scope": "Own source and vendored public headers are hashed; external host OSS packages are version recorded and not redistributed as binaries. Proprietary GPU driver binaries are not build inputs or bundled.",
+  "own_license": "MIT",
+  "own_source_files": {
+    "src/air.cpp": "06fb3971c8ce7a86fb82e8aced9f830a7c15b963af5b10556da9c2e27cd9b8b7",
+    "src/graphics.cpp": "1b6a9bddcd3e262069cfc3772a7aac7a6215375a6e247210e365b930b7c1c8e6",
+    "src/msl.cpp": "e3ccc3f0fdef2293e6c9dc5b48587ce0604309bf569b7e2ee9cbd1223bdcc232",
+    "src/metallib.cpp": "1b479b896aae98aec2ccb629f038ce6678fbfb8b34e2f218fa4190b3c8158727",
+    "src/runtime.cpp": "6b85bce366013338441d26a7bb9a3ee2d8dee203fb47b5977db9047650e260c6",
+    "include/mine_air.h": "86435c5ebdf87578b853442e9e31995aab99f894839544baa2945d8dc35d8806",
+    "include/mine_gfx.h": "bae7d1a781a11ad7517919672e025a07c1dc0fe7fb0d34008456cf2bc4c69756",
+    "include/mine_msl.h": "b8c7f0c7d030ee89f8eb248c484931ebf7719e01b8389df21d5764b1bd8db2d1",
+    "include/mine_metallib.h": "8034f2b69b806b6c1eaaaa809b803a7ee93e5199b67adb40cdf9bee0e79c1b43",
+    "include/mine_vk.h": "113a92bcee9bdc837a00ce7e7648982f9caf5f0680138693451bebbf33547438"
+  },
+  "public_header_files": {
+    "vendor/vk_video/vulkan_video_codec_h264std.h": "fded484cef9f90fbbd089e0647268f36e5f4292179fbc5428a2c9e8d7709bbe9",
+    "vendor/vk_video/vulkan_video_codecs_common.h": "d2e7caa396c521d03d491a269572b1d31b925b5127d22fda14199951ebae89f8",
+    "vendor/vk_video/vulkan_video_codec_h265std_decode.h": "879a0dd370a1b1ad184638906c52bdfe7d80d639fbc5a5baa8b02d7c5b60b147",
+    "vendor/vk_video/vulkan_video_codec_h265std.h": "0b81f8986ada015ef2e127449eff9d9634899bb59a0a9277a4054e9ec4416c12",
+    "vendor/vk_video/vulkan_video_codec_av1std.h": "c75c1d324b97d247aef0008024bc7f3adb98c741ab7f66c882ec38fdacc7ee33",
+    "vendor/vk_video/vulkan_video_codec_vp9std_decode.h": "1ceb1a8d0e3370e508cf688a6e57dc314cd82186b60f3cef420ea4b1b483865d",
+    "vendor/vk_video/vulkan_video_codec_h264std_encode.h": "227e092b53c4e7ca1a948ed021704511c1ed16040cd6188ff6703e5ae66db64d",
+    "vendor/vk_video/vulkan_video_codec_h265std_encode.h": "abb3e72af22e4e0a3dbe5dff7be1b275949388809fb3987830341e8f495ea1c7",
+    "vendor/vk_video/vulkan_video_codec_av1std_encode.h": "8d166b4543260a38347860443b1a59c7a5e86cdb0d0facaf4c704f667de030e3",
+    "vendor/vk_video/vulkan_video_codec_h264std_decode.h": "37b970c3d80536ad1ac074cfe19b58ee03c3075378e02179e1dc5e4351266821",
+    "vendor/vk_video/vulkan_video_codec_av1std_decode.h": "7e3a1ce177c12546d410f3179ce1b81f2da7a8eba4f525b29cd563ab4099c0e5",
+    "vendor/vk_video/vulkan_video_codec_vp9std.h": "0a47125865376a3fe7014b69ff6db9d04e30ebf8c4d15664f1d894649ad5c09d",
+    "vendor/vulkan/vulkan_core.h": "2f64fd6c7c3f342b0e44f039f1c359b7f0e6cfcb71a7dca1cc5156282faa3b51",
+    "vendor/vulkan/vulkan.h": "096f50152d0b298d8df84a561a37d8190c8a60af34dff0e2cc8328b24491a640",
+    "vendor/vulkan/vk_platform.h": "a2cd9085c66776845d2524c3b0e73ccf4827ba046aa6f676c4b8ddbed47d6552",
+    "vendor/glslang/SPIRV/spirv.hpp11": "28ff574a37046897983b144e307b45c63bd22755deefe072711db572e00ad7e2"
+  },
+  "license_texts_sha256": {
+    "Vulkan-Headers-LICENSE.md": "95ad366d23fadf701d355bc45fb8b82ae2d700239471d35d41286ac3b08ff903",
+    "SPIRV-enumerants-LICENSE": "28ff574a37046897983b144e307b45c63bd22755deefe072711db572e00ad7e2",
+    "SPIRV-Tools-LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "LLVM-LICENSE": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee"
+  },
+  "dependencies": [
+    {
+      "name": "LLVM",
+      "tested_version": "23.1.4",
+      "source": "https://github.com/llvm/llvm-project",
+      "source_ref": "llvmorg-23.1.4",
+      "source_ref_provenance": "official GitHub annotated tag API resolved readonly; full commit in online-source-refs.json",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "used_for": "unmodified IR/bitcode parsing/analysis for own AIR compiler",
+      "delivery": "external system shared library; CMake admits major23 only",
+      "source_commit": "7a941dfb2877a0b8cf30323fefa85ad019e0b0f5"
+    },
+    {
+      "name": "SPIRV-Tools",
+      "tested_version": "2026.4.1",
+      "source": "https://github.com/KhronosGroup/SPIRV-Tools",
+      "source_ref": "ef96ed763b43b59b33b31b362f09a02b729fa1c9",
+      "source_ref_provenance": "official GitHub commit API resolved readonly",
+      "license": "Apache-2.0",
+      "used_for": "own emitted SPIR-V validation",
+      "delivery": "external system shared library",
+      "build_dependency": "SPIRV-Headers is pinned by this upstream revision DEPS; skip tests/executables to avoid unused tool/test builds",
+      "spirv_headers_commit": "496543121ce6419f23d6fa5d7194ba66c36212d2"
+    },
+    {
+      "name": "SPIR-V enumerants",
+      "source": "https://github.com/KhronosGroup/glslang",
+      "source_ref": "exact public generated header SHA in public_header_files",
+      "license": "MIT",
+      "used_for": "enum definitions only; no glslang compiler link",
+      "delivery": "vendored header with original notice"
+    },
+    {
+      "name": "Vulkan-Headers",
+      "tested_version": "1.4.363",
+      "source": "https://github.com/KhronosGroup/Vulkan-Headers",
+      "source_ref": "v1.4.363",
+      "license": "Apache-2.0 OR MIT",
+      "used_for": "standard declarations only",
+      "delivery": "three Vulkan C headers and vk_video dependencies vendored verbatim; individual SHA recorded",
+      "source_commit": "6802bb4733b63ed5efd3adb308a6c885ef180ea1",
+      "source_ref_provenance": "official GitHub annotated tag API resolved readonly"
+    },
+    {
+      "name": "Vulkan loader",
+      "tested_version": "1.4.363",
+      "source": "https://github.com/KhronosGroup/Vulkan-Loader",
+      "license": "Apache-2.0",
+      "used_for": "generic Vulkan API loading",
+      "delivery": "external host package; GPU vendor ICD/driver remains user-installed"
+    },
+    {
+      "name": "libdrm headers",
+      "tested_version": "2.4.134",
+      "source": "https://gitlab.freedesktop.org/mesa/drm",
+      "license": "MIT",
+      "used_for": "DRM FOURCC/modifier definitions only",
+      "delivery": "external host build header; no libdrm function use"
+    },
+    {
+      "name": "EGL/GL dispatch",
+      "tested_version": "1.5",
+      "source": "https://gitlab.freedesktop.org/glvnd/libglvnd",
+      "license": "MIT",
+      "used_for": "existing Mine EGL/GL and added image/fence standard entrypoints",
+      "delivery": "existing external host dependency"
+    }
+  ],
+  "rebuild_instructions": "third_party/REBUILD.md",
+  "upstream_source_fetch_executed": false,
+  "system_driver_mutated": false
+}

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "component": "apple-dyld-objc-header",
+  "required_source_files": [
+    "APPLE_LICENSE",
+    "include/objc-shared-cache.h"
+  ],
+  "header": "include/objc-shared-cache.h"
+}

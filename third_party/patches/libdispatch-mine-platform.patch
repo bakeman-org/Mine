@@ -1,0 +1,793 @@
+--- a/dispatch/base.h
++++ b/dispatch/base.h
+@@ -154,7 +154,7 @@
+ #endif
+ 
+ 
+-#ifdef __linux__
++#if defined(__linux__) || defined(MINE_DISPATCH)
+ #define DISPATCH_LINUX_UNAVAILABLE() \
+ 		DISPATCH_UNAVAILABLE_MSG( \
+ 		"This interface is unavailable on linux systems")
+@@ -171,7 +171,7 @@
+ #endif
+ 
+ #ifndef DISPATCH_ALIAS_V2
+-#if TARGET_OS_MAC
++#if TARGET_OS_MAC || defined(MINE_DISPATCH)
+ #define DISPATCH_ALIAS_V2(sym)	 __asm__("_" #sym "$V2")
+ #else
+ #define DISPATCH_ALIAS_V2(sym)
+--- a/dispatch/dispatch.h
++++ b/dispatch/dispatch.h
+@@ -21,7 +21,7 @@
+ #ifndef __DISPATCH_PUBLIC__
+ #define __DISPATCH_PUBLIC__
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(MINE_DISPATCH)
+ #include <Availability.h>
+ #include <os/availability.h>
+ #include <TargetConditionals.h>
+@@ -38,7 +38,7 @@
+ #include <stdbool.h>
+ #include <stdarg.h>
+ #include <string.h>
+-#if defined(__unix__) || (defined(__APPLE__) && defined(__MACH__))
++#if defined(__unix__) || ((defined(__APPLE__) && !defined(MINE_DISPATCH)) && defined(__MACH__))
+ #include <unistd.h>
+ #endif
+ #include <fcntl.h>
+@@ -46,7 +46,7 @@
+ #include <time.h>
+ #endif
+ 
+-#if (defined(__linux__) || defined(__FreeBSD__)) && defined(__has_feature)
++#if ((defined(__linux__) || defined(MINE_DISPATCH)) || defined(__FreeBSD__)) && defined(__has_feature)
+ #if __has_feature(modules)
+ #if !defined(__arm__)
+ #include <stdio.h> // for off_t (to match Glibc.modulemap)
+--- a/os/object.h
++++ b/os/object.h
+@@ -21,7 +21,7 @@
+ #ifndef __OS_OBJECT__
+ #define __OS_OBJECT__
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(MINE_DISPATCH)
+ #include <Availability.h>
+ #include <os/availability.h>
+ #include <TargetConditionals.h>
+@@ -122,7 +122,7 @@
+ 		typedef NSObject<OS_OBJECT_CLASS(name)> \
+ 				* OS_OBJC_INDEPENDENT_CLASS name##_t
+ #define OS_OBJECT_DECL_BASE(name, ...) \
+-		@interface OS_OBJECT_CLASS(name) : __VA_ARGS__ \
++		__attribute__((visibility("default"))) @interface OS_OBJECT_CLASS(name) : __VA_ARGS__ \
+ 		- (instancetype)init OS_SWIFT_UNAVAILABLE("Unavailable in Swift"); \
+ 		@end
+ #define OS_OBJECT_DECL_IMPL_CLASS(name, ...) \
+--- a/os/voucher_activity_private.h
++++ b/os/voucher_activity_private.h
+@@ -26,7 +26,7 @@
+ #include <mach/mach_time.h>
+ #include <firehose/tracepoint_private.h>
+ #endif
+-#if __APPLE__
++#if __APPLE__ && !MINE_DISPATCH
+ #include <os/base.h>
+ #include <os/availability.h>
+ #endif
+--- a/os/voucher_private.h
++++ b/os/voucher_private.h
+@@ -21,11 +21,11 @@
+ #ifndef __OS_VOUCHER_PRIVATE__
+ #define __OS_VOUCHER_PRIVATE__
+ 
+-#if __APPLE__
++#if __APPLE__ && !MINE_DISPATCH
+ #include <os/base.h>
+ #include <os/availability.h>
+ #endif
+-#if __has_include(<mach/mach.h>)
++#if __has_include(<mach/mach.h>) && !defined(MINE_DISPATCH)
+ #include <os/object.h>
+ #include <mach/mach.h>
+ #endif
+@@ -373,7 +373,7 @@
+ 		dispatch_queue_attr_t _Nullable attr,
+ 		voucher_t _Nullable voucher);
+ 
+-#if __has_include(<mach/mach.h>)
++#if __has_include(<mach/mach.h>) && !defined(MINE_DISPATCH)
+ /*!
+  * @group Voucher Mach SPI
+  * SPI intended for clients that need to interact with mach messages or mach
+--- a/private/private.h
++++ b/private/private.h
+@@ -27,7 +27,7 @@
+ #ifndef __DISPATCH_PRIVATE__
+ #define __DISPATCH_PRIVATE__
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(MINE_DISPATCH)
+ #include <Availability.h>
+ #include <os/availability.h>
+ #include <TargetConditionals.h>
+@@ -43,7 +43,7 @@
+ #include <mach/mach.h>
+ #include <mach/message.h>
+ #endif
+-#if defined(__unix__) || (defined(__APPLE__) && defined(__MACH__))
++#if defined(__unix__) || ((defined(__APPLE__) && !defined(MINE_DISPATCH)) && defined(__MACH__))
+ #include <unistd.h>
+ #endif
+ #if !defined(_WIN32)
+@@ -177,7 +177,7 @@
+ 
+ #if TARGET_OS_MAC
+ #define DISPATCH_COCOA_COMPAT 1
+-#elif defined(__linux__) || defined(__FreeBSD__) || defined(_WIN32)
++#elif (defined(__linux__) || defined(MINE_DISPATCH)) || defined(__FreeBSD__) || defined(_WIN32)
+ #define DISPATCH_COCOA_COMPAT 1
+ #else
+ #define DISPATCH_COCOA_COMPAT 0
+@@ -189,7 +189,7 @@
+ 
+ #if TARGET_OS_MAC
+ typedef mach_port_t dispatch_runloop_handle_t;
+-#elif defined(__linux__) || defined(__FreeBSD__)
++#elif (defined(__linux__) || defined(MINE_DISPATCH)) || defined(__FreeBSD__)
+ typedef int dispatch_runloop_handle_t;
+ #elif defined(_WIN32)
+ typedef void *dispatch_runloop_handle_t;
+--- a/private/queue_private.h
++++ b/private/queue_private.h
+@@ -324,7 +324,7 @@
+ void
+ dispatch_queue_set_width(dispatch_queue_t dq, long width);
+ 
+-#if defined(__BLOCKS__) && defined(__APPLE__)
++#if defined(__BLOCKS__) && (defined(__APPLE__) && !defined(MINE_DISPATCH))
+ /*!
+  * @function dispatch_pthread_root_queue_create
+  *
+--- a/private/source_private.h
++++ b/private/source_private.h
+@@ -560,7 +560,7 @@
+ void
+ dispatch_source_cancel_and_wait(dispatch_source_t source);
+ 
+-#if __has_include(<mach/mach.h>)
++#if __has_include(<mach/mach.h>) && !defined(MINE_DISPATCH)
+ /*!
+  * @typedef dispatch_mig_callback_t
+  *
+--- a/private/time_private.h
++++ b/private/time_private.h
+@@ -51,7 +51,7 @@
+ 	DISPATCH_MONOTONICTIME_NOW DISPATCH_ENUM_API_AVAILABLE(macos(10.14), ios(12.0), tvos(12.0), watchos(5.0)) = (1ull << 63)
+ };
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(MINE_DISPATCH)
+ 
+ // Helper macros for up time, montonic time and wall time.
+ #define _dispatch_uptime_after_nsec(t) \
+--- a/src/data_internal.h
++++ b/src/data_internal.h
+@@ -38,7 +38,7 @@
+ 	size_t length;
+ } range_record;
+ 
+-#if OS_OBJECT_HAVE_OBJC2
++#if OS_OBJECT_HAVE_OBJC2 && !defined(MINE_DISPATCH)
+ #define DISPATCH_DATA_IS_BRIDGED_TO_NSDATA 1
+ #else
+ #define DISPATCH_DATA_IS_BRIDGED_TO_NSDATA 0
+--- a/src/event/event_config.h
++++ b/src/event/event_config.h
+@@ -21,8 +21,12 @@
+ #ifndef __DISPATCH_EVENT_EVENT_CONFIG__
+ #define __DISPATCH_EVENT_EVENT_CONFIG__
+ 
+-#if defined(__linux__)
+-#	include <sys/eventfd.h>
++#if (defined(__linux__) || defined(MINE_DISPATCH))
++#	if defined(MINE_DISPATCH)
++#		include <mine/dispatch_linux.h>
++#	else
++#		include <sys/eventfd.h>
++#	endif
+ #	define DISPATCH_EVENT_BACKEND_EPOLL 1
+ #	define DISPATCH_EVENT_BACKEND_KEVENT 0
+ #	define DISPATCH_EVENT_BACKEND_WINDOWS 0
+--- a/src/event/event_epoll.c
++++ b/src/event/event_epoll.c
+@@ -21,11 +21,15 @@
+ 
+ #include "internal.h"
+ #if DISPATCH_EVENT_BACKEND_EPOLL
++#if defined(MINE_DISPATCH)
++#include <mine/dispatch_linux.h>
++#else
+ #include <linux/sockios.h>
+ #include <sys/epoll.h>
+ #include <sys/eventfd.h>
+ #include <sys/signalfd.h>
+ #include <sys/timerfd.h>
++#endif
+ 
+ #ifndef EPOLLFREE
+ #define EPOLLFREE 0x4000
+--- a/src/event/workqueue.c
++++ b/src/event/workqueue.c
+@@ -137,7 +137,7 @@
+ 
+ 
+ #if HAVE_DISPATCH_WORKQ_MONITORING
+-#if defined(__linux__)
++#if (defined(__linux__) || defined(MINE_DISPATCH))
+ /*
+  * For each pid that is a registered worker, read /proc/[pid]/stat
+  * to get a count of the number of them that are actually runnable.
+--- a/src/event/workqueue_internal.h
++++ b/src/event/workqueue_internal.h
+@@ -30,7 +30,7 @@
+ void _dispatch_workq_worker_register(dispatch_queue_global_t root_q);
+ void _dispatch_workq_worker_unregister(dispatch_queue_global_t root_q);
+ 
+-#if defined(__linux__) || defined(_WIN32)
++#if (defined(__linux__) || defined(MINE_DISPATCH)) || defined(_WIN32)
+ #define HAVE_DISPATCH_WORKQ_MONITORING 1
+ #else
+ #define HAVE_DISPATCH_WORKQ_MONITORING 0
+--- a/src/init.c
++++ b/src/init.c
+@@ -24,6 +24,9 @@
+ // NOTE: this file must not contain any atomic operations
+ 
+ #include "internal.h"
++#if defined(MINE_DISPATCH)
++#include <strings.h>
++#endif
+ #if __linux__
+ #include <linux/limits.h> // for PATH_MAX
+ #endif
+@@ -840,7 +843,7 @@
+ static void
+ _dispatch_build_init(void *context DISPATCH_UNUSED)
+ {
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(MINE_DISPATCH)
+ 	int mib[] = { CTL_KERN, KERN_OSVERSION };
+ 	size_t bufsz = sizeof(_dispatch_build);
+ 
+@@ -1051,7 +1054,7 @@
+ 			"{ %p[%s], ident: %" PRIdPTR " / 0x%" PRIxPTR ", handler: %p }",
+ 			dux_type(du._du)->dst_kind, dou._dq,
+ 			dou._dq->dq_label ? dou._dq->dq_label : "<unknown>",
+-			du._du->du_ident, du._du->du_ident, func);
++			(intptr_t)du._du->du_ident, (uintptr_t)du._du->du_ident, func);
+ }
+ 
+ #endif // RDAR_49023449
+--- a/src/internal.h
++++ b/src/internal.h
+@@ -36,7 +36,7 @@
+ #define __DISPATCH_BUILDING_DISPATCH__
+ #define __DISPATCH_INDIRECT__
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(MINE_DISPATCH)
+ #include <Availability.h>
+ #include <os/availability.h>
+ #include <TargetConditionals.h>
+@@ -84,6 +84,9 @@
+ // Force internal Objective-C sources to use class-visible headers
+ // even when not compiling in Swift.
+ #define OS_OBJECT_SWIFT3 1
++#if defined(MINE_DISPATCH)
++#define DISPATCH_DATA_DECL(name) OS_OBJECT_DECL_SUBCLASS_SWIFT(name, dispatch_object)
++#endif
+ #else
+ #define OS_OBJECT_USE_OBJC 0
+ #endif // __OBJC__
+@@ -269,18 +272,22 @@
+ #if defined(_WIN32)
+ #include <time.h>
+ #else
++#if !defined(MINE_DISPATCH)
+ #include <sys/mount.h>
++#endif
+ #ifdef __ANDROID__
+ #include <linux/sysctl.h>
+ #endif /* __ANDROID__ */
+-#if !defined(__linux__)
++#if !(defined(__linux__) || defined(MINE_DISPATCH))
+ #include <sys/sysctl.h>
+ #include <sys/queue.h>
+ #endif
+ #include <sys/socket.h>
+ #include <sys/time.h>
++#if !defined(MINE_DISPATCH)
+ #include <sys/mman.h>
+ #include <netinet/in.h>
++#endif
+ #endif
+ 
+ #ifdef __BLOCKS__
+@@ -298,7 +305,9 @@
+ #include <fcntl.h>
+ #endif
+ #include <limits.h>
++#if !defined(MINE_DISPATCH)
+ #include <search.h>
++#endif
+ #if USE_POSIX_SEM
+ #include <semaphore.h>
+ #endif
+@@ -309,7 +318,7 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+-#if defined(__unix__) || (defined(__APPLE__) && defined(__MACH__))
++#if defined(__unix__) || ((defined(__APPLE__) && !defined(MINE_DISPATCH)) && defined(__MACH__))
+ #include <unistd.h>
+ #endif
+ #if defined(_WIN32)
+@@ -705,7 +714,7 @@
+ #endif // !defined(DISPATCH_USE_WORKQUEUE_NARROWING)
+ 
+ #ifndef DISPATCH_USE_PTHREAD_ROOT_QUEUES
+-#if defined(__BLOCKS__) && defined(__APPLE__)
++#if defined(__BLOCKS__) && (defined(__APPLE__) && !defined(MINE_DISPATCH))
+ #define DISPATCH_USE_PTHREAD_ROOT_QUEUES 1 // <rdar://problem/10719357>
+ #else
+ #define DISPATCH_USE_PTHREAD_ROOT_QUEUES 0
+--- a/src/io.c
++++ b/src/io.c
+@@ -475,7 +475,7 @@
+ 			_dispatch_stat(path_data->path, &st),
+ #else
+ 			(path_data->oflag & O_NOFOLLOW) == O_NOFOLLOW
+-#if __APPLE__
++#if __APPLE__ && !MINE_DISPATCH
+ 					|| (path_data->oflag & O_SYMLINK) == O_SYMLINK
+ #endif
+ 					? lstat(path_data->path, &st) : stat(path_data->path, &st),
+--- a/src/object.m
++++ b/src/object.m
+@@ -61,8 +61,13 @@
+ static void*
+ _os_objc_destructInstance(id obj)
+ {
++	#if defined(MINE_DISPATCH)
++	// Mine owns NSBlock behavior independently of Foundation.
++	return objc_destructInstance(obj);
++#else
+ 	// noop if only Libystem is loaded
+ 	return obj;
++#endif
+ }
+ 
+ #if DISPATCH_COCOA_COMPAT
+@@ -345,6 +350,7 @@
+ 
+ @end
+ 
++#if HAVE_MACH
+ @implementation DISPATCH_CLASS(mach)
+ DISPATCH_OBJC_LOAD()
+ DISPATCH_UNAVAILABLE_INIT()
+@@ -356,6 +362,8 @@
+ }
+ 
+ @end
++
++#endif
+ 
+ @implementation DISPATCH_CLASS(queue_runloop)
+ DISPATCH_OBJC_LOAD()
+@@ -390,11 +398,14 @@
+ #endif
+ DISPATCH_CLASS_IMPL(queue_mgr)
+ DISPATCH_CLASS_IMPL(queue_attr)
++#if HAVE_MACH
+ DISPATCH_CLASS_IMPL(mach_msg)
++#endif
+ DISPATCH_CLASS_IMPL(io)
+ DISPATCH_CLASS_IMPL(operation)
+ DISPATCH_CLASS_IMPL(disk)
+ 
++#if VOUCHER_USE_MACH_VOUCHER
+ @implementation OS_OBJECT_CLASS(voucher)
+ DISPATCH_UNAVAILABLE_INIT()
+ DISPATCH_OBJC_LOAD()
+@@ -427,6 +438,8 @@
+ 
+ @end
+ 
++#endif
++
+ #if VOUCHER_ENABLE_RECIPE_OBJECTS
+ @implementation OS_OBJECT_CLASS(voucher_recipe)
+ DISPATCH_UNAVAILABLE_INIT()
+--- a/src/queue.c
++++ b/src/queue.c
+@@ -6472,7 +6472,7 @@
+ {
+ #if TARGET_OS_MAC
+ 	return MACH_PORT_VALID(handle);
+-#elif defined(__linux__)
++#elif (defined(__linux__) || defined(MINE_DISPATCH))
+ 	return handle >= 0;
+ #elif defined(_WIN32)
+ 	return handle != NULL;
+@@ -6487,7 +6487,7 @@
+ {
+ #if TARGET_OS_MAC
+ 	return ((dispatch_runloop_handle_t)(uintptr_t)dq->do_ctxt);
+-#elif defined(__linux__)
++#elif (defined(__linux__) || defined(MINE_DISPATCH))
+ 	// decode: 0 is a valid fd, so offset by 1 to distinguish from NULL
+ 	return ((dispatch_runloop_handle_t)(uintptr_t)dq->do_ctxt) - 1;
+ #elif defined(_WIN32)
+@@ -6504,7 +6504,7 @@
+ {
+ #if TARGET_OS_MAC
+ 	dq->do_ctxt = (void *)(uintptr_t)handle;
+-#elif defined(__linux__)
++#elif (defined(__linux__) || defined(MINE_DISPATCH))
+ 	// encode: 0 is a valid fd, so offset by 1 to distinguish from NULL
+ 	dq->do_ctxt = (void *)(uintptr_t)(handle + 1);
+ #elif defined(_WIN32)
+@@ -6540,7 +6540,7 @@
+ 	(void)dispatch_assume_zero(kr);
+ 
+ 	handle = mp;
+-#elif defined(__linux__)
++#elif (defined(__linux__) || defined(MINE_DISPATCH))
+ 	int fd = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
+ 	if (fd == -1) {
+ 		int err = errno;
+@@ -6594,7 +6594,7 @@
+ 	kr = mach_port_destruct(mach_task_self(), mp, -1, guard);
+ 	DISPATCH_VERIFY_MIG(kr);
+ 	(void)dispatch_assume_zero(kr);
+-#elif defined(__linux__)
++#elif (defined(__linux__) || defined(MINE_DISPATCH))
+ 	int rc = close(handle);
+ 	(void)dispatch_assume_zero(rc);
+ #elif defined(_WIN32)
+@@ -6627,7 +6627,7 @@
+ 		(void)dispatch_assume_zero(kr);
+ 		break;
+ 	}
+-#elif defined(__linux__)
++#elif (defined(__linux__) || defined(MINE_DISPATCH))
+ 	int result;
+ 	do {
+ 		result = eventfd_write(handle, 1);
+@@ -7034,7 +7034,7 @@
+ 		_dispatch_object_debug(&_dispatch_main_q, "%s", __func__);
+ 		_dispatch_program_is_probably_callback_driven = true;
+ 		_dispatch_ktrace0(ARIADNE_ENTER_DISPATCH_MAIN_CODE);
+-#ifdef __linux__
++#if defined(__linux__) || defined(MINE_DISPATCH)
+ 		// On Linux, if the main thread calls pthread_exit, the process becomes a zombie.
+ 		// To avoid that, just before calling pthread_exit we register a TSD destructor
+ 		// that will call _dispatch_sig_thread -- thus capturing the main thread in sigsuspend.
+@@ -7087,7 +7087,7 @@
+ 	// similar non-POSIX API was called
+ 	// this has to run before the DISPATCH_COCOA_COMPAT below
+ 	// See dispatch_main for call to _dispatch_sig_thread on linux.
+-#ifndef __linux__
++#if !defined(__linux__) && !defined(MINE_DISPATCH)
+ 	if (_dispatch_program_is_probably_callback_driven) {
+ 		_dispatch_barrier_async_detached_f(_dispatch_get_default_queue(true),
+ 				NULL, _dispatch_sig_thread);
+@@ -7290,14 +7290,16 @@
+ }
+ 
+ #if DISPATCH_USE_THREAD_LOCAL_STORAGE
+-#if defined(__unix__) || (defined(__APPLE__) && defined(__MACH__))
++#if defined(__unix__) || ((defined(__APPLE__) && !defined(MINE_DISPATCH)) && defined(__MACH__))
+ #include <unistd.h>
+ #endif
+-#if !defined(_WIN32)
++#if !defined(_WIN32) && !defined(MINE_DISPATCH)
+ #include <sys/syscall.h>
+ #endif
+ 
+-#ifdef SYS_gettid
++#if defined(MINE_DISPATCH)
++#define _gettid mine_dispatch_gettid
++#elif defined(SYS_gettid)
+ DISPATCH_ALWAYS_INLINE
+ static inline pid_t
+ _gettid(void)
+--- a/src/queue_internal.h
++++ b/src/queue_internal.h
+@@ -657,7 +657,7 @@
+ typedef dispatch_pthread_root_queue_observer_hooks_s
+ 		*dispatch_pthread_root_queue_observer_hooks_t;
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(MINE_DISPATCH)
+ #define DISPATCH_IOHID_SPI 1
+ 
+ DISPATCH_EXPORT DISPATCH_MALLOC DISPATCH_RETURNS_RETAINED DISPATCH_WARN_RESULT
+@@ -943,7 +943,13 @@
+ 		DISPATCH_QUEUE_ATTR_CONCURRENCY_COUNT * \
+ 		DISPATCH_QUEUE_ATTR_INACTIVE_COUNT )
+ 
+-extern const struct dispatch_queue_attr_s
++// The Darwin public concurrent-queue symbol aliases the first array entry.
++#if defined(MINE_DISPATCH)
++DISPATCH_EXPORT
++#else
++extern
++#endif
++const struct dispatch_queue_attr_s
+ _dispatch_queue_attrs[DISPATCH_QUEUE_ATTR_COUNT];
+ 
+ dispatch_queue_attr_info_t _dispatch_queue_attr_to_info(dispatch_queue_attr_t);
+--- a/src/shims.h
++++ b/src/shims.h
+@@ -33,7 +33,7 @@
+ #include "shims/generic_win_stubs.h"
+ #endif // defined(_WIN32)
+ 
+-#if defined(_WIN32) || defined(__linux__)
++#if defined(_WIN32) || (defined(__linux__) || defined(MINE_DISPATCH))
+ #include "shims/generic_sys_queue.h"
+ #endif
+ 
+@@ -272,7 +272,7 @@
+ #define _dispatch_memappend(ptr, e) \
+ 	_dispatch_mempcpy(ptr, e, sizeof(*(e)))
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(MINE_DISPATCH)
+ // Clear the stack before calling long-running thread-handler functions that
+ // never return (and don't take arguments), to facilitate leak detection and
+ // provide cleaner backtraces. <rdar://problem/9050566>
+--- a/src/shims/hw_config.h
++++ b/src/shims/hw_config.h
+@@ -102,7 +102,7 @@
+ _dispatch_hw_get_config(_dispatch_hw_config_t c)
+ {
+ 	uint32_t val = 1;
+-#if defined(__linux__) && HAVE_SYSCONF
++#if (defined(__linux__) || defined(MINE_DISPATCH)) && HAVE_SYSCONF
+ 	switch (c) {
+ 	case _dispatch_hw_config_logical_cpus:
+ 	case _dispatch_hw_config_physical_cpus:
+@@ -186,7 +186,7 @@
+ #else
+ 	const char *name = NULL;
+ 	int r;
+-#if defined(__APPLE__)
++#if (defined(__APPLE__) && !defined(MINE_DISPATCH))
+ 	switch (c) {
+ 	case _dispatch_hw_config_logical_cpus:
+ 		name = "hw.logicalcpu_max"; break;
+--- a/src/shims/lock.c
++++ b/src/shims/lock.c
+@@ -393,7 +393,9 @@
+ #pragma mark - futex wrappers
+ #if HAVE_FUTEX
+ #include <sys/time.h>
+-#ifdef __ANDROID__
++#if defined(MINE_DISPATCH)
++#include <mine/dispatch_linux.h>
++#elif defined(__ANDROID__)
+ #include <sys/syscall.h>
+ #else
+ #include <syscall.h>
+@@ -405,7 +407,11 @@
+ 		const struct timespec *timeout, uint32_t *uaddr2, uint32_t val3,
+ 		int opflags)
+ {
++#if defined(MINE_DISPATCH)
++	return mine_dispatch_futex(uaddr, op | opflags, val, timeout, uaddr2, val3);
++#else
+ 	return (int)syscall(SYS_futex, uaddr, op | opflags, val, timeout, uaddr2, val3);
++#endif
+ }
+ 
+ // returns 0, ETIMEDOUT, EFAULT, EINTR, EWOULDBLOCK
+--- a/src/shims/lock.h
++++ b/src/shims/lock.h
+@@ -56,11 +56,15 @@
+ 	return DLOCK_OWNER_NULL;
+ }
+ 
+-#elif defined(__linux__)
+-
++#elif (defined(__linux__) || defined(MINE_DISPATCH))
++
++#if defined(MINE_DISPATCH)
++#include <mine/dispatch_linux.h>
++#else
+ #include <linux/futex.h>
+ #include <unistd.h>
+ #include <sys/syscall.h>   /* For SYS_xxx definitions */
++#endif
+ 
+ typedef uint32_t dispatch_tid;
+ typedef uint32_t dispatch_lock;
+@@ -167,7 +171,7 @@
+ #endif
+ 
+ #ifndef HAVE_FUTEX
+-#ifdef __linux__
++#if defined(__linux__) || defined(MINE_DISPATCH)
+ #define HAVE_FUTEX 1
+ #else
+ #define HAVE_FUTEX 0
+@@ -176,7 +180,7 @@
+ 
+ #if defined(__x86_64__) || defined(__i386__) || defined(__s390x__)
+ #define DISPATCH_ONCE_USE_QUIESCENT_COUNTER 0
+-#elif __APPLE__
++#elif __APPLE__ && !MINE_DISPATCH
+ #define DISPATCH_ONCE_USE_QUIESCENT_COUNTER 1
+ #else
+ #define DISPATCH_ONCE_USE_QUIESCENT_COUNTER 0
+--- a/src/shims/target.h
++++ b/src/shims/target.h
+@@ -31,7 +31,7 @@
+ #ifndef __DISPATCH_SHIMS_TARGET__
+ #define __DISPATCH_SHIMS_TARGET__
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(MINE_DISPATCH)
+ #include <Availability.h>
+ #include <TargetConditionals.h>
+ 
+--- a/src/shims/time.h
++++ b/src/shims/time.h
+@@ -141,11 +141,11 @@
+ {
+ #if HAVE_MACH_ABSOLUTE_TIME
+ 	return mach_absolute_time();
+-#elif HAVE_DECL_CLOCK_MONOTONIC && defined(__linux__)
++#elif HAVE_DECL_CLOCK_MONOTONIC && (defined(__linux__) || defined(MINE_DISPATCH))
+ 	struct timespec ts;
+ 	dispatch_assume_zero(clock_gettime(CLOCK_MONOTONIC, &ts));
+ 	return _dispatch_timespec_to_nano(ts);
+-#elif HAVE_DECL_CLOCK_UPTIME && !defined(__linux__)
++#elif HAVE_DECL_CLOCK_UPTIME && !(defined(__linux__) || defined(MINE_DISPATCH))
+ 	struct timespec ts;
+ 	dispatch_assume_zero(clock_gettime(CLOCK_UPTIME, &ts));
+ 	return _dispatch_timespec_to_nano(ts);
+@@ -163,7 +163,7 @@
+ {
+ #if HAVE_MACH_ABSOLUTE_TIME
+ 	return mach_continuous_time();
+-#elif defined(__linux__)
++#elif (defined(__linux__) || defined(MINE_DISPATCH))
+ 	struct timespec ts;
+ 	dispatch_assume_zero(clock_gettime(CLOCK_BOOTTIME, &ts));
+ 	return _dispatch_timespec_to_nano(ts);
+@@ -186,11 +186,11 @@
+ {
+ #if HAVE_MACH_APPROXIMATE_TIME
+ 	return mach_approximate_time();
+-#elif HAVE_DECL_CLOCK_MONOTONIC_COARSE && defined(__linux__)
++#elif HAVE_DECL_CLOCK_MONOTONIC_COARSE && (defined(__linux__) || defined(MINE_DISPATCH))
+ 	struct timespec ts;
+ 	dispatch_assume_zero(clock_gettime(CLOCK_MONOTONIC_COARSE, &ts));
+ 	return _dispatch_timespec_to_nano(ts);
+-#elif HAVE_DECL_CLOCK_UPTIME_FAST && !defined(__linux__)
++#elif HAVE_DECL_CLOCK_UPTIME_FAST && !(defined(__linux__) || defined(MINE_DISPATCH))
+ 	struct timespec ts;
+ 	dispatch_assume_zero(clock_gettime(CLOCK_UPTIME_FAST, &ts));
+ 	return _dispatch_timespec_to_nano(ts);
+--- a/src/shims/yield.c
++++ b/src/shims/yield.c
+@@ -19,6 +19,9 @@
+  */
+ 
+ #include "internal.h"
++#if defined(MINE_DISPATCH)
++#include <sched.h>
++#endif
+ 
+ DISPATCH_NOINLINE
+ static void *
+--- a/src/transform.c
++++ b/src/transform.c
+@@ -20,8 +20,15 @@
+ 
+ #include "internal.h"
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(MINE_DISPATCH)
+ #include <libkern/OSByteOrder.h>
++#elif defined(MINE_DISPATCH)
++#define OSLittleEndian 1234
++#define OSBigEndian 4321
++#define le16toh(v) ((uint16_t)(v))
++#define htole16(v) ((uint16_t)(v))
++#define be16toh(v) __builtin_bswap16((uint16_t)(v))
++#define htobe16(v) __builtin_bswap16((uint16_t)(v))
+ #elif __linux__
+ #include <endian.h>
+ #define OSLittleEndian __LITTLE_ENDIAN
+@@ -35,7 +42,7 @@
+ #define OSBigEndian 4321
+ #endif
+ 
+-#if defined(__linux__) || defined(__FreeBSD__) || defined(__OpenBSD__)
++#if (defined(__linux__) || defined(MINE_DISPATCH)) || defined(__FreeBSD__) || defined(__OpenBSD__)
+ #define OSSwapLittleToHostInt16 le16toh
+ #define OSSwapBigToHostInt16 be16toh
+ #define OSSwapHostToLittleInt16 htole16
+--- a/src/voucher.c
++++ b/src/voucher.c
+@@ -1873,7 +1873,7 @@
+ 	(void)voucher;
+ }
+ 
+-#if __has_include(<mach/mach.h>)
++#if __has_include(<mach/mach.h>) && !defined(MINE_DISPATCH)
+ voucher_t
+ voucher_copy_with_persona_mach_voucher(mach_voucher_t persona_mach_voucher)
+ {
+--- a/xcodeconfig/libdispatch.order
++++ b/xcodeconfig/libdispatch.order
+@@ -58,12 +58,14 @@
+ __OS_dispatch_operation_vtable
+ _OBJC_CLASS_$_OS_dispatch_disk
+ __OS_dispatch_disk_vtable
++# data has a dispatch vtable until Foundation bridging is implemented
++_OBJC_CLASS_$_OS_dispatch_data
++__OS_dispatch_data_vtable
+ # os_object_t classes
+ _OBJC_CLASS_$_OS_object
+ _OBJC_CLASS_$_OS_voucher
+ #_OBJC_CLASS_$_OS_voucher_recipe
+ # non-os_object_t classes
+-_OBJC_CLASS_$_OS_dispatch_data
+ _OBJC_CLASS_$_OS_dispatch_data_empty
+ # metaclasses
+ _OBJC_METACLASS_$_OS_dispatch_object
+--- a/src/shims/priority.h
++++ b/src/shims/priority.h
+@@ -46,6 +46,11 @@
+ #define _PTHREAD_PRIORITY_NEEDS_UNBIND_FLAG 0x01000000
+ #endif
+ #else // HAVE_PTHREAD_QOS_H
++#if defined(MINE_DISPATCH) && __has_include(<sys/qos.h>)
++#include <sys/qos.h>
++/* Internal maintenance class shares the public Darwin QoS representation. */
++#define QOS_CLASS_MAINTENANCE ((qos_class_t)0x05)
++#else
+ OS_ENUM(qos_class, unsigned int,
+ 	QOS_CLASS_USER_INTERACTIVE = 0x21,
+ 	QOS_CLASS_USER_INITIATED = 0x19,
+@@ -55,6 +60,7 @@
+ 	QOS_CLASS_MAINTENANCE = 0x05,
+ 	QOS_CLASS_UNSPECIFIED = 0x00,
+ );
++#endif
+ typedef unsigned long pthread_priority_t;
+ #define QOS_MIN_RELATIVE_PRIORITY (-15)
+ #define _PTHREAD_PRIORITY_FLAGS_MASK (~0xffffff)
+--- a/os/generic_unix_base.h
++++ b/os/generic_unix_base.h
+@@ -111,7 +111,11 @@
+ #ifdef OS_EXPORT
+ #undef OS_EXPORT
+ #endif
++#if defined(MINE_DISPATCH)
++#define OS_EXPORT __attribute__((visibility("default")))
++#else
+ #define OS_EXPORT
++#endif
+ 
+ #ifdef OS_WARN_RESULT_NEEDS_RELEASE
+ #undef OS_WARN_RESULT_NEEDS_RELEASE

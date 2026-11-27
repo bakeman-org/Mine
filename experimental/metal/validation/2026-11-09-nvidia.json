@@ -1,0 +1,322 @@
+{
+  "schema": 1,
+  "date": "2026-11-09",
+  "status": "NVIDIA host Vulkan recovered; compute/Wayland, private MTKView zero-copy and installed original VLC NVDEC clip passed; complete applications unverified",
+  "scope": "Experimental Metal subset, private authored MTKView and incremental installed VLC; no full application/platform conformance",
+  "host": {
+    "GPU": "NVIDIA GeForce RTX 2050",
+    "PCI": "0000:01:00.0",
+    "vendor": "0x10de",
+    "driver": "615.78.08",
+    "Vulkan_API": "1.4.351",
+    "before": "Xid119 GSP timeout followed by Xid154, GPU Recovery Action Reset; host-only Vulkan initialization failed",
+    "recovery": "User manually rebooted; changed kernel boot_id independently verified; no driver/package/system configuration changes by agent",
+    "after": "GPU Recovery Action None"
+  },
+  "compute": {
+    "AIR": {
+      "device": "NVIDIA GeForce RTX 2050",
+      "vendor": 4318,
+      "checks": 6256,
+      "stats": {
+        "pipeline_creates": 1,
+        "pipeline_hits": 1,
+        "buffer_creates": 10,
+        "group_creates": 5,
+        "submits": 70,
+        "dispatches": 146,
+        "waits": 70,
+        "barriers": 75,
+        "validation_errors": 0
+      }
+    },
+    "metallib": {
+      "device": "NVIDIA GeForce RTX 2050",
+      "vendor": 4318,
+      "checks": 6256,
+      "stats": {
+        "pipeline_creates": 1,
+        "pipeline_hits": 1,
+        "buffer_creates": 10,
+        "group_creates": 5,
+        "submits": 70,
+        "dispatches": 146,
+        "waits": 70,
+        "barriers": 75,
+        "validation_errors": 0
+      }
+    },
+    "second-kernel": {
+      "device": "NVIDIA GeForce RTX 2050",
+      "vendor": 4318,
+      "checks": 6256,
+      "stats": {
+        "pipeline_creates": 1,
+        "pipeline_hits": 1,
+        "buffer_creates": 10,
+        "group_creates": 5,
+        "submits": 70,
+        "dispatches": 146,
+        "waits": 70,
+        "barriers": 75,
+        "validation_errors": 0
+      }
+    }
+  },
+  "native_Wayland": {
+    "frames": 120,
+    "actor_exit": 0,
+    "validation_errors": 0,
+    "new_Xid_lines": 0,
+    "note": "Original vkcube; no per-pixel oracle. Empty journal match caused an observer error; raw error and independent successful journal supplement retained."
+  },
+  "MTKView": {
+    "NVIDIA_Metal_device": true,
+    "NVIDIA_UI_renderer": [
+      "mine: GPU UI renderer=NVIDIA GeForce RTX 2050/PCIe/SSE2"
+    ],
+    "checks": 32,
+    "submits": 2,
+    "explicit_consumer_fence_waits": 2,
+    "implicit_commit_waits": 0,
+    "validation_errors": 0,
+    "live_object_counts": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "frames": 2,
+    "exact_pixels_each": 98304,
+    "actor_exit": 0,
+    "actor_killed": false,
+    "input_hashes_unchanged": true
+  },
+  "limitations": [
+    "Initial GSP timeout cause remains undetermined; reboot recovery does not prove the underlying defect fixed",
+    "MTK authored fixture clears/presents; original Jianying GPU shaders and UI remain unverified",
+    "Metal subset, not full Metal/MetalKit conformance; original Jianying/FCP GPU unverified",
+    "Selected VLC still uses CPU-visible NV12 transfer/GL upload; private MTK zero-copy does not establish video zero-copy",
+    "Standalone subset and authored MTK fixtures do not establish original Jianying/FCP GPU support",
+    "NVIDIA launcher uses private source-built VAAPI dependency; frame pacing/AV sync/physical input latency remain unverified"
+  ],
+  "evidence": {
+    "work/nvidia-recovery-private/post-reboot-compute/result.json": "2aa815a0774cff4d7134264cf188383c5086344959b60648a6a0b9b81e5f844c",
+    "work/nvidia-wayland-review-private/run-1/acceptance.json": "0b68b0db83bb225f6f128115d8b4a0ba1c98f0feb49b383f1a6069c6dc5b8162",
+    "work/nvidia-metalkit-retest-private/nvidia-metal-nvidia-ui/result.json": "31e09a72620a7e3b81dde3d8de6ab6f97c439e0c1a18e42c31cfffdd3b953e58",
+    "work/nvidia-metalkit-retest-private/freeze.json": "f987ac7794287b7674c84559e3a1e21016cddfeb694722452863566798e71aff",
+    "work/nvidia-wayland-review-private/freeze.json": "7ab9012a7aedf8c20a8c0f43e7a6260f4f4277ed2dd802414980ec8270f41ae4",
+    "work/nvidia-recovery-private/metal-suite/candidate-ctest.json": "3774f406037834b96b4fb4db044d5c528cf5bdda27186af83f17839580bae1c7",
+    "work/nvidia-recovery-private/metal-suite/gpu-results.json": "3ecfe54a2d28a9576394a1b2372f60797e632caf70ee43aa08a50d7c6dfcdee8",
+    "work/nvidia-recovery-private/metal-suite/kernel-review.json": "a254fbff91287c206249db32a3c0c1e80be3e22a413d92e09a0b679ce3183edf",
+    "work/nvidia-recovery-private/metal-suite/freeze.json": "4a61404d0ef97ccab4a0e9f77bf27c5829e34228bced8b7dcccec099f640f67c",
+    "work/nvidia-recovery-private/metal-suite/canonical-selector-merge.json": "784bb405cc679631ed573485374d31e3f3d60e07f7631a9d08d617dde23c651b",
+    "work/nvidia-recovery-private/iris-selector-regression/result.json": "e92eeec1a0333f61853631d9bda4c5b4ca8dce6a91ee4ebd7bcfac7486cee7dc",
+    "work/nvidia-vlc-media-private/freeze.json": "afbfd5cebf3456dd30f527ac622deec80afc65ba33a2a894c4da6ee2cbb2a421",
+    "work/nvidia-vlc-media-private/run-1/result.json": "3621c4cda2486af511cabb6a34fd9a693ce04c19b2a44c821e6cfc2c976cc970",
+    "work/nvidia-vlc-media-private/run-1/media/nvidia-vlc-results.json": "fdcbf3e330080923c00b83656534855d627c95557e786ace3fb9912a3a9906ef",
+    "work/nvidia-decode-private/provenance.json": "d29b1b04c465064a16e09e5d5594116a2e0779d505f8d3041e6fdf3baef40190",
+    "work/nvidia-decode-private/nvcodec-provenance.json": "556c0baf2f6e76198b8307fac0a507c7d9111badbef5645370984d0322bbb1f1",
+    "work/sound-object-slider-integration-private/CHECKPOINT.json": "b21f18e79f80a43171e16621e736e0b7c4d2c10649e13e390680e6c56fa1b3f1",
+    "work/sound-object-slider-media-private/nvidia-run-1/result.json": "f9fa3d320eaaad1ca9f3dfde3f1c4d4f0394e7f60c66a29bc5ce05a066397375",
+    "work/gpu-zero-copy-private/stage-2-review/freeze.json": "e612796c208d9196a6107fcf0306a76d811c0f623c19817f957db5997da4e548",
+    "work/sud-current-core-matrix-private/freeze.json": "d022069e2330094054c423c9ab0be27f35241fc23cf5dabc8eeee6e00e1d80b9",
+    "work/sud-current-core-media-private/freeze.json": "74d0c9930d0eba7d7ddff9ca3580d9c9e6b13c54b13ef839efa193fdb118b08e",
+    "work/gpu-zero-copy-current-private/freeze.json": "845fb1c2f70e5e5e6178a35fc8f8abef7678167b5d2961d41832513b8a817f55",
+    "work/zero-copy-current-independent-review-private/freeze.json": "bc6f8af4cad1918e81dff8fac30a0af3e2ea515c496541c1fe436678bb7439ef",
+    "work/runloop-dispatch-wake-private/freeze.json": "2a6e03e15f875618d0f555f8f97c3db4250b72d6bcc0aacf3c76012a55d5b8db",
+    "work/runloop-dispatch-wake-media-private/freeze.json": "c38ee02e65e2e83006d93a9ed4a563be87e8b15f52b520788164d219041d4d01",
+    "work/reference-vm/public-oracles-cold-20261109/freeze.json": "f9981995fa09fc47b4b13092b71b239cf62c5c69b92b81cddde2e7b1682c9f85",
+    "work/runloop-wake-integration-private/CHECKPOINT.json": "ab3d82bb42d49a8f3eaa5f5d779001a90d537e37d44017bd188c1403e0a16515",
+    "work/runloop-wake-installed-media-private/nvidia-run-1/result.json": "b7c58cc77b7a5282b4c770c0e2e627ea0ca90e915d3837928241f9dc441c8f44",
+    "work/reference-vm/nssound-active-cold-20261109/freeze.json": "d08b085a49bc8438f08000bfc77fc767a6e0f21838adc75ac065e7c0aacabe9a"
+  },
+  "Release_CTest": {
+    "passed": 12,
+    "total": 12,
+    "skipped": 0,
+    "test_names": [
+      "metal_air_semantics",
+      "metal_metallib_semantics",
+      "metal_msl_semantics",
+      "metal_msl_components",
+      "metal_msl_graphics",
+      "metal_msl_graphics_constants",
+      "metal_vulkan_compute",
+      "metal_metallib_compute",
+      "metal_metallib_second_kernel",
+      "metal_vulkan_storage_image",
+      "metal_vulkan_constant_fp",
+      "metal_vulkan_shared_merge"
+    ],
+    "MSL_graphics": {
+      "metal_msl_graphics": {
+        "device": "NVIDIA GeForce RTX 2050",
+        "vendor": 4318,
+        "device_id": 9641,
+        "pixels": 4096,
+        "inside": 552,
+        "outside": 3544,
+        "max_error": 1,
+        "bad_pixels": 0,
+        "checks": 49,
+        "depth": "0..w preserved; behind/negative/far rejected",
+        "buffers": "VS0 and FS0 distinct descriptor sets and data"
+      },
+      "metal_msl_graphics_constants": {
+        "device": "NVIDIA GeForce RTX 2050",
+        "vendor": 4318,
+        "device_id": 9641,
+        "pixels": 4096,
+        "inside": 552,
+        "outside": 3544,
+        "max_error": 1,
+        "bad_pixels": 0,
+        "checks": 49,
+        "depth": "0..w preserved; behind/negative/far rejected",
+        "buffers": "VS0 and FS0 distinct descriptor sets and data"
+      }
+    },
+    "source_changes": "Only MSL test vendor selection and CMake environment forwarding; runtime/oracle/tolerance unchanged",
+    "canonical_selector_matches_tested_candidate": true,
+    "Iris_selector_regression": {
+      "cases": 2,
+      "pixels_each": 4096,
+      "max_error": 0,
+      "bad_pixels": 0
+    },
+    "current_boot_NVIDIA_Xid_or_error_lines": []
+  },
+  "zero_copy_required": true,
+  "original_VLC_NVIDIA": {
+    "status": "new normal installed runtime passed original PV clip in isolated Wayland with private pinned MIT VAAPI adapter",
+    "actor_exit": 0,
+    "controller_exit": 0,
+    "hardware_decoded_pictures": 361,
+    "single_decoder": true,
+    "resolution": [
+      720,
+      1280
+    ],
+    "NVIDIA_UI": [
+      "mine: GPU UI renderer=NVIDIA GeForce RTX 2050/PCIe/SSE2"
+    ],
+    "VT_CVPX_auhal": true,
+    "sparse_video_frames": 10,
+    "minimum_frame_correlation": 0.9846734404563904,
+    "audio_aligned_seconds": 13.5413125,
+    "audio_correlation": 0.9912477597048384,
+    "warnings": [],
+    "exceptions": [],
+    "original3048_app_entries_unchanged": true,
+    "prefix48_leaves_unchanged": true,
+    "NVML_recovery_after": "None",
+    "new_GPU_error_lines": [],
+    "zero_copy": false,
+    "zero_copy_reason": "Current decode.cpp explicitly uses av_hwframe_transfer_data to CPU NV12; CGL readbacks0 does not remove this copy.",
+    "default_launcher_changed": true,
+    "visual_review": "Root inspected frame6: upright full video with aspect-preserving side bars and visible title/controls",
+    "default_launcher_note": "Default selects new accepted runtime; separate NVIDIA script explicitly selects NVDEC/NVIDIA UI",
+    "checkpoint": "work/runloop-wake-integration-private/CHECKPOINT.json"
+  },
+  "private_MTKView_zero_copy": {
+    "freeze": "work/gpu-zero-copy-private/stage-2-review/freeze.json",
+    "freeze_sha256": "e612796c208d9196a6107fcf0306a76d811c0f623c19817f957db5997da4e548",
+    "Intel_and_NVIDIA": true,
+    "direct_guest_frames_each": 2,
+    "presentation_CPU_readbacks": 0,
+    "presentation_CPU_bytes": 0,
+    "explicit_CPU_readback_count": 1,
+    "explicit_CPU_readback_bytes": 393216,
+    "independent_window_oracles": 6,
+    "pixels_each": 98304,
+    "mismatches": 0,
+    "fixed_channel_error_limit": 1,
+    "validation_errors": 0,
+    "in_selected_VLC_install": false,
+    "video_NV12_zero_copy": false,
+    "independent_review_error_paths": {
+      "status": "Original stage2 error-state defects reproduced; fixed and independently rechecked in current-Core successor; original raw failure freezes retained",
+      "evidence": "work/zero-copy-independent-review-private/state-errors-result.json",
+      "problems": [
+        "Partial consumer FD import loses previous unsubmitted wait on retry",
+        "CPU availability sync export failure leaves old fence exportable"
+      ],
+      "GPU_race_reproduced": false
+    },
+    "current_Core_successor": {
+      "freeze": "work/gpu-zero-copy-current-private/freeze.json",
+      "freeze_sha256": "845fb1c2f70e5e5e6178a35fc8f8abef7678167b5d2961d41832513b8a817f55",
+      "Intel_and_NVIDIA_real_GPU_regressions_passed": true,
+      "independent_CPU_error_checks": 17,
+      "full_private_prefix_entries_unchanged": 2551,
+      "failure_fixes": [
+        "Quarantine starts before partial consumer import and lasts through submit/publication",
+        "Old availability FD invalidated before fallible publication",
+        "Active external lease strongly retains allocation"
+      ],
+      "limits": [
+        "Unknown consumer fence failure pins/quarantines; no recovery proved",
+        "CPU-canvas/mask fallback and normal-build integration pending",
+        "NV12/video zero-copy still incomplete"
+      ]
+    }
+  },
+  "original_VLC_NVIDIA_SUD": {
+    "status": "same current Core private SUD candidate passed original full clip; default remains ptrace",
+    "actor_exit": 0,
+    "hardware_decoded_pictures": 361,
+    "no_external_ptrace_proved": true,
+    "metrics": [
+      {
+        "event": "sud_metrics",
+        "guest_calls": 0,
+        "native_traps": 5531481,
+        "native_relays": 5531481,
+        "external_sigsys": 0,
+        "thread_setups": 23,
+        "arena_start": "0x7f6e91c00000",
+        "arena_bytes": 8388608
+      }
+    ],
+    "zero_Native_tax": false,
+    "application_speedup_proved": false,
+    "zero_copy": false,
+    "evidence": "work/sud-current-core-media-private/sud-run-1/result.json"
+  },
+  "private_NSRunLoop_idle_fix": {
+    "Native_sha256": "3c7683ccc5d598715548711df68f41988bab39a740d491c2b08e4435d63b51f9",
+    "only_runtime_change": "Foundation",
+    "original_VLC_hardware_frames": 361,
+    "original_media_gates_passed": true,
+    "trap_counts_before_after": [
+      5659381,
+      381942
+    ],
+    "poll_counts_before_after": [
+      1747592,
+      1724
+    ],
+    "epoll_wait_counts_before_after": [
+      1747558,
+      1206
+    ],
+    "epoll_ctl_counts_before_after": [
+      1747324,
+      86
+    ],
+    "counter_drops": 0,
+    "CPU_or_framerate_speedup_claimed": false,
+    "normal_build_pending": false,
+    "selected_launcher_changed_for_this_fix": true,
+    "CPU_freeze": "2a6e03e15f875618d0f555f8f97c3db4250b72d6bcc0aacf3c76012a55d5b8db",
+    "media_freeze": "c38ee02e65e2e83006d93a9ed4a563be87e8b15f52b520788164d219041d4d01",
+    "normal_CTest_passed": 31,
+    "normal_loader_passed": 420,
+    "installed_GUI_stages_passed": 7,
+    "installed_NSSound_stages_passed": 4,
+    "selected_checkpoint": "work/runloop-wake-integration-private/CHECKPOINT.json"
+  }
+}

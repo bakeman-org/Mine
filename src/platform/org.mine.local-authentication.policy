@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policyconfig>
+  <vendor>Mine</vendor>
+  <action id="org.mine.local-authentication.verify-owner">
+    <description>Verify your identity for a macOS application</description>
+    <message>Authenticate to confirm your identity for a macOS application.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_self</allow_active>
+    </defaults>
+  </action>
+</policyconfig>

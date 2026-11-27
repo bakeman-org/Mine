@@ -1,0 +1,270 @@
+{
+  "schema": 1,
+  "purpose": "Public VideoToolbox CFString identities, no Apple implementation copied",
+  "own_license": "MIT",
+  "native_cache_uuid": "f25a411f0e2b394f861b412f1a52f90d",
+  "provider": "/System/Library/Frameworks/VideoToolbox.framework/Versions/A/VideoToolbox",
+  "facts": {
+    "kVTCompressionPropertyKey_AllowFrameReordering": {
+      "value": "AllowFrameReordering",
+      "slot": "0x7ff8418e0348"
+    },
+    "kVTCompressionPropertyKey_AverageBitRate": {
+      "value": "AverageBitRate",
+      "slot": "0x7ff8418e0360"
+    },
+    "kVTCompressionPropertyKey_ColorPrimaries": {
+      "value": "ColorPrimaries",
+      "slot": "0x7ff8418e0648"
+    },
+    "kVTCompressionPropertyKey_DataRateLimits": {
+      "value": "DataRateLimits",
+      "slot": "0x7ff8418e0378"
+    },
+    "kVTCompressionPropertyKey_EncoderID": {
+      "value": "EncoderID",
+      "slot": "0x7ff8418e08e0"
+    },
+    "kVTCompressionPropertyKey_ExpectedFrameRate": {
+      "value": "ExpectedFrameRate",
+      "slot": "0x7ff8418e05f8"
+    },
+    "kVTCompressionPropertyKey_H264EntropyMode": {
+      "value": "H264EntropyMode",
+      "slot": "0x7ff8418e0860"
+    },
+    "kVTCompressionPropertyKey_MaxKeyFrameInterval": {
+      "value": "MaxKeyFrameInterval",
+      "slot": "0x7ff8418e0330"
+    },
+    "kVTCompressionPropertyKey_MaxKeyFrameIntervalDuration": {
+      "value": "MaxKeyFrameIntervalDuration",
+      "slot": "0x7ff8418e0338"
+    },
+    "kVTCompressionPropertyKey_MoreFramesAfterEnd": {
+      "value": "MoreFramesAfterEnd",
+      "slot": "0x7ff8418e03a0"
+    },
+    "kVTCompressionPropertyKey_MoreFramesBeforeStart": {
+      "value": "MoreFramesBeforeStart",
+      "slot": "0x7ff8418e0398"
+    },
+    "kVTCompressionPropertyKey_PixelAspectRatio": {
+      "value": "PixelAspectRatio",
+      "slot": "0x7ff8418e0630"
+    },
+    "kVTCompressionPropertyKey_PixelTransferProperties": {
+      "value": "PixelTransferProperties",
+      "slot": "0x7ff8418e0670"
+    },
+    "kVTCompressionPropertyKey_ProfileLevel": {
+      "value": "ProfileLevel",
+      "slot": "0x7ff8418e03b0"
+    },
+    "kVTCompressionPropertyKey_Quality": {
+      "value": "Quality",
+      "slot": "0x7ff8418e0390"
+    },
+    "kVTCompressionPropertyKey_RealTime": {
+      "value": "RealTime",
+      "slot": "0x7ff8418e06d8"
+    },
+    "kVTCompressionPropertyKey_TransferFunction": {
+      "value": "TransferFunction",
+      "slot": "0x7ff8418e0650"
+    },
+    "kVTCompressionPropertyKey_UsingHardwareAcceleratedVideoEncoder": {
+      "value": "UsingHardwareAcceleratedVideoEncoder",
+      "slot": "0x7ff8418e0748"
+    },
+    "kVTCompressionPropertyKey_YCbCrMatrix": {
+      "value": "YCbCrMatrix",
+      "slot": "0x7ff8418e0660"
+    },
+    "kVTEncodeFrameOptionKey_ForceKeyFrame": {
+      "value": "EncoderForceKeyframe",
+      "slot": "0x7ff8418e06c0"
+    },
+    "kVTH264EntropyMode_CABAC": {
+      "value": "CABAC",
+      "slot": "0x7ff8418e0870"
+    },
+    "kVTH264EntropyMode_CAVLC": {
+      "value": "CAVLC",
+      "slot": "0x7ff8418e0868"
+    },
+    "kVTPixelTransferPropertyKey_DestinationColorPrimaries": {
+      "value": "DestinationColorPrimaries",
+      "slot": "0x7ff8418dff10"
+    },
+    "kVTPixelTransferPropertyKey_DestinationTransferFunction": {
+      "value": "DestinationTransferFunction",
+      "slot": "0x7ff8418dff18"
+    },
+    "kVTPixelTransferPropertyKey_DestinationYCbCrMatrix": {
+      "value": "DestinationYCbCrMatrix",
+      "slot": "0x7ff8418dff28"
+    },
+    "kVTPixelTransferPropertyKey_ScalingMode": {
+      "value": "ScalingMode",
+      "slot": "0x7ff8418dfec0"
+    },
+    "kVTProfileLevel_H264_Baseline_1_3": {
+      "value": "H264_Baseline_1_3",
+      "slot": "0x7ff8418e03b8"
+    },
+    "kVTProfileLevel_H264_Baseline_3_0": {
+      "value": "H264_Baseline_3_0",
+      "slot": "0x7ff8418e03c0"
+    },
+    "kVTProfileLevel_H264_Baseline_3_1": {
+      "value": "H264_Baseline_3_1",
+      "slot": "0x7ff8418e03c8"
+    },
+    "kVTProfileLevel_H264_Baseline_3_2": {
+      "value": "H264_Baseline_3_2",
+      "slot": "0x7ff8418e03d0"
+    },
+    "kVTProfileLevel_H264_Baseline_4_0": {
+      "value": "H264_Baseline_4_0",
+      "slot": "0x7ff8418e03d8"
+    },
+    "kVTProfileLevel_H264_Baseline_4_1": {
+      "value": "H264_Baseline_4_1",
+      "slot": "0x7ff8418e03e0"
+    },
+    "kVTProfileLevel_H264_Baseline_4_2": {
+      "value": "H264_Baseline_4_2",
+      "slot": "0x7ff8418e03e8"
+    },
+    "kVTProfileLevel_H264_Baseline_5_0": {
+      "value": "H264_Baseline_5_0",
+      "slot": "0x7ff8418e03f0"
+    },
+    "kVTProfileLevel_H264_Baseline_5_1": {
+      "value": "H264_Baseline_5_1",
+      "slot": "0x7ff8418e03f8"
+    },
+    "kVTProfileLevel_H264_Baseline_5_2": {
+      "value": "H264_Baseline_5_2",
+      "slot": "0x7ff8418e0400"
+    },
+    "kVTProfileLevel_H264_Baseline_AutoLevel": {
+      "value": "H264_Baseline_AutoLevel",
+      "slot": "0x7ff8418e0408"
+    },
+    "kVTProfileLevel_H264_Extended_5_0": {
+      "value": "H264_Extended_5_0",
+      "slot": "0x7ff8418e0468"
+    },
+    "kVTProfileLevel_H264_Extended_AutoLevel": {
+      "value": "H264_Extended_AutoLevel",
+      "slot": "0x7ff8418e0470"
+    },
+    "kVTProfileLevel_H264_High_3_0": {
+      "value": "H264_High_3_0",
+      "slot": "0x7ff8418e0478"
+    },
+    "kVTProfileLevel_H264_High_3_1": {
+      "value": "H264_High_3_1",
+      "slot": "0x7ff8418e0480"
+    },
+    "kVTProfileLevel_H264_High_3_2": {
+      "value": "H264_High_3_2",
+      "slot": "0x7ff8418e0488"
+    },
+    "kVTProfileLevel_H264_High_4_0": {
+      "value": "H264_High_4_0",
+      "slot": "0x7ff8418e0490"
+    },
+    "kVTProfileLevel_H264_High_4_1": {
+      "value": "H264_High_4_1",
+      "slot": "0x7ff8418e0498"
+    },
+    "kVTProfileLevel_H264_High_4_2": {
+      "value": "H264_High_4_2",
+      "slot": "0x7ff8418e04a0"
+    },
+    "kVTProfileLevel_H264_High_5_0": {
+      "value": "H264_High_5_0",
+      "slot": "0x7ff8418e04a8"
+    },
+    "kVTProfileLevel_H264_High_5_1": {
+      "value": "H264_High_5_1",
+      "slot": "0x7ff8418e04b0"
+    },
+    "kVTProfileLevel_H264_High_5_2": {
+      "value": "H264_High_5_2",
+      "slot": "0x7ff8418e04b8"
+    },
+    "kVTProfileLevel_H264_High_AutoLevel": {
+      "value": "H264_High_AutoLevel",
+      "slot": "0x7ff8418e04c0"
+    },
+    "kVTProfileLevel_H264_Main_3_0": {
+      "value": "H264_Main_3_0",
+      "slot": "0x7ff8418e0418"
+    },
+    "kVTProfileLevel_H264_Main_3_1": {
+      "value": "H264_Main_3_1",
+      "slot": "0x7ff8418e0420"
+    },
+    "kVTProfileLevel_H264_Main_3_2": {
+      "value": "H264_Main_3_2",
+      "slot": "0x7ff8418e0428"
+    },
+    "kVTProfileLevel_H264_Main_4_0": {
+      "value": "H264_Main_4_0",
+      "slot": "0x7ff8418e0430"
+    },
+    "kVTProfileLevel_H264_Main_4_1": {
+      "value": "H264_Main_4_1",
+      "slot": "0x7ff8418e0438"
+    },
+    "kVTProfileLevel_H264_Main_4_2": {
+      "value": "H264_Main_4_2",
+      "slot": "0x7ff8418e0440"
+    },
+    "kVTProfileLevel_H264_Main_5_0": {
+      "value": "H264_Main_5_0",
+      "slot": "0x7ff8418e0448"
+    },
+    "kVTProfileLevel_H264_Main_5_1": {
+      "value": "H264_Main_5_1",
+      "slot": "0x7ff8418e0450"
+    },
+    "kVTProfileLevel_H264_Main_5_2": {
+      "value": "H264_Main_5_2",
+      "slot": "0x7ff8418e0458"
+    },
+    "kVTProfileLevel_H264_Main_AutoLevel": {
+      "value": "H264_Main_AutoLevel",
+      "slot": "0x7ff8418e0460"
+    },
+    "kVTProfileLevel_HEVC_Main10_AutoLevel": {
+      "value": "HEVC_Main10_AutoLevel",
+      "slot": "0x7ff8418e0560"
+    },
+    "kVTProfileLevel_HEVC_Main_AutoLevel": {
+      "value": "HEVC_Main_AutoLevel",
+      "slot": "0x7ff8418e0558"
+    },
+    "kVTScalingMode_Letterbox": {
+      "value": "Letterbox",
+      "slot": "0x7ff8418dfed8"
+    },
+    "kVTScalingMode_Normal": {
+      "value": "Normal",
+      "slot": "0x7ff8418dfec8"
+    },
+    "kVTScalingMode_Trim": {
+      "value": "Trim",
+      "slot": "0x7ff8418dfee0"
+    },
+    "kVTVideoEncoderSpecification_EnableHardwareAcceleratedVideoEncoder": {
+      "value": "EnableHardwareAcceleratedVideoEncoder",
+      "slot": "0x7ff8418e0740"
+    }
+  },
+  "scope": "Property/profile data only; this file does not claim hardware encoding or property support"
+}

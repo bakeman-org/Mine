@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "scope": "Mine MIT Swift UTType value overlay over the normal Objective-C and CoreServices registry",
+  "authoring": "Mine clean source; Apple public declarations and original caller imports used only for interface facts",
+  "license": "MIT",
+  "licenses": [],
+  "shared_inputs": [
+    {
+      "path": "src/frameworks/CoreServices/UTType.m",
+      "sha256": "b65d386d791957f1778f22dccea8698fcc668985d21a52976353f68bc2fc8b8a"
+    },
+    {
+      "path": "src/frameworks/UniformTypeIdentifiers/UTType.m",
+      "sha256": "4de2adbe7c29910083daa6274bce02bbedd4ac8b69af4b67e1ee478eeb985d22"
+    },
+    {
+      "path": "sdk/include/UniformTypeIdentifiers/UniformTypeIdentifiers.h",
+      "sha256": "1044335d4ad978a6aceebb10cea0f50c43dd3f95473d7dbf67f01c161ac86ccd"
+    }
+  ],
+  "overlays": {
+    "UniformTypeIdentifiers": {
+      "source": {
+        "path": "src/frameworks/UniformTypeIdentifiers/Swift/UTType.swift",
+        "sha256": "47d00029d09df01f4a689f7024be30b3634cd63758a22093722767c5d6638ec7"
+      }
+    }
+  }
+}

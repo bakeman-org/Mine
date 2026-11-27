@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "purpose": "Facts for independently authored public CoreText data exports; no reference implementation copied",
+  "sources": {
+    "repository": "https://github.com/darlinghq/darling-cocotron",
+    "revision": "6ff9461fc038dff26bc60920989e76181d1cf901",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/darlinghq/darling-cocotron/6ff9461fc038dff26bc60920989e76181d1cf901/CoreText/constants.c",
+        "file": "constants.c",
+        "sha256": "f9a19d0c7731fd3c50dfddbbfce03078d98dc41efd0ceb5e9d9b53922627808f"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/darlinghq/darling-cocotron/6ff9461fc038dff26bc60920989e76181d1cf901/CoreText/CTFontDescriptor.m",
+        "file": "CTFontDescriptor.m",
+        "sha256": "6e84c27c42aad01e5e1750522ad7e9dbc14d824cb27bb9dcfd0a514746ee7934"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/darlinghq/darling-cocotron/6ff9461fc038dff26bc60920989e76181d1cf901/CoreText/CTFont.m",
+        "file": "CTFont.m",
+        "sha256": "245fe1fadc3419e1076d6abbb67bc696a78a1f3fa5360198a5bf296ddc986413"
+      }
+    ],
+    "use": "Public API data facts only, no upstream implementation copied; constants.c GPL3+ fact reference; CTFont.m MIT factual declarations; remaining metadata license not used for copying"
+  },
+  "constants": {
+    "kCTFontWidthTrait": {
+      "value": "NSCTFontWidthTrait",
+      "source": "constants.c",
+      "line": 34
+    },
+    "kCTFontFormatAttribute": {
+      "value": "NSCTFontFormatAttribute",
+      "source": "CTFontDescriptor.m",
+      "line": 26
+    },
+    "kCTFontVariationAxisDefaultValueKey": {
+      "value": "NSCTVariationAxisDefaultValue",
+      "source": "CTFont.m",
+      "line": 68
+    },
+    "kCTFontVariationAxisIdentifierKey": {
+      "value": "NSCTVariationAxisIdentifier",
+      "source": "CTFont.m",
+      "line": 65
+    },
+    "kCTFontFamilyNameKey": {
+      "value": "CTFontFamilyName",
+      "source": "CTFont.m",
+      "line": 47
+    },
+    "kCTFontFullNameKey": {
+      "value": "CTFontFullName",
+      "source": "CTFont.m",
+      "line": 51
+    },
+    "kCTFontVariationAxisMaximumValueKey": {
+      "value": "NSCTVariationAxisMaximumValue",
+      "source": "CTFont.m",
+      "line": 67
+    },
+    "kCTFontVariationAxisMinimumValueKey": {
+      "value": "NSCTVariationAxisMinimumValue",
+      "source": "CTFont.m",
+      "line": 66
+    },
+    "kCTLanguageAttributeName": {
+      "value": "CTLanguageAttributeName",
+      "source": "constants.c",
+      "line": 30
+    },
+    "kCTFontOpenTypeFeatureValue": {
+      "value": "CTFeatureOpenTypeValue",
+      "source": "constants.c",
+      "line": 37
+    },
+    "kCTFontOpenTypeFeatureTag": {
+      "value": "CTFeatureOpenTypeTag",
+      "source": "constants.c",
+      "line": 36
+    },
+    "kCTFontStyleNameKey": {
+      "value": "CTFontSubFamilyName",
+      "source": "CTFont.m",
+      "line": 49
+    },
+    "kCTFontPostScriptNameKey": {
+      "value": "CTFontPostScriptName",
+      "source": "CTFont.m",
+      "line": 53
+    },
+    "kCTForegroundColorAttributeName": {
+      "value": "CTForegroundColor",
+      "source": "constants.c",
+      "use": "Public data identity only; implementation authored independently"
+    }
+  },
+  "current_native_value_parity_verified": false,
+  "foreground_contract": "https://developer.apple.com/documentation/coretext/kctforegroundcolorattributename"
+}

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "scope": "Legacy Swift os_log and os_signpost with Mine stderr output and privacy filtering.",
+  "upstream": {
+    "repository": "https://github.com/swiftlang/swift",
+    "tag": "swift-5.0-RELEASE",
+    "license": "Apache-2.0 WITH Swift-exception",
+    "sources": {
+      "stdlib/public/SDK/os/os_log.swift": "183e7b17396e26bc86a0ea90dcb211d2c86ddf49ad55d94aaa6e5e3eabded152",
+      "stdlib/public/SDK/os/os_signpost.swift": "de5bd5db933990039cb4e3ec3c8a52fa5021837b6c25d8af3557c658c8bccdd6"
+    }
+  },
+  "licenses": [
+    {
+      "path": "third_party/licenses/swift-LICENSE.txt",
+      "sha256": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55"
+    }
+  ],
+  "shared_inputs": [
+    {
+      "path": "src/frameworks/os/OSBackend.m",
+      "sha256": "db356485b5ded2185da9d712cb1eaf9c0cd93cd160e4edd3ac2c47ad1533ef37"
+    },
+    {
+      "path": "sdk/include/os/log.h",
+      "sha256": "341d42a20db8ef11780dfa4f8ae82517448abdf946eff0be2dbeb33e13d99c93"
+    },
+    {
+      "path": "sdk/include/os/signpost.h",
+      "sha256": "9b79f9469cff1e022094d149644ca0cec56665173e3fa995bc998bc65d6cbde8"
+    },
+    {
+      "path": "sdk/include/MineOSOverlay.h",
+      "sha256": "9c671a6f7d47899260b68bcb1e301074491ab02b38cd591d65f9d84e0b4063b3"
+    },
+    {
+      "path": "src/runtime/oslog/Log.m",
+      "sha256": "eb1ba5960e9ba6622fd4059c8e782be15cd99c3770a6e12ee371b1559f50e3d4"
+    }
+  ],
+  "overlays": {
+    "os": {
+      "source": {
+        "path": "src/frameworks/os/Swift/os_log.swift",
+        "sha256": "f8c8e2062ffbe8b9f882f22441eaf30c25cae1f5f73182729e3021687bc0b4f7"
+      },
+      "additional_sources": [
+        {
+          "path": "src/frameworks/os/Swift/os_signpost.swift",
+          "sha256": "e0556e8826dcc70c326c90fc4d28a8dde689d8892f06ea9ba0114110e71cca14"
+        },
+        {
+          "path": "src/frameworks/os/Swift/OSAllocatedUnfairLock.swift",
+          "sha256": "23151ff05d35888be4a6bd772962a3130c6af79ea1bf011b8517c14fef3a00d8"
+        },
+        {
+          "path": "src/frameworks/os/Swift/OSSignposter.swift",
+          "sha256": "7f4715deaa2573f2b43720a9e541508eb8ef37a481d39dd14474f749ba411335"
+        }
+      ],
+      "backend": "src/frameworks/os/OSBackend.m",
+      "adaptations": [
+        "Import Mine Foundation and use C-string initializers for subsystem and category. Preserve the Swift public entrypoints.",
+        "Build against Mine MIT C headers and stderr logger with legacy privacy annotations and monotonic signposts."
+      ]
+    }
+  }
+}

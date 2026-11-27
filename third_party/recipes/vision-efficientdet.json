@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "name": "EfficientDet-Lite0 integer-quantized object detector",
+  "license": "Apache-2.0",
+  "source": "https://huggingface.co/litert-community/efficientdet",
+  "archive": "efficientdet_lite0_detection.tflite",
+  "url": "https://huggingface.co/litert-community/efficientdet/resolve/360eea05e7de8f0d0f5602b548b5bbee6f7b65c7/efficientdet_lite0_detection.tflite",
+  "sha256": "33a3b622c7cac0762f96089353cd61495f3e993968d133af7871bfc2d5396704"
+}

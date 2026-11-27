@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: MIT -- generated from public numeric OIDs; no Apple library bytes. */
+#include <Security/cssmtype.h>
+static uint8_t bytes_CSSMOID_APPLE_TP_REVOCATION_CRL[]={42,134,72,134,247,99,100,1,6};
+const CSSM_OID CSSMOID_APPLE_TP_REVOCATION_CRL={sizeof(bytes_CSSMOID_APPLE_TP_REVOCATION_CRL),bytes_CSSMOID_APPLE_TP_REVOCATION_CRL};
+static uint8_t bytes_CSSMOID_APPLE_TP_REVOCATION_OCSP[]={42,134,72,134,247,99,100,1,7};
+const CSSM_OID CSSMOID_APPLE_TP_REVOCATION_OCSP={sizeof(bytes_CSSMOID_APPLE_TP_REVOCATION_OCSP),bytes_CSSMOID_APPLE_TP_REVOCATION_OCSP};
+static uint8_t bytes_CSSMOID_ECDSA_WithSHA1[]={42,134,72,206,61,4,1};
+const CSSM_OID CSSMOID_ECDSA_WithSHA1={sizeof(bytes_CSSMOID_ECDSA_WithSHA1),bytes_CSSMOID_ECDSA_WithSHA1};
+static uint8_t bytes_CSSMOID_MD2WithRSA[]={42,134,72,134,247,13,1,1,2};
+const CSSM_OID CSSMOID_MD2WithRSA={sizeof(bytes_CSSMOID_MD2WithRSA),bytes_CSSMOID_MD2WithRSA};
+static uint8_t bytes_CSSMOID_MD4WithRSA[]={42,134,72,134,247,13,1,1,3};
+const CSSM_OID CSSMOID_MD4WithRSA={sizeof(bytes_CSSMOID_MD4WithRSA),bytes_CSSMOID_MD4WithRSA};
+static uint8_t bytes_CSSMOID_MD5WithRSA[]={42,134,72,134,247,13,1,1,4};
+const CSSM_OID CSSMOID_MD5WithRSA={sizeof(bytes_CSSMOID_MD5WithRSA),bytes_CSSMOID_MD5WithRSA};
+static uint8_t bytes_CSSMOID_SHA1WithDSA[]={43,14,3,2,27};
+const CSSM_OID CSSMOID_SHA1WithDSA={sizeof(bytes_CSSMOID_SHA1WithDSA),bytes_CSSMOID_SHA1WithDSA};
+static uint8_t bytes_CSSMOID_SHA1WithDSA_CMS[]={42,134,72,206,56,4,3};
+const CSSM_OID CSSMOID_SHA1WithDSA_CMS={sizeof(bytes_CSSMOID_SHA1WithDSA_CMS),bytes_CSSMOID_SHA1WithDSA_CMS};
+static uint8_t bytes_CSSMOID_SHA1WithDSA_JDK[]={43,14,3,2,13};
+const CSSM_OID CSSMOID_SHA1WithDSA_JDK={sizeof(bytes_CSSMOID_SHA1WithDSA_JDK),bytes_CSSMOID_SHA1WithDSA_JDK};
+static uint8_t bytes_CSSMOID_SHA1WithRSA[]={42,134,72,134,247,13,1,1,5};
+const CSSM_OID CSSMOID_SHA1WithRSA={sizeof(bytes_CSSMOID_SHA1WithRSA),bytes_CSSMOID_SHA1WithRSA};
+static uint8_t bytes_CSSMOID_SHA1WithRSA_OIW[]={43,14,3,2,29};
+const CSSM_OID CSSMOID_SHA1WithRSA_OIW={sizeof(bytes_CSSMOID_SHA1WithRSA_OIW),bytes_CSSMOID_SHA1WithRSA_OIW};
+static uint8_t bytes_CSSMOID_X509V1SerialNumber[]={96,134,72,1,134,248,77,2,1,1,1,3};
+const CSSM_OID CSSMOID_X509V1SerialNumber={sizeof(bytes_CSSMOID_X509V1SerialNumber),bytes_CSSMOID_X509V1SerialNumber};
+static uint8_t bytes_CSSMOID_X509V1SignatureAlgorithm[]={96,134,72,1,134,248,77,2,1,3,2,1};
+const CSSM_OID CSSMOID_X509V1SignatureAlgorithm={sizeof(bytes_CSSMOID_X509V1SignatureAlgorithm),bytes_CSSMOID_X509V1SignatureAlgorithm};

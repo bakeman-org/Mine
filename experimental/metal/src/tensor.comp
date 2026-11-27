@@ -1,0 +1,246 @@
+// SPDX-License-Identifier: MIT -- own tensor operations and typed storage.
+#version 450
+layout(local_size_x=8,local_size_y=8,local_size_z=1)in;
+#ifdef MINE_TENSOR_INPUT_HALF
+layout(rgba16ui,set=0,binding=0)readonly uniform uimage2DArray sourceImage;
+#define READ_TENSOR(position) readBinary16(position)
+#else
+layout(rgba32f,set=0,binding=0)readonly uniform image2DArray sourceImage;
+#define READ_TENSOR(position) imageLoad(sourceImage,position)
+#endif
+#ifdef MINE_TENSOR_OUTPUT_HALF
+layout(rgba16ui,set=0,binding=1)writeonly uniform uimage2DArray destinationImage;
+#define WRITE_TENSOR(position,value) writeBinary16(position,value)
+#else
+layout(rgba32f,set=0,binding=1)writeonly uniform image2DArray destinationImage;
+#define WRITE_TENSOR(position,value) imageStore(destinationImage,position,value)
+#endif
+#ifdef MINE_TENSOR_BINARY_ONLY
+#ifdef MINE_TENSOR_INPUT_HALF
+layout(rgba16ui,set=0,binding=3)readonly uniform uimage2DArray secondaryImage;
+#else
+layout(rgba32f,set=0,binding=3)readonly uniform image2DArray secondaryImage;
+#endif
+#elif !defined(MINE_TENSOR_CAST_ONLY) && !defined(MINE_TENSOR_REARRANGE_ONLY)
+#ifdef MINE_TENSOR_INPUT_HALF
+layout(std430,set=0,binding=2)readonly buffer Coefficients{uint values[];}coefficients;
+#define COEFFICIENT(i) halfCoefficient(i)
+#else
+layout(std430,set=0,binding=2)readonly buffer Coefficients{float values[];}coefficients;
+#define COEFFICIENT(i) coefficients.values[i]
+#endif
+#endif
+layout(push_constant)uniform Shape{
+ ivec4 inputShape; // width, height, feature channels, image count
+ ivec4 outputShape; // width, height, feature channels, operation
+ ivec4 kernelShape; // width, height, stride x, stride y
+ ivec4 origin; // offset x, offset y, edge mode, fill array present
+ ivec4 padding; // before x, before y, before channels, unused
+ vec4 parameters;
+ ivec4 convolution; // groups, dilationX, dilationY, biasPresent
+ ivec4 shift; // transpose kernelOffsetX/Y, fused neuron, unused
+}shape;
+int channelSlices(int c){return (c+3)/4;}
+#ifdef MINE_TENSOR_INPUT_HALF
+float expandBinary16(uint bits){
+ uint sign=(bits&0x8000u)<<16;
+ uint exponent=(bits>>10)&31u, fraction=bits&0x3ffu;
+ if(exponent==31u)return uintBitsToFloat(sign|0x7f800000u|(fraction<<13));
+ if(exponent!=0u)return uintBitsToFloat(sign|((exponent+112u)<<23)|(fraction<<13));
+ if(fraction==0u)return uintBitsToFloat(sign);
+ uint leading=uint(findMSB(fraction));
+ return uintBitsToFloat(sign|((103u+leading)<<23)|((fraction<<(23u-leading))&0x7fffffu));
+}
+vec4 readBinary16(ivec3 position){
+ uvec4 bits=imageLoad(sourceImage,position);
+ return vec4(expandBinary16(bits.x),expandBinary16(bits.y),expandBinary16(bits.z),expandBinary16(bits.w));
+}
+#endif
+#ifdef MINE_TENSOR_OUTPUT_HALF
+uint roundShiftEven(uint bits,uint shift){
+ uint retained=bits>>shift;
+ uint bias=(1u<<(shift-1u))-1u+(retained&1u);
+ return (bits+bias)>>shift;
+}
+uint roundBinary16(float value){
+ uint bits=floatBitsToUint(value);
+ uint sign=(bits>>16)&0x8000u, exponent=(bits>>23)&255u, fraction=bits&0x7fffffu;
+ if(exponent==255u)return sign|0x7c00u|(fraction!=0u?(0x200u|(fraction>>13)):0u);
+ if(exponent>=143u)return sign|0x7c00u;
+ if(exponent>=113u)return sign|(((exponent-112u)<<10)+roundShiftEven(fraction,13u));
+ if(exponent<102u)return sign;
+ return sign|roundShiftEven(0x800000u|fraction,126u-exponent);
+}
+void writeBinary16(ivec3 position,vec4 value){
+ // UINT view aliases the binary16 texels. Store the bits without a second
+ // driver-defined float-to-format conversion.
+ imageStore(destinationImage,position,uvec4(roundBinary16(value.x),roundBinary16(value.y),
+                                           roundBinary16(value.z),roundBinary16(value.w)));
+}
+#endif
+#ifdef MINE_TENSOR_BINARY_ONLY
+vec4 readSecondary(ivec3 position){
+#ifdef MINE_TENSOR_INPUT_HALF
+ uvec4 bits=imageLoad(secondaryImage,position);
+ return vec4(expandBinary16(bits.x),expandBinary16(bits.y),expandBinary16(bits.z),expandBinary16(bits.w));
+#else
+ return imageLoad(secondaryImage,position);
+#endif
+}
+ivec3 broadcastPosition(ivec3 outputPosition,ivec4 inputShape,int image,int slice){
+ int sourceImage=inputShape.w==1?0:image;
+ int sourceSlice=inputShape.z==1?0:slice;
+ return ivec3(inputShape.x==1?0:outputPosition.x,inputShape.y==1?0:outputPosition.y,
+              sourceImage*channelSlices(inputShape.z)+sourceSlice);
+}
+#ifdef MINE_TENSOR_MATMUL
+// One workgroup covers an 8x8 result tile for four packed batch entries.
+// Cooperatively load the two K tiles to share each image load across lanes.
+shared vec4 leftTile[8][8];
+shared vec4 rightTile[8][8];
+void main(){
+ ivec3 thread=ivec3(gl_GlobalInvocationID);
+ ivec2 local=ivec2(gl_LocalInvocationID.xy);
+ int slices=channelSlices(shape.outputShape.z);
+ int image=thread.z/slices,slice=thread.z%slices;
+ precise vec4 result=vec4(0);
+ for(int start=0;start<shape.inputShape.x;){
+  int count=min(8,shape.inputShape.x-start);
+  vec4 left=vec4(0),right=vec4(0);
+  if(local.x<count&&thread.y<shape.outputShape.y)
+   left=READ_TENSOR(broadcastPosition(ivec3(start+local.x,thread.y,0),shape.inputShape,image,slice));
+  if(local.y<count&&thread.x<shape.outputShape.x)
+   right=readSecondary(broadcastPosition(ivec3(thread.x,start+local.y,0),shape.padding,image,slice));
+  leftTile[local.y][local.x]=shape.inputShape.z==1?vec4(left.x):left;
+  rightTile[local.y][local.x]=shape.padding.z==1?vec4(right.x):right;
+  barrier();
+  for(int k=0;k<count;++k)result+=leftTile[local.y][k]*rightTile[k][local.x];
+  barrier();
+  start+=count;
+ }
+ if(any(greaterThanEqual(thread.xy,shape.outputShape.xy)))return;
+ for(int lane=0;lane<4;lane++)if(slice*4+lane>=shape.outputShape.z)result[lane]=0;
+ WRITE_TENSOR(thread,result);
+}
+#else
+void main(){
+ ivec3 thread=ivec3(gl_GlobalInvocationID);
+ int slices=channelSlices(shape.outputShape.z);
+ if(any(greaterThanEqual(thread.xy,shape.outputShape.xy))||thread.z>=slices*shape.shift.w)return;
+ int image=thread.z/slices,slice=thread.z%slices;
+ vec4 a=READ_TENSOR(broadcastPosition(thread,shape.inputShape,image,slice));
+ vec4 b=readSecondary(broadcastPosition(thread,shape.padding,image,slice));
+ if(shape.inputShape.z==1)a=vec4(a.x);
+ if(shape.padding.z==1)b=vec4(b.x);
+ vec4 result=shape.outputShape.w==11?a+b:a*b;
+ for(int c=0;c<4;c++)if(slice*4+c>=shape.outputShape.z)result[c]=0;
+ WRITE_TENSOR(thread,result);
+}
+#endif
+#elif defined(MINE_TENSOR_CAST_ONLY)
+void main(){
+ ivec3 thread=ivec3(gl_GlobalInvocationID);
+ int slices=channelSlices(shape.outputShape.z);
+ if(any(greaterThanEqual(thread.xy,shape.outputShape.xy))||thread.z>=slices*shape.inputShape.w)return;
+ vec4 value=READ_TENSOR(thread);
+ for(int c=0;c<4;c++)if((thread.z%slices)*4+c>=shape.outputShape.z)value[c]=0;
+ WRITE_TENSOR(thread,value);
+}
+#elif defined(MINE_TENSOR_REARRANGE_ONLY)
+void main(){
+ ivec3 thread=ivec3(gl_GlobalInvocationID);
+ int slices=channelSlices(shape.outputShape.z);
+ if(any(greaterThanEqual(thread.xy,shape.outputShape.xy))||thread.z>=slices*shape.shift.w)return;
+ int image=thread.z/slices,slice=thread.z%slices;
+ uvec4 srcShape=uvec4(shape.inputShape.wzyx);
+ uvec4 dstShape=uvec4(shape.shift.w,shape.outputShape.zyx);
+#ifdef MINE_TENSOR_INPUT_HALF
+ // Preserve the exact binary16 bit pattern across the layout change.
+ uvec4 result=uvec4(0);
+#else
+ vec4 result=vec4(0);
+#endif
+ for(int lane=0;lane<4;lane++){
+  int channel=slice*4+lane;
+  if(channel>=shape.outputShape.z)break;
+  uvec4 index=uvec4(image,channel,thread.y,thread.x);
+  if(shape.outputShape.w==13){
+   uint linear=((index.x*dstShape.y+index.y)*dstShape.z+index.z)*dstShape.w+index.w;
+   index.w=linear%srcShape.w;linear/=srcShape.w;
+   index.z=linear%srcShape.z;linear/=srcShape.z;
+   index.y=linear%srcShape.y;index.x=linear/srcShape.y;
+  }else{
+   int first=shape.shift.x,second=shape.shift.y;
+   uint axis=index[first];index[first]=index[second];index[second]=axis;
+  }
+  uint layer=index.x*uint(channelSlices(shape.inputShape.z))+index.y/4u;
+  result[lane]=imageLoad(sourceImage,ivec3(index.w,index.z,layer))[index.y%4u];
+ }
+ imageStore(destinationImage,thread,result);
+}
+#else
+#ifdef MINE_TENSOR_INPUT_HALF
+float halfCoefficient(int i){return expandBinary16((coefficients.values[i/2]>>(16*(i%2)))&0xffffu);}
+#endif
+vec4 readSlice(ivec2 p,int image,int slice){
+ if(shape.origin.z==1)p=clamp(p,ivec2(0),shape.inputShape.xy-1);
+ else if(any(lessThan(p,ivec2(0)))||any(greaterThanEqual(p,shape.inputShape.xy)))return vec4(0);
+ return READ_TENSOR(ivec3(p,image*channelSlices(shape.inputShape.z)+slice));
+}
+float neuron(float x){
+ int op=shape.outputShape.w>=8?shape.shift.z:shape.outputShape.w;
+ if(op==0)return x;
+ if(op==1)return x>=0?x:shape.parameters.x*x;
+ if(op==2)return min(x>=0?x:shape.parameters.x*x,shape.parameters.y);
+ if(op==3){if(x>=0)return 1.0/(1.0+exp(-x));float e=exp(x);return e/(1.0+e);}
+ return shape.parameters.x*tanh(shape.parameters.y*x);
+}
+void main(){
+ ivec3 thread=ivec3(gl_GlobalInvocationID);int destinationSlices=channelSlices(shape.outputShape.z);
+ if(any(greaterThanEqual(thread.xy,shape.outputShape.xy))||thread.z>=destinationSlices*shape.inputShape.w)return;
+ int image=thread.z/destinationSlices,slice=thread.z%destinationSlices;vec4 result=vec4(0);
+ if(shape.outputShape.w<=4){vec4 value=readSlice(thread.xy,image,slice);for(int c=0;c<4;c++)result[c]=neuron(value[c]);}
+ else if(shape.outputShape.w<=6){
+  if(shape.outputShape.w==5)result=vec4(uintBitsToFloat(0xff800000u));
+  ivec2 first=thread.xy*shape.kernelShape.zw+shape.origin.xy-shape.kernelShape.xy/2;
+  for(int y=0;y<shape.kernelShape.y;y++)for(int x=0;x<shape.kernelShape.x;x++){
+   vec4 value=readSlice(first+ivec2(x,y),image,slice);
+   if(shape.outputShape.w==5)result=max(result,value);else result+=value;
+  }
+  if(shape.outputShape.w==6)result/=float(shape.kernelShape.x*shape.kernelShape.y);
+ }else if(shape.outputShape.w==7){
+  ivec2 source=thread.xy-shape.padding.xy;
+  for(int component=0;component<4;component++){
+   int destinationChannel=slice*4+component,sourceChannel=destinationChannel-shape.padding.z;
+   bool valid=all(greaterThanEqual(source,ivec2(0)))&&all(lessThan(source,shape.inputShape.xy))&&sourceChannel>=0&&sourceChannel<shape.inputShape.z;
+   if(valid)result[component]=readSlice(source,image,sourceChannel/4)[sourceChannel%4];
+   else if(shape.origin.w!=0&&destinationChannel<shape.outputShape.z)result[component]=COEFFICIENT(destinationChannel);
+  }
+ }
+ else {
+  ivec2 effective=(shape.kernelShape.xy-1)*shape.convolution.yz+1;
+  int inPerGroup=shape.inputShape.z/shape.convolution.x,outPerGroup=shape.outputShape.z/shape.convolution.x;
+  int weightCount=shape.outputShape.z*shape.kernelShape.x*shape.kernelShape.y*inPerGroup;
+  for(int lane=0;lane<4;lane++){
+   int channel=slice*4+lane;if(channel>=shape.outputShape.z)continue;
+   int group=channel/outPerGroup;float sum=shape.convolution.w!=0?COEFFICIENT(weightCount+channel):0;
+   for(int ky=0;ky<shape.kernelShape.y;ky++)for(int kx=0;kx<shape.kernelShape.x;kx++){
+    ivec2 position;ivec2 tap=ivec2(kx,ky);
+    if(shape.outputShape.w==8)position=thread.xy*shape.kernelShape.zw+shape.origin.xy-effective/2+tap*shape.convolution.yz;
+    else {position=thread.xy+shape.origin.xy*shape.kernelShape.zw+shape.shift.xy-effective/2+tap*shape.convolution.yz;tap=shape.kernelShape.xy-1-tap;if(any(notEqual(position%shape.kernelShape.zw,ivec2(0))))continue;position/=shape.kernelShape.zw;}
+    for(int channelIn=0;channelIn<inPerGroup;channelIn++){
+     int feature=group*inPerGroup+channelIn;
+     float value=readSlice(position,image,feature/4)[feature%4];
+     int index=((channel*shape.kernelShape.y+tap.y)*shape.kernelShape.x+tap.x)*inPerGroup+channelIn;
+     sum+=value*COEFFICIENT(index);
+    }
+   }
+   result[lane]=neuron(sum);
+  }
+ }
+
+ // Padding lanes are never allowed to become meaningful feature channels.
+ for(int c=0;c<4;c++)if(slice*4+c>=shape.outputShape.z)result[c]=0;
+ WRITE_TENSOR(thread,result);
+}
+#endif

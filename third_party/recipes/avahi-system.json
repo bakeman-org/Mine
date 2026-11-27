@@ -1,0 +1,17 @@
+{
+  "component": "avahi-client",
+  "role": "host-runtime system shared dependency",
+  "upstream": "https://github.com/avahi/avahi",
+  "documentation": "https://avahi.org/doxygen/html/lookup_8h.html",
+  "pkg_config": "avahi-client",
+  "tested_package": "Arch avahi 1:0.9rc5-2",
+  "tested_api_version": "0.9-rc5",
+  "license": "LGPL-2.1-or-later",
+  "license_source": "https://github.com/avahi/avahi/blob/master/LICENSE",
+  "linkage": "system libavahi-client.so.3 and libavahi-common.so.3",
+  "redistribution": "No Avahi implementation source or shared library is vendored by this change. Host package supplies its corresponding source/license. If later bundled, retain upstream notices, source and build information.",
+  "requirements": [
+    "Running avahi-daemon and system D-Bus for live discovery; offline state must deliver a real error."
+  ],
+  "guest_abi": "Fixed event records only; no native Avahi/DBus pointers or native callbacks cross into guest."
+}

@@ -1,0 +1,45 @@
+--- a/lib/curl_setup.h
++++ b/lib/curl_setup.h
+@@ -365,7 +365,7 @@
+  * interface does not support IPv4, but supports IPv6, NAT64, and DNS64,
+  * performing this task will result in a synthesized IPv6 address.
+  */
+-#if defined(__APPLE__) && !defined(USE_ARES)
++#if defined(__APPLE__) && !defined(USE_ARES) && !defined(MINE_GUEST_POSIX_TRANSPORT)
+ #  define USE_RESOLVE_ON_IPS 1
+ #  if TARGET_OS_MAC && !(defined(TARGET_OS_IPHONE) && TARGET_OS_IPHONE) && \
+      defined(USE_IPV6)
+--- a/lib/curlx/wait.c
++++ b/lib/curlx/wait.c
+@@ -22,6 +22,10 @@
+  *
+  ***************************************************************************/
+ #include "curl_setup.h"
++
++#ifdef MINE_GUEST_POSIX_TRANSPORT
++#include <poll.h>
++#endif
+ 
+ #ifdef HAVE_SYS_SELECT_H
+ #include <sys/select.h>
+@@ -71,6 +75,8 @@
+     /* do not use ULONG_MAX, because that is equal to INFINITE */
+ #endif
+   Sleep((DWORD)timeout_ms);
++#elif defined(MINE_GUEST_POSIX_TRANSPORT)
++  r = poll(NULL, 0, timeout_ms > INT_MAX ? INT_MAX : (int)timeout_ms);
+ #else
+   /* avoid using poll() for this since it behaves incorrectly with no sockets
+      on Apple operating systems */
+--- a/include/curl/curl.h
++++ b/include/curl/curl.h
+@@ -72,6 +72,9 @@
+ 
+ /* The include stuff here below is mainly for time_t! */
+ #include <sys/types.h>
++#if defined(__APPLE__)
++#include <sys/select.h>
++#endif
+ #include <time.h>
+ 
+ #if defined(_WIN32) && !defined(_WIN32_WCE) && !defined(__CYGWIN__)

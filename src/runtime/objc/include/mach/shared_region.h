@@ -1,0 +1,9 @@
+/* SPDX-License-Identifier: MIT
+ * x86_64 Darwin layout constants, not a mapped shared cache in Mine. */
+#ifndef MINE_SHARED_REGION_H
+#define MINE_SHARED_REGION_H
+#define SHARED_REGION_BASE_X86_64 0x00007fff00000000ULL
+#define SHARED_REGION_SIZE_X86_64 0x00000000ffe00000ULL
+#define SHARED_REGION_BASE SHARED_REGION_BASE_X86_64
+#define SHARED_REGION_SIZE SHARED_REGION_SIZE_X86_64
+#endif

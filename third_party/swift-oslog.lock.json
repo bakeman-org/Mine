@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "scope": "Swift OSLogStore current-process log queries over real Mine OSLog enumerators.",
+  "api": "https://developer.apple.com/documentation/oslog/oslogstore",
+  "licenses": [
+    {
+      "path": "LICENSE",
+      "sha256": "fee81b7222f70b1f8955a88fc07b9ca84853e782e305f9799b3e9aa29df49e18"
+    }
+  ],
+  "shared_inputs": [
+    {
+      "path": "sdk/include/OSLog/OSLog.h",
+      "sha256": "abd8db8d80458762c1519365308e33f056874a3f0105a8daf57352c2d5eade17"
+    },
+    {
+      "path": "src/frameworks/OSLog/OSLog.m",
+      "sha256": "f527bc913f7d2e026daf87568a4188eccf70b0d8ca9bb90e37492b1c5f8ac0a6"
+    }
+  ],
+  "overlays": {
+    "OSLog": {
+      "source": {
+        "path": "src/frameworks/OSLog/Swift/OSLogStore.swift",
+        "sha256": "47933d957d330e12334ff6fe9e7b1079bf0b537f40192da7f35593e3d14f56ba"
+      }
+    }
+  }
+}

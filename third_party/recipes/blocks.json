@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "component": "swift-blocks-runtime",
+  "target": "x86_64-apple-macos10.13",
+  "sources": [
+    "src/BlocksRuntime/runtime.c",
+    "src/BlocksRuntime/data.c"
+  ],
+  "headers": [
+    "src/BlocksRuntime/Block.h",
+    "src/BlocksRuntime/Block_private.h"
+  ],
+  "required_source_files": [
+    "src/BlocksRuntime/runtime.c",
+    "src/BlocksRuntime/data.c",
+    "src/BlocksRuntime/Block.h",
+    "src/BlocksRuntime/Block_private.h",
+    "LICENSE"
+  ],
+  "flags": [
+    "-DHAVE_OBJC=1",
+    "-fexceptions",
+    "-funwind-tables",
+    "-O2"
+  ],
+  "install_name": "/usr/lib/system/libsystem_blocks.dylib",
+  "output": "runtime/usr/lib/system/libsystem_blocks.dylib",
+  "runtime_dependencies": [
+    "/usr/lib/libSystem.B.dylib"
+  ],
+  "objc_integration_status": "C/C++ core remains byte-for-byte upstream. When libobjc loads, Mine NSBlock registers stack/malloc/global classes in the original storage and connects RR2 callbacks to objc4; no second Blocks namespace or runtime cycle."
+}

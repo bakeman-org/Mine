@@ -1,0 +1,234 @@
+/* SPDX-License-Identifier: MIT */
+#pragma once
+#import <Foundation/Foundation.h>
+
+FOUNDATION_EXPORT NSString *const NSAccessibilityCloseButtonAttribute;
+FOUNDATION_EXPORT NSString *const NSColorPanelColorDidChangeNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityDescriptionAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityFullScreenButtonAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityHelpAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityMinimizeButtonAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityPressAction;
+FOUNDATION_EXPORT NSString *const NSAccessibilityStandardWindowSubrole;
+FOUNDATION_EXPORT NSString *const NSAccessibilitySubroleAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityTitleAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityValueAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityZoomButtonAttribute;
+FOUNDATION_EXPORT NSString *const NSFullScreenModeAllScreens;
+FOUNDATION_EXPORT NSString *const NSFullScreenModeApplicationPresentationOptions;
+FOUNDATION_EXPORT NSString *const NSFullScreenModeWindowLevel;
+FOUNDATION_EXPORT double NSAppKitVersionNumber;
+FOUNDATION_EXPORT NSString *const NSApplicationDidBecomeActiveNotification;
+FOUNDATION_EXPORT NSString *const NSApplicationDidChangeScreenParametersNotification;
+FOUNDATION_EXPORT NSString *const NSBackgroundColorAttributeName;
+FOUNDATION_EXPORT NSString *const NSCharacterEncodingDocumentOption;
+FOUNDATION_EXPORT NSString *const NSControlTintDidChangeNotification;
+FOUNDATION_EXPORT const CGFloat NSDarkGray;
+FOUNDATION_EXPORT NSString *const NSFilenamesPboardType;
+FOUNDATION_EXPORT NSString *const NSImageNameComputer;
+FOUNDATION_EXPORT NSString *const NSImageNameNetwork;
+FOUNDATION_EXPORT NSString *const NSImageNamePreferencesGeneral;
+FOUNDATION_EXPORT NSString *const NSParagraphStyleAttributeName;
+FOUNDATION_EXPORT NSString *const NSPasteboardTypeString;
+FOUNDATION_EXPORT NSString *const NSPasteboardTypeFileURL;
+FOUNDATION_EXPORT NSString *const NSPasteboardTypeURL;
+FOUNDATION_EXPORT NSString *const NSPasteboardURLReadingContentsConformToTypesKey;
+FOUNDATION_EXPORT NSString *const NSPasteboardURLReadingFileURLsOnlyKey;
+FOUNDATION_EXPORT NSString *const NSPlainTextDocumentType;
+FOUNDATION_EXPORT NSString *const NSSelectedIndexBinding;
+FOUNDATION_EXPORT NSString *const NSSelectedTagBinding;
+FOUNDATION_EXPORT NSString *const NSPasteboardTypeSound;
+FOUNDATION_EXPORT NSString *const NSSoundPboardType;
+FOUNDATION_EXPORT NSString *const NSToolbarFlexibleSpaceItemIdentifier;
+FOUNDATION_EXPORT NSString *const NSCalibratedRGBColorSpace;
+FOUNDATION_EXPORT NSString *const NSCalibratedWhiteColorSpace;
+FOUNDATION_EXPORT NSString *const NSDeviceWhiteColorSpace;
+FOUNDATION_EXPORT NSString *const NSDeviceRGBColorSpace;
+FOUNDATION_EXPORT NSString *const NSDeviceCMYKColorSpace;
+FOUNDATION_EXPORT NSString *const NSCustomColorSpace;
+FOUNDATION_EXPORT NSString *const NSNamedColorSpace;
+FOUNDATION_EXPORT NSString *const NSCalibratedBlackColorSpace;
+FOUNDATION_EXPORT NSString *const NSDeviceBlackColorSpace;
+FOUNDATION_EXPORT NSString *const NSPatternColorSpace;
+FOUNDATION_EXPORT NSString *const NSStrikethroughStyleAttributeName;
+FOUNDATION_EXPORT NSString *const NSStrikethroughColorAttributeName;
+FOUNDATION_EXPORT NSString *const NSUnderlineStyleAttributeName;
+FOUNDATION_EXPORT NSString *const NSViewAnimationEffectKey;
+FOUNDATION_EXPORT NSString *const NSViewAnimationEndFrameKey;
+FOUNDATION_EXPORT NSString *const NSViewAnimationFadeInEffect;
+FOUNDATION_EXPORT NSString *const NSViewAnimationFadeOutEffect;
+FOUNDATION_EXPORT NSString *const NSViewAnimationStartFrameKey;
+FOUNDATION_EXPORT NSString *const NSViewAnimationTargetKey;
+FOUNDATION_EXPORT NSString *const NSViewBoundsDidChangeNotification;
+FOUNDATION_EXPORT NSString *const NSViewFrameDidChangeNotification;
+FOUNDATION_EXPORT NSString *const NSWindowDidChangeScreenNotification;
+FOUNDATION_EXPORT NSString *const NSTouchBarItemIdentifierFlexibleSpace;
+FOUNDATION_EXPORT NSString *const NSWindowWillMiniaturizeNotification;
+FOUNDATION_EXPORT NSString *const NSWorkspaceApplicationKey;
+FOUNDATION_EXPORT NSString *const NSWorkspaceDidActivateApplicationNotification;
+FOUNDATION_EXPORT NSString *const NSWorkspaceDidMountNotification;
+FOUNDATION_EXPORT NSString *const NSWorkspaceDidTerminateApplicationNotification;
+FOUNDATION_EXPORT NSString *const NSWorkspaceDidUnmountNotification;
+FOUNDATION_EXPORT NSString *const NSWorkspaceRecycleOperation;
+FOUNDATION_EXPORT NSString *const NSWorkspaceWillPowerOffNotification;
+FOUNDATION_EXPORT NSString *const NSWorkspaceWillSleepNotification;
+
+/* Public AX roles, notifications, actions and notification-info keys. */
+FOUNDATION_EXPORT NSString *const NSAccessibilityAnnouncementRequestedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityHandlesAttribute,*const NSAccessibilityLayoutAreaRole,
+    *const NSAccessibilityTimelineSubrole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityCloseButtonSubrole,*const NSAccessibilityContentsAttribute,
+    *const NSAccessibilityEditedAttribute,*const NSAccessibilityIdentifierAttribute,
+    *const NSAccessibilityInsertionPointLineNumberAttribute,*const NSAccessibilityNextContentsAttribute,
+    *const NSAccessibilityPlaceholderValueAttribute,*const NSAccessibilityPreviousContentsAttribute,
+    *const NSAccessibilitySelectedTextAttribute,*const NSAccessibilitySplittersAttribute,
+    *const NSAccessibilityVerticalOrientationValue,*const NSAccessibilityVisibleCharacterRangeAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityButtonRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityCheckBoxRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityColorWellRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityColumnRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityComboBoxRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityCreatedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityDecrementAction;
+FOUNDATION_EXPORT NSString *const NSAccessibilityFocusedUIElementChangedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityGroupRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityImageRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityIncrementAction;
+FOUNDATION_EXPORT NSString *const NSAccessibilityIncrementorRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityLevelIndicatorRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityLinkRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityListRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityMenuBarRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityMenuItemRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityMenuRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityOutlineRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityOutlineRowSubrole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityPopUpButtonRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityProgressIndicatorRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityRadioButtonRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityRadioGroupRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityRowCollapsedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityRowCountChangedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityRowExpandedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityRowRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityScrollBarRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilitySecureTextFieldSubrole;
+FOUNDATION_EXPORT NSString *const NSAccessibilitySelectedChildrenChangedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilitySelectedChildrenMovedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilitySwitchSubrole;
+FOUNDATION_EXPORT NSString *const NSAccessibilitySelectedRowsChangedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilitySelectedTextChangedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityShowMenuAction;
+FOUNDATION_EXPORT NSString *const NSAccessibilitySliderRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilitySplitterRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityStaticTextRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityTabGroupRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityTableRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityTextFieldRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityTitleChangedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityToolbarRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityUIElementDestroyedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityUnknownRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityValueChangedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityValueIndicatorRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityAnnouncementKey;
+FOUNDATION_EXPORT NSString *const NSAccessibilityPriorityKey;
+FOUNDATION_EXPORT NSString *const NSAccessibilityCancelAction, *const NSAccessibilityCellRole,
+    *const NSAccessibilityDisclosureTriangleRole, *const NSAccessibilityGridRole,
+    *const NSAccessibilityHandleRole, *const NSAccessibilityLayoutItemRole, *const NSAccessibilityFontTextAttribute,
+    *const NSAccessibilityHorizontalOrientationValue;
+FOUNDATION_EXPORT NSString *const NSAccessibilityColumnCountAttribute, *const NSAccessibilityColumnsAttribute,
+    *const NSAccessibilityEnabledAttribute, *const NSAccessibilityFocusedUIElementAttribute,
+    *const NSAccessibilityHeaderAttribute, *const NSAccessibilityIndexAttribute,
+    *const NSAccessibilityLinkedUIElementsAttribute, *const NSAccessibilityMaxValueAttribute,
+    *const NSAccessibilityMinValueAttribute, *const NSAccessibilityNumberOfCharactersAttribute,
+    *const NSAccessibilityOrientationAttribute, *const NSAccessibilityParentAttribute,
+    *const NSAccessibilityPositionAttribute, *const NSAccessibilityRoleAttribute,
+    *const NSAccessibilityRoleDescriptionAttribute, *const NSAccessibilityRowCountAttribute,
+    *const NSAccessibilityRowsAttribute, *const NSAccessibilitySelectedAttribute,
+    *const NSAccessibilitySelectedChildrenAttribute, *const NSAccessibilitySelectedColumnsAttribute,
+    *const NSAccessibilitySelectedRowsAttribute, *const NSAccessibilitySizeAttribute,
+    *const NSAccessibilityTitleUIElementAttribute, *const NSAccessibilityTopLevelUIElementAttribute,
+    *const NSAccessibilityValueDescriptionAttribute, *const NSAccessibilityVisibleChildrenAttribute,
+    *const NSAccessibilityVisibleColumnsAttribute, *const NSAccessibilityVisibleRowsAttribute,
+    *const NSAccessibilityWindowAttribute;
+
+FOUNDATION_EXPORT NSString *NSDragPboard;
+FOUNDATION_EXPORT NSString *const NSWorkspaceLaunchConfigurationArguments;
+FOUNDATION_EXPORT NSString *const NSAccessibilityCentimetersUnitValue;
+FOUNDATION_EXPORT NSString *const NSAccessibilityConfirmAction;
+FOUNDATION_EXPORT NSString *const NSAccessibilityHorizontalUnitDescriptionAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityHorizontalUnitsAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityLayoutSizeForScreenSizeParameterizedAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityMinimizeButtonSubrole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityPointsUnitValue;
+FOUNDATION_EXPORT NSString *const NSAccessibilityUnknownOrientationValue;
+FOUNDATION_EXPORT NSString *const NSAccessibilityVerticalUnitDescriptionAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityVerticalUnitsAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityZoomButtonSubrole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityScrollAreaRole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityVisibleCellsAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityTabsAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilitySortDirectionAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityRowIndexRangeAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityRowHeaderUIElementsAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityExpandedAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityDisclosedRowsAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityDisclosureLevelAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityDisclosedByRowAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityDisclosingAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityColumnIndexRangeAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityAscendingSortDirectionValue;
+FOUNDATION_EXPORT NSString *const NSAccessibilityDescendingSortDirectionValue;
+FOUNDATION_EXPORT NSString *const NSAccessibilityUnknownSortDirectionValue;
+FOUNDATION_EXPORT NSString *const NSAccessibilityDefinitionListSubrole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityContentListSubrole;
+FOUNDATION_EXPORT NSString *const NSAccessibilityCellForColumnAndRowParameterizedAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityRTFForRangeParameterizedAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityRangeForIndexParameterizedAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityStrikethroughTextAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityUnderlineTextAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityBackgroundColorTextAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityForegroundColorTextAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityFontSizeKey;
+FOUNDATION_EXPORT NSString *const NSAccessibilityMarkedMisspelledTextAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityColumnHeaderUIElementsAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityURLAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityRequiredAttribute;
+FOUNDATION_EXPORT NSString *const NSAccessibilityWindowResizedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityWindowMovedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityWindowMiniaturizedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityWindowDeminiaturizedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityWindowCreatedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityUnitsChangedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilitySheetCreatedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilitySelectedColumnsChangedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilitySelectedCellsChangedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityResizedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityMovedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityMainWindowChangedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityLayoutChangedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityHelpTagCreatedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityFocusedWindowChangedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityDrawerCreatedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityApplicationShownNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityApplicationHiddenNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityApplicationDeactivatedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityApplicationActivatedNotification;
+FOUNDATION_EXPORT NSString *const NSAccessibilityHelpTagRole;
+FOUNDATION_EXPORT NSString *const NSMarkedClauseSegmentAttributeName;
+FOUNDATION_EXPORT NSString *const NSWritingDirectionAttributeName;
+FOUNDATION_EXPORT NSString *const NSStringPboardType;
+FOUNDATION_EXPORT NSString *const NSDisplayPatternBindingOption;
+FOUNDATION_EXPORT NSString *const NSDisplayNameBindingOption;
+FOUNDATION_EXPORT NSString *const NSWorkspaceScreensDidWakeNotification;
+FOUNDATION_EXPORT NSString *const NSWorkspaceScreensDidSleepNotification;
+FOUNDATION_EXPORT NSString *const NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification;
+FOUNDATION_EXPORT NSString *const NSImageNameFolder;
+FOUNDATION_EXPORT NSString *const NSTouchBarItemIdentifierCharacterPicker;
+FOUNDATION_EXPORT NSString *const NSTouchBarItemIdentifierCandidateList;
+FOUNDATION_EXPORT NSString *const NSSharingServiceNameAddToSafariReadingList;
+FOUNDATION_EXPORT NSString *const NSSharingServiceNamePostOnTwitter;
+FOUNDATION_EXPORT NSString *const NSSharingServiceNameComposeEmail;
+
+FOUNDATION_EXPORT NSString *const NSScreenColorSpaceDidChangeNotification;

@@ -1,0 +1,16 @@
+The optional Mine status-item helper dynamically links the system LayerShellQt
+library when version 6.6 or newer is available. Its source is maintained by KDE:
+https://invent.kde.org/plasma/layer-shell-qt
+https://github.com/KDE/layer-shell-qt
+
+The interfaces used by Mine carry this license choice:
+LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL.
+Mine uses the LGPL-3.0-only option; the full text accompanies Mine as
+Qt-LGPL-3.0.txt and GPL-3.0.txt. The dynamic system library remains replaceable.
+
+Copyright holders named by the interface sources include:
+2021 Aleix Pol Gonzalez <aleixpol@blue-systems.com>
+2018 Drew DeVault <sir@cmpwn.com>
+
+Mine's calling code is independently written under MIT. No LayerShellQt source
+or binary is embedded in Mine's source files by this integration.

@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "scope": "Real official ObjectiveC overlay and NLTokenizer convenience overlay; bounded public APIs, not complete NaturalLanguage",
+  "upstream": {
+    "repository": "https://github.com/swiftlang/swift",
+    "tag": "swift-5.0-RELEASE",
+    "license": "Apache-2.0 WITH Swift-exception"
+  },
+  "licenses": [
+    {
+      "path": "third_party/licenses/swift-LICENSE.txt",
+      "sha256": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55"
+    }
+  ],
+  "overlays": {
+    "ObjectiveC": {
+      "source": {
+        "path": "src/runtime/swift/ObjectiveC.swift",
+        "sha256": "9e02c6e99e9fa3b202f6b2b5066aad07c9ea1718e12886ef5a291b80bf8c8551"
+      },
+      "upstream_path": "stdlib/public/SDK/ObjectiveC/ObjectiveC.swift",
+      "upstream_sha256": "9e02c6e99e9fa3b202f6b2b5066aad07c9ea1718e12886ef5a291b80bf8c8551",
+      "adaptations": []
+    },
+    "NaturalLanguage": {
+      "source": {
+        "path": "src/frameworks/NaturalLanguage/Swift/NLTokenizer.swift",
+        "sha256": "dcac88e9f74f4cd351b046fd3dc9647060b0d2d61baf492bc77ba17902a437a3"
+      },
+      "upstream_path": "stdlib/public/SDK/NaturalLanguage/NLTokenizer.swift",
+      "upstream_sha256": "10c579bd38678b48d45c37b4f2f517aa24edf7067c7cb39ee65375c19ff179b1",
+      "adaptations": [
+        "Convert existing SDK NSUInteger token index to UInt; no public signature change"
+      ]
+    }
+  },
+  "shared_inputs": [
+    {
+      "path": "src/frameworks/NaturalLanguage/NLTokenizer.mm",
+      "sha256": "5cd7153303d8c3c970673969cd3c5d39713fe6e00a0b90669f8cca0cf8c677b5"
+    },
+    {
+      "path": "sdk/include/NaturalLanguage/NaturalLanguage.h",
+      "sha256": "6d57d01134cb4296c9b2cf621bf2c26202a497be2ab97903a81d544cd1e97e60"
+    },
+    {
+      "path": "sdk/include/ObjectiveC/MineObjectiveCOverlay.h",
+      "sha256": "e3b7c5b13f2158913c22104306d46cea9ddad9c97fcbf2d5dc909f61bee688e2"
+    }
+  ],
+  "C_tokenizer_adaptation": "Explicit enum-zero conversions in five append calls and matching synchronous noescape implementation annotation; original C/ObjC storage, selectors and values preserved.",
+  "SDK_import_contract": "ObjectiveC Clang module directly owns its normal generated public objc headers, preserving real ObjCBool; NaturalLanguage is the tested custom module, preserving NSUInteger as UInt for the explicit source conversion."
+}

@@ -1,0 +1,19 @@
+{
+  "component": "harfbuzz",
+  "role": "Linux text drawing backend",
+  "source_directory": "harfbuzz-3ef8709829a5884517ad91a97b32b9435b2f20d1",
+  "extract_directories": [
+    "src"
+  ],
+  "required_source_files": [
+    "COPYING",
+    "src/hb.h",
+    "src/harfbuzz.cc"
+  ],
+  "build": "static library linked into mine",
+  "options": [
+    "standalone src/harfbuzz.cc",
+    "C++17",
+    "-DHAVE_PTHREAD=1"
+  ]
+}

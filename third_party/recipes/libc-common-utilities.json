@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "component": "llvm-libc-common-utilities",
+  "include_directory": ".",
+  "required_source_files": [
+    "src/__support/FPUtil/FPBits.h"
+  ],
+  "notes": [
+    "Header-only private build dependency used by upstream libc++ floating-point charconv via FindLibcCommonUtils.cmake.",
+    "Uses the same immutable LLVM source archive as libc++; no Linux or Apple libc binary is included."
+  ]
+}

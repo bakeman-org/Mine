@@ -1,0 +1,1402 @@
+{
+  "schema": 1,
+  "policy": {
+    "runtime_from_source": true,
+    "vendor_sysroot": false,
+    "runtime_components": [
+      "llvm-libunwind",
+      "llvm-libcxxabi",
+      "llvm-compiler-rt-integer",
+      "apple-libc-error-messages",
+      "llvm-libcxx",
+      "swift-blocks-runtime",
+      "apple-objc-trampolines",
+      "swift-libdispatch",
+      "apple-objc4",
+      "openlibm",
+      "apple-icu",
+      "llvm-compiler-rt-c-personality",
+      "bzip2",
+      "zlib",
+      "sqlite",
+      "lzfse"
+    ],
+    "host_requirements": [
+      "x86_64 Linux, kernel >= 5.3, 4096-byte pages",
+      "glibc",
+      "libstdc++",
+      "libgcc_s",
+      "Linux Syscall User Dispatch (ptrace of own children is an optional diagnostic backend)",
+      "WebKitGTK 4.1 and GTK 3 (HTML rendering helper)",
+      "libpulse (CoreAudio device properties)"
+    ]
+  },
+  "components": [
+    {
+      "name": "llvm-toolchain",
+      "role": "build-tool",
+      "upstream": "https://github.com/llvm/llvm-project",
+      "version": "llvmorg-20.1.8",
+      "source_commit": "87f0227cb60147a26a1eeb4fb06e3b505e9c7261",
+      "url": "https://codeload.github.com/llvm/llvm-project/tar.gz/refs/tags/llvmorg-20.1.8",
+      "sha256": "a6cbad9b2243b17e87795817cfff2107d113543a12486586f8a055a2bb044963",
+      "archive": "llvmorg-20.1.8.tar.gz",
+      "source_directory": "llvm-project-llvmorg-20.1.8",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "license_file": "third_party/licenses/LLVM.txt",
+      "recipe": "third_party/recipes/llvm.json",
+      "patches": [
+        {
+          "path": "third_party/patches/llvm-reexport-ordinals.patch",
+          "sha256": "813bed6d867fe8b60438b1ac71e85f7f2d59c78a886d6607a43ab8e49c5f57d4",
+          "files": [
+            {
+              "path": "lld/MachO/Writer.cpp",
+              "original_sha256": "0454752b44c1f7c001c1191cfc648968050cc820055cbb338f9233401b7525c6",
+              "patched_sha256": "f01f5d17d7ce18e820e45489f55fef2626930ffe9e8fe6679555ceec1a3db2bb"
+            }
+          ]
+        }
+      ],
+      "dependencies": [],
+      "outputs": [
+        "bin/clang",
+        "bin/ld64.lld",
+        "bin/llvm-ar"
+      ]
+    },
+    {
+      "name": "llvm-libunwind",
+      "role": "guest-runtime",
+      "upstream": "https://github.com/llvm/llvm-project",
+      "version": "llvmorg-20.1.8",
+      "source_commit": "87f0227cb60147a26a1eeb4fb06e3b505e9c7261",
+      "url": "https://codeload.github.com/llvm/llvm-project/tar.gz/refs/tags/llvmorg-20.1.8",
+      "sha256": "a6cbad9b2243b17e87795817cfff2107d113543a12486586f8a055a2bb044963",
+      "archive": "llvmorg-20.1.8.tar.gz",
+      "source_directory": "llvm-project-llvmorg-20.1.8/libunwind",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "license_file": "third_party/licenses/LLVM.txt",
+      "recipe": "third_party/recipes/libunwind.json",
+      "patches": [],
+      "dependencies": [
+        "llvm-toolchain"
+      ],
+      "runtime_dependencies": [
+        "/usr/lib/libSystem.B.dylib"
+      ],
+      "outputs": [
+        "runtime/usr/lib/system/libunwind.dylib"
+      ]
+    },
+    {
+      "name": "llvm-libcxx-headers",
+      "role": "guest-sdk",
+      "upstream": "https://github.com/llvm/llvm-project",
+      "version": "llvmorg-20.1.8",
+      "source_commit": "87f0227cb60147a26a1eeb4fb06e3b505e9c7261",
+      "url": "https://codeload.github.com/llvm/llvm-project/tar.gz/refs/tags/llvmorg-20.1.8",
+      "sha256": "a6cbad9b2243b17e87795817cfff2107d113543a12486586f8a055a2bb044963",
+      "archive": "llvmorg-20.1.8.tar.gz",
+      "source_directory": "llvm-project-llvmorg-20.1.8/libcxx",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "license_file": "third_party/licenses/LLVM.txt",
+      "recipe": "third_party/recipes/libcxx-headers.json",
+      "patches": [],
+      "dependencies": [
+        "llvm-toolchain"
+      ],
+      "outputs": [
+        "sdk/include/c++/v1"
+      ]
+    },
+    {
+      "name": "llvm-libcxxabi",
+      "role": "guest-runtime",
+      "upstream": "https://github.com/llvm/llvm-project",
+      "version": "llvmorg-20.1.8",
+      "source_commit": "87f0227cb60147a26a1eeb4fb06e3b505e9c7261",
+      "url": "https://codeload.github.com/llvm/llvm-project/tar.gz/refs/tags/llvmorg-20.1.8",
+      "sha256": "a6cbad9b2243b17e87795817cfff2107d113543a12486586f8a055a2bb044963",
+      "archive": "llvmorg-20.1.8.tar.gz",
+      "source_directory": "llvm-project-llvmorg-20.1.8/libcxxabi",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "license_file": "third_party/licenses/LLVM.txt",
+      "recipe": "third_party/recipes/libcxxabi.json",
+      "patches": [],
+      "dependencies": [
+        "llvm-toolchain",
+        "llvm-libcxx-headers",
+        "llvm-libunwind"
+      ],
+      "outputs": [
+        "runtime/usr/lib/libc++abi.dylib"
+      ],
+      "runtime_dependencies": [
+        "/usr/lib/libSystem.B.dylib",
+        "/usr/lib/system/libunwind.dylib"
+      ]
+    },
+    {
+      "upstream": "https://github.com/llvm/llvm-project",
+      "version": "llvmorg-20.1.8",
+      "source_commit": "87f0227cb60147a26a1eeb4fb06e3b505e9c7261",
+      "url": "https://codeload.github.com/llvm/llvm-project/tar.gz/refs/tags/llvmorg-20.1.8",
+      "sha256": "a6cbad9b2243b17e87795817cfff2107d113543a12486586f8a055a2bb044963",
+      "archive": "llvmorg-20.1.8.tar.gz",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "license_file": "third_party/licenses/LLVM.txt",
+      "name": "llvm-compiler-rt-integer",
+      "role": "guest-runtime-support",
+      "source_directory": "llvm-project-llvmorg-20.1.8/compiler-rt",
+      "recipe": "third_party/recipes/compiler-rt-integer.json",
+      "patches": [],
+      "dependencies": [
+        "llvm-toolchain"
+      ],
+      "outputs": [
+        "runtime/usr/lib/libSystem.B.dylib"
+      ]
+    },
+    {
+      "name": "apple-libc-error-messages",
+      "role": "guest-runtime-support",
+      "upstream": "https://github.com/apple-oss-distributions/Libc",
+      "version": "Libc-1439.141.1",
+      "source_commit": "1450b536fc3e4e00f509eecd90b68f61cd0ddfc9",
+      "url": "https://codeload.github.com/apple-oss-distributions/Libc/tar.gz/refs/tags/Libc-1439.141.1",
+      "sha256": "f03d310ce6e17084f531fc5e2a2980a0a0199e875d3195d3bac29e28cc9459b5",
+      "archive": "Libc-1439.141.1.tar.gz",
+      "source_directory": "Libc-Libc-1439.141.1",
+      "license": "APSL-2.0 AND BSD-4-Clause",
+      "license_file": "third_party/licenses/Apple-Libc.txt",
+      "recipe": "third_party/recipes/apple-libc-errors.json",
+      "patches": [],
+      "dependencies": [
+        "llvm-toolchain"
+      ],
+      "outputs": [
+        "runtime/usr/lib/libSystem.B.dylib"
+      ]
+    },
+    {
+      "upstream": "https://github.com/llvm/llvm-project",
+      "version": "llvmorg-20.1.8",
+      "source_commit": "87f0227cb60147a26a1eeb4fb06e3b505e9c7261",
+      "url": "https://codeload.github.com/llvm/llvm-project/tar.gz/refs/tags/llvmorg-20.1.8",
+      "sha256": "a6cbad9b2243b17e87795817cfff2107d113543a12486586f8a055a2bb044963",
+      "archive": "llvmorg-20.1.8.tar.gz",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "license_file": "third_party/licenses/LLVM.txt",
+      "name": "llvm-libc-common-utilities",
+      "role": "guest-build-headers",
+      "source_directory": "llvm-project-llvmorg-20.1.8/libc",
+      "recipe": "third_party/recipes/libc-common-utilities.json",
+      "patches": [
+        {
+          "path": "third_party/patches/llvm-libc-mine-scanf.patch",
+          "sha256": "d3c2a26d0d8470bd79a30617c1a420eb85801462980b29575f8a5500bb6af2cb",
+          "files": [
+            {
+              "path": "src/stdio/scanf_core/reader.h",
+              "original_sha256": "eddb63d8660e0013b0aa1197fb260c8e8a954c6ccfeb40191211d4d619b3048b",
+              "patched_sha256": "7e68f966f13fdb7aaf46c985052c7d9fd561d7e017a5ae72d5ee4bce9e8a3119"
+            },
+            {
+              "path": "src/stdio/scanf_core/reader.cpp",
+              "original_sha256": "5cca3580a5b7bd499e39c806acbdb5483e80113c49c9c16ffda5949c79981854",
+              "patched_sha256": "63c394b95f7892a6c679718d6a6fc3404d18464166737e11a86c5a7550424b36"
+            },
+            {
+              "path": "src/stdio/scanf_core/parser.h",
+              "original_sha256": "6edc16a24f5d4149177b42a2cefb8e5b240160095076b6600f4313185f75d614",
+              "patched_sha256": "a5d9050df8e7d3ceebf611a55e3f198bede68f3f945857b514de7211a282fc19"
+            },
+            {
+              "path": "src/stdio/scanf_core/scanf_main.cpp",
+              "original_sha256": "b3dc7242453a39b472895c62e09b5635ffe69999140fadba57091314b2117591",
+              "patched_sha256": "18d5f7a432a2fb4dd37e7b1c88b3fffa8a9c80c9dec69c7ebb589865a2970cd1"
+            },
+            {
+              "path": "src/stdio/scanf_core/converter.cpp",
+              "original_sha256": "bab55ad4ef6e9be779744566d7726524b2daaab9aa96909ab1d5579bb8846b76",
+              "patched_sha256": "7a2d53287b65b0e20f556762fea16f40aceac047e7ddf8184edcb0086a1ee596"
+            },
+            {
+              "path": "src/stdio/scanf_core/string_converter.cpp",
+              "original_sha256": "718535bb78cfceb4d49171e0f514a481ad13ca208b3fd3f046e5117f7c8bdbb7",
+              "patched_sha256": "7e8f8733c71bb6e1457563fe16c9d716b6fa8a00cd0e02e1b9186518a225e962"
+            },
+            {
+              "path": "src/stdio/vsscanf.cpp",
+              "original_sha256": "1897be63911610f129400b1f8acb040ad9917d0628c27897d1dd7c2302cc04b5",
+              "patched_sha256": "f133d9de179203eba8de7ff343a11e9e50ce8100c5559070d3fca2e0087c9cab"
+            }
+          ]
+        }
+      ],
+      "dependencies": [
+        "llvm-toolchain"
+      ],
+      "outputs": []
+    },
+    {
+      "upstream": "https://github.com/llvm/llvm-project",
+      "version": "llvmorg-20.1.8",
+      "source_commit": "87f0227cb60147a26a1eeb4fb06e3b505e9c7261",
+      "url": "https://codeload.github.com/llvm/llvm-project/tar.gz/refs/tags/llvmorg-20.1.8",
+      "sha256": "a6cbad9b2243b17e87795817cfff2107d113543a12486586f8a055a2bb044963",
+      "archive": "llvmorg-20.1.8.tar.gz",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "license_file": "third_party/licenses/LLVM.txt",
+      "name": "llvm-libcxx",
+      "role": "guest-runtime",
+      "source_directory": "llvm-project-llvmorg-20.1.8/libcxx",
+      "recipe": "third_party/recipes/libcxx.json",
+      "patches": [],
+      "dependencies": [
+        "llvm-toolchain",
+        "llvm-libcxx-headers",
+        "llvm-libcxxabi",
+        "llvm-libc-common-utilities",
+        "llvm-compiler-rt-integer",
+        "apple-libc-error-messages"
+      ],
+      "outputs": [
+        "runtime/usr/lib/libc++.1.dylib"
+      ],
+      "runtime_dependencies": [
+        "/usr/lib/libSystem.B.dylib",
+        "/usr/lib/libc++abi.dylib"
+      ]
+    },
+    {
+      "name": "swift-blocks-runtime",
+      "role": "guest-runtime",
+      "upstream": "https://github.com/swiftlang/swift-corelibs-libdispatch",
+      "version": "swift-6.1.2-RELEASE",
+      "source_commit": "886ca22f659c53dae66a40ee8266c7aae9bb97cd",
+      "url": "https://codeload.github.com/swiftlang/swift-corelibs-libdispatch/tar.gz/refs/tags/swift-6.1.2-RELEASE",
+      "sha256": "26e8f6d661415502c10f909835961cac4edf56a0ab9512a9988489fe98601385",
+      "archive": "swift-corelibs-libdispatch-swift-6.1.2-RELEASE.tar.gz",
+      "source_directory": "swift-corelibs-libdispatch-swift-6.1.2-RELEASE",
+      "license": "Apache-2.0 WITH Swift-exception",
+      "license_file": "third_party/licenses/Swift-Blocks.txt",
+      "recipe": "third_party/recipes/blocks.json",
+      "patches": [],
+      "dependencies": [
+        "llvm-toolchain"
+      ],
+      "outputs": [
+        "runtime/usr/lib/system/libsystem_blocks.dylib"
+      ],
+      "runtime_dependencies": [
+        "/usr/lib/libSystem.B.dylib"
+      ]
+    },
+    {
+      "name": "apple-objc-trampolines",
+      "role": "guest-runtime",
+      "upstream": "https://github.com/apple-oss-distributions/objc4",
+      "version": "objc4-818.2",
+      "source_commit": "62b60ba0e56440e265ca576cc9f197e9af54c1bd",
+      "url": "https://codeload.github.com/apple-oss-distributions/objc4/tar.gz/refs/tags/objc4-818.2",
+      "sha256": "82db90f0455c6ef4be0ce1efda548594eeee4ca7026b29ac9398a3d070981555",
+      "archive": "objc4-818.2.tar.gz",
+      "source_directory": "objc4-objc4-818.2",
+      "license": "APSL-2.0",
+      "license_file": "third_party/licenses/Apple-ObjC.txt",
+      "recipe": "third_party/recipes/objc-trampolines.json",
+      "patches": [],
+      "dependencies": [
+        "llvm-toolchain"
+      ],
+      "runtime_dependencies": [],
+      "outputs": [
+        "runtime/usr/lib/libobjc-trampolines.dylib"
+      ]
+    },
+    {
+      "name": "swift-libdispatch",
+      "role": "guest-runtime",
+      "upstream": "https://github.com/swiftlang/swift-corelibs-libdispatch",
+      "version": "swift-6.1.2-RELEASE",
+      "source_commit": "886ca22f659c53dae66a40ee8266c7aae9bb97cd",
+      "url": "https://codeload.github.com/swiftlang/swift-corelibs-libdispatch/tar.gz/refs/tags/swift-6.1.2-RELEASE",
+      "sha256": "26e8f6d661415502c10f909835961cac4edf56a0ab9512a9988489fe98601385",
+      "archive": "swift-corelibs-libdispatch-swift-6.1.2-RELEASE.tar.gz",
+      "source_directory": "swift-corelibs-libdispatch-swift-6.1.2-RELEASE",
+      "license": "Apache-2.0 WITH Swift-exception AND BSD-3-Clause",
+      "license_file": "third_party/licenses/Swift-Blocks.txt",
+      "recipe": "third_party/recipes/libdispatch.json",
+      "patches": [
+        {
+          "path": "third_party/patches/libdispatch-mine-platform.patch",
+          "sha256": "df0ad96fdfd16069e8bfa778db915df2bf0c7c7eafd074781109bd2898f7521f",
+          "files": [
+            {
+              "path": "dispatch/base.h",
+              "original_sha256": "9799c918a28470eb4138f1dbe75edb6ee22058d5c9d63f59df2ddfc2bc0c0d35",
+              "patched_sha256": "22018fd497da0d0fd9fea8179fd2ee1dcf751aa654125f8e0962a232ce74fe14"
+            },
+            {
+              "path": "dispatch/dispatch.h",
+              "original_sha256": "7d3786f930e9b230dac7ee4bfa07d7ef7461697063c5bba82a4cea44a231b3b5",
+              "patched_sha256": "71492c7d40ff699147c8a5e21cca79336a6dd67b26e1f8ce5cc744119b2178bd"
+            },
+            {
+              "path": "os/generic_unix_base.h",
+              "original_sha256": "029f874326a3d62f57be77ecd6c4149a47ae3f9844e17753b32f2909a26f15bb",
+              "patched_sha256": "b5b034870f3692383d85dfb4a0777ec3df5f1d0373e229d053f7e67d36fa0581"
+            },
+            {
+              "path": "os/object.h",
+              "original_sha256": "475ddcf6939ace0e936470263639fe8a99621548ed3c645883171003036515cd",
+              "patched_sha256": "e92fc519709dee9aa6f0409042b7096c05663fb2a913bb45f070c69a5dde17ca"
+            },
+            {
+              "path": "os/voucher_activity_private.h",
+              "original_sha256": "5656a1c936d2e425cb83869a12b75ddf812faf3f65b0102eb1d7565725dfa54d",
+              "patched_sha256": "e3d7314a397b1b08a25ea74983eb077aa2eb16e1dc4ded517c608761a0f15ae0"
+            },
+            {
+              "path": "os/voucher_private.h",
+              "original_sha256": "192c41daee95a80e1101f4a06a4a4c38a741c8a8d02b801c8cc347ee6e11b724",
+              "patched_sha256": "7dbdb7dd29e7808342551bcf7b8ab73b883de047d33590d22d29b5c880466569"
+            },
+            {
+              "path": "private/private.h",
+              "original_sha256": "1010ad6f8c3f19faebf578e02155ea3fc2f82c30b1f00918f848a3bf53a5866c",
+              "patched_sha256": "3f889477ef0286cd9d7241eb423252f2d51489990378394f8b3d8a9d5f5b7567"
+            },
+            {
+              "path": "private/queue_private.h",
+              "original_sha256": "dc370de4b2a16c856fa355983f8c0f468c0c158d72c3e422805512795d540f7e",
+              "patched_sha256": "696ec1bc805a1923208b1ba4ee9e6d70c7629d980352322185bbe6ad4806ff3a"
+            },
+            {
+              "path": "private/source_private.h",
+              "original_sha256": "56f7d7305be3a00814d90014f307aa67a000c5cc0dc5b76ad4ba315ce995dfff",
+              "patched_sha256": "c80dbd933881c17a082d932ffa8cc2d3057ea7ce30fd08f7aac33826f9f79e3a"
+            },
+            {
+              "path": "private/time_private.h",
+              "original_sha256": "1e1465e25ae6eaeb596cb283507a229fed8503072eb2bddc493c0697436dae6e",
+              "patched_sha256": "41abe51894043be9600532c544626e136f5ad2c6529787a4a53291374011026e"
+            },
+            {
+              "path": "src/data_internal.h",
+              "original_sha256": "f8a290265d4207b643560436892ddcb2fe7fe5a21d6aad843d7b12700bf0eca3",
+              "patched_sha256": "5b3f715a6cadf338d8c3cc79ee35ab495beafff9bdb4af809a858bbbeb04ab44"
+            },
+            {
+              "path": "src/event/event_config.h",
+              "original_sha256": "705c5402bbc3d8719206043ccc0f0a970fc44fcfdf617f16500c99989b07b660",
+              "patched_sha256": "279ac2cc6cb4a4ba35069e662a9719c73b3369f5fa8d5882d3384a65b63784af"
+            },
+            {
+              "path": "src/event/event_epoll.c",
+              "original_sha256": "1c0f3fda00627d35b2e7cc666f7678f3bf9882bcea0d1feda7e08999fc996d46",
+              "patched_sha256": "6e6ace39b98e585e9ba2b2d171fa965c464e9f7ee840a51a1bea036876101e51"
+            },
+            {
+              "path": "src/event/workqueue.c",
+              "original_sha256": "7e446b33809d33146ffaab027973d03913459845467d031c6bbdc489e71d913d",
+              "patched_sha256": "2162922e190b26633b9273e9e0b38a30e80ab84c2987b5bede1a08adbc9635eb"
+            },
+            {
+              "path": "src/event/workqueue_internal.h",
+              "original_sha256": "7f03302dd76c85df78cb2a6d8ae3e195cf72950c63617edb8353773076f72dae",
+              "patched_sha256": "deb62d00d44cdb70b88d71bd0d37d80e72cd1c5a6b687dc7277c3f4990888df9"
+            },
+            {
+              "path": "src/init.c",
+              "original_sha256": "cd3679cfc073cb2705e8d1b53a0944f337778b60c6c67b828009e8002eba7454",
+              "patched_sha256": "d900b971d698468d6cff0f492a89b3fcf34d61c1fbdb0091388ead30bf22862e"
+            },
+            {
+              "path": "src/internal.h",
+              "original_sha256": "a40c144a81690fa5c2c03c2702217ba853464f173dc75bc10af7d78d09b7a99a",
+              "patched_sha256": "4e853a74ccd504b292deacf4c1b785f8574a17077694a0779248c90761c47f5e"
+            },
+            {
+              "path": "src/io.c",
+              "original_sha256": "12641cb1528c983f981fff3f8750d10284d0119db61f9cee1e1b0df8c82bf557",
+              "patched_sha256": "6c14354a7a6b130ed1060a4662aa8ddacbdf1417faeb876dd33f4515494dfcb8"
+            },
+            {
+              "path": "src/object.m",
+              "original_sha256": "15e85b3047ff5fb6f2e5bb811434b0c4bbf7a2a673c695a09e2dda415564e662",
+              "patched_sha256": "8a6c89e5014074a33854ef72b968762872f0f62c242ff1aff13c7a1961d60497"
+            },
+            {
+              "path": "src/queue.c",
+              "original_sha256": "37113285f3ee85c8d95a0899d5db53e88d539f3aedf4b8bf41ed27ff25fb354b",
+              "patched_sha256": "8143b08918cbff32e6cede1a696a1314d877cde3a1497149da6f6d4a63a91a81"
+            },
+            {
+              "path": "src/queue_internal.h",
+              "original_sha256": "8d6b0279caec11cb83841784a1c799aedad6f5c3571dd4327ce683a1d96676ad",
+              "patched_sha256": "58897b5ead3b3a4e40bbcec2cbdcf4da87edf77c286ecb6df3c3a6ea1d02fbba"
+            },
+            {
+              "path": "src/shims.h",
+              "original_sha256": "358831242eee1acb54a1fa431d3e2f4ca48a884510488268d68ebaa97b746fbd",
+              "patched_sha256": "db433eda749a49ac2325a7a5a76e54f15c48238e37b4369ee85083e8ea9769a4"
+            },
+            {
+              "path": "src/shims/hw_config.h",
+              "original_sha256": "264ed0ffe6118043e9cb3d6667096cc3aca86797e0a0f611a3d41af565b0b0be",
+              "patched_sha256": "db35e6b4fa35faebcaba4f892edd82c8fc2d6cf92bc21b566bb1ab3b7ef128c7"
+            },
+            {
+              "path": "src/shims/lock.c",
+              "original_sha256": "d54189c6083eecd39d48aa6c3fbebb8f2a925694915733556375b8fe76d092d6",
+              "patched_sha256": "352251d2ee423aa11e3f14d01bfb42981c72546740912528b812a1ae9950c9f0"
+            },
+            {
+              "path": "src/shims/lock.h",
+              "original_sha256": "ce245ef03f3779fb3fdc8876a06536e3b72638b070c4716c6e2343f52c93cc10",
+              "patched_sha256": "cf64fc3e76cfc7e0c4738156c65a57ee34115c9524c33d92c11da13cc1492ea5"
+            },
+            {
+              "path": "src/shims/target.h",
+              "original_sha256": "dd112ea18aee069c5808a18cb144c8a0f008508802cebf3e5aa62dd78802d17a",
+              "patched_sha256": "dd8a4a159eb06625cc700a5d7573f5fbca62a275158994980879a4fc34fe35e8"
+            },
+            {
+              "path": "src/shims/time.h",
+              "original_sha256": "d8f4fc316572da6dc8cbf1d113ac26a545ed5c5939669fabb4a5c2f8d5c0bda9",
+              "patched_sha256": "6c4ec898b8c6e8c5b90443bdd8aad10cf92b562bfa119a90c580db78775b4d7a"
+            },
+            {
+              "path": "src/shims/yield.c",
+              "original_sha256": "af47c2a109cd7d07e2eca3ce836b30ef91550ccaaf61528257d374e1e7267938",
+              "patched_sha256": "cd30051783ddd4d2ab0b114e75cb4f4eecf6b3e476c004de6895f5e3db676b69"
+            },
+            {
+              "path": "src/transform.c",
+              "original_sha256": "5be5f9222f14f938ee4de7d0c70deaecd1cc0c6f93c49df61ad268e05ce537cc",
+              "patched_sha256": "92a5b153d7ffdc84e6c977c4edeaefc48e51e649aaf88e13628224a15afe3af5"
+            },
+            {
+              "path": "src/voucher.c",
+              "original_sha256": "8f75c12168d7fef3e724c4ec255fca65ac0e8141fbfd442542023a9e51a73d05",
+              "patched_sha256": "74afee933e87f8d9e42c93bc61f08d79c46c5f0a7dfd7f0a6ae0bf1777877617"
+            },
+            {
+              "path": "xcodeconfig/libdispatch.order",
+              "original_sha256": "5c8305a5174c5ddf454607e907048a70d768fd02da1f648b77828bbf723d56ea",
+              "patched_sha256": "c2f1469986a9082b13dd29b2a8b8156f7ed50a0f842787c969594017fcff2138"
+            },
+            {
+              "path": "src/shims/priority.h",
+              "original_sha256": "0ff9dd95f81460a75db7545b74ce049265aa296bac1e1e46bfb30922a2fd7a60",
+              "patched_sha256": "c377fe1e62b5716c665f17d82fe70c955969ff41e1901d6858a7c82ab35cbb77"
+            }
+          ]
+        },
+        {
+          "path": "third_party/patches/libdispatch-mine-events.patch",
+          "sha256": "05d954678019315c0bafd0913778457e6a94b24daa16b533163e7fa8b621966b",
+          "files": [
+            {
+              "path": "dispatch/source.h",
+              "original_sha256": "2018be138beb43caa72fea8792e65b419c9738376d932e14c5284101942cc532",
+              "patched_sha256": "4cd4d345fb7ac5123e287e10b1b26459dc90a0e28ee60b206a39ff2258d61776"
+            },
+            {
+              "path": "src/event/event.c",
+              "original_sha256": "928865f0f2b03200690658d3d2cefc43dd47c88b4b160540ed4da38f0af6be9a",
+              "patched_sha256": "241623c30db050bfefedb6e655b5fca7c58a9548cac4cb8449e149b87f974d94"
+            },
+            {
+              "path": "src/event/event_epoll.c",
+              "original_sha256": "6e6ace39b98e585e9ba2b2d171fa965c464e9f7ee840a51a1bea036876101e51",
+              "patched_sha256": "cdf341abe40ed17a2508971efb4ebf2f2ea7e9fb9106e1fb38d9100f3f77c3a7"
+            },
+            {
+              "path": "src/event/event_config.h",
+              "original_sha256": "279ac2cc6cb4a4ba35069e662a9719c73b3369f5fa8d5882d3384a65b63784af",
+              "patched_sha256": "4f9b441cc4a3e397f97fdf87d7b7ad46bb496f732b5e3fe495b52207f5edee5d"
+            },
+            {
+              "path": "src/event/event_internal.h",
+              "original_sha256": "c77065f611b4408c79b2823dd0740bc3b5a327988a7e06622450941600b46eb2",
+              "patched_sha256": "c74b6d02a4b5c3609c869c6f386f156ecc3447e1da73123fe3f6c099c8e431d5"
+            },
+            {
+              "path": "src/source.c",
+              "original_sha256": "382ac0f77888e9801a20ad72e8410f4409154b27ff6dda2f6113dd4a82d438eb",
+              "patched_sha256": "4aa3459689ba462c19a5d77033800a3a2edba1509a52345e9cf8caf45c3c72c9"
+            }
+          ]
+        },
+        {
+          "path": "third_party/patches/libdispatch-mine-mach-send.patch",
+          "sha256": "2ce42789c3ad1559d40b41320b81c2973906bc0f77db890a86749540ac47198b",
+          "files": [
+            {
+              "path": "dispatch/source.h",
+              "original_sha256": "4cd4d345fb7ac5123e287e10b1b26459dc90a0e28ee60b206a39ff2258d61776",
+              "patched_sha256": "f76348ff11b1c403e83188a7e904fb71ad37c86a5775b0f5df1dac95ddb268d3"
+            },
+            {
+              "path": "src/event/event.c",
+              "original_sha256": "241623c30db050bfefedb6e655b5fca7c58a9548cac4cb8449e149b87f974d94",
+              "patched_sha256": "e74167103a14327b6d10646d1a780c6c505c4786616c18344aadde0d4c5952ce"
+            },
+            {
+              "path": "src/event/event_epoll.c",
+              "original_sha256": "cdf341abe40ed17a2508971efb4ebf2f2ea7e9fb9106e1fb38d9100f3f77c3a7",
+              "patched_sha256": "ac789275dd58a54cbc478455922f32fe3e34e6ac045a0013374f7e0b9fb15020"
+            },
+            {
+              "path": "src/event/event_config.h",
+              "original_sha256": "4f9b441cc4a3e397f97fdf87d7b7ad46bb496f732b5e3fe495b52207f5edee5d",
+              "patched_sha256": "8750e3763ee1f7b1e87845455ae9730e4986796d581f6d61cc488043cdd1a303"
+            },
+            {
+              "path": "src/event/event_internal.h",
+              "original_sha256": "c74b6d02a4b5c3609c869c6f386f156ecc3447e1da73123fe3f6c099c8e431d5",
+              "patched_sha256": "a245e3080ed107c4a04154a5c78c1ab03eb9a576e1cb6d918f575f94a1813b1b"
+            },
+            {
+              "path": "src/source.c",
+              "original_sha256": "4aa3459689ba462c19a5d77033800a3a2edba1509a52345e9cf8caf45c3c72c9",
+              "patched_sha256": "27fe371846fb68df706444ac484f155a7c364693d26d1cc15c7af5bedfef18b9"
+            }
+          ]
+        },
+        {
+          "path": "third_party/patches/libdispatch-mine-resources.patch",
+          "sha256": "8be8a381d67d7e596d79f8a16475bd23bb5a806d19e6fb22958abb3e79ca33f1",
+          "files": [
+            {
+              "path": "dispatch/source.h",
+              "original_sha256": "f76348ff11b1c403e83188a7e904fb71ad37c86a5775b0f5df1dac95ddb268d3",
+              "patched_sha256": "d1aa2d8e28fc7e7a09d5226c3ed356b857a240543a811229d45a1129fdafc93e"
+            },
+            {
+              "path": "src/event/event.c",
+              "original_sha256": "e74167103a14327b6d10646d1a780c6c505c4786616c18344aadde0d4c5952ce",
+              "patched_sha256": "986df5c28f8cdd6d54d05dcc43dc6492c4ad5126830c3f70dd37c74d07abce0a"
+            },
+            {
+              "path": "src/event/event_config.h",
+              "original_sha256": "8750e3763ee1f7b1e87845455ae9730e4986796d581f6d61cc488043cdd1a303",
+              "patched_sha256": "70e5d3af47e843030ed21598bbd341060c47f44b681eec082dcfa3c584e5beed"
+            },
+            {
+              "path": "src/event/event_epoll.c",
+              "original_sha256": "ac789275dd58a54cbc478455922f32fe3e34e6ac045a0013374f7e0b9fb15020",
+              "patched_sha256": "9d762d6a918b1eb35fbb6fb6e4d9e91a437d4d62c924a6b6a04e7ee3f0051a6a"
+            },
+            {
+              "path": "src/event/event_internal.h",
+              "original_sha256": "a245e3080ed107c4a04154a5c78c1ab03eb9a576e1cb6d918f575f94a1813b1b",
+              "patched_sha256": "6a77d4c827908860be3dfb33871d546b00fe499a73b8ffcb42b494013aa76a2a"
+            }
+          ]
+        },
+        {
+          "path": "third_party/patches/libdispatch-mine-serial-executor.patch",
+          "sha256": "83c5ba06bf844670e605d00af66834f21df6fd41dc205aa025ee7dfc7f85d852",
+          "files": [
+            {
+              "path": "dispatch/queue.h",
+              "original_sha256": "607c7e154a94b31a331d5093639d93b299b1007d24dd97e41fd8636e3fa6e0a6",
+              "patched_sha256": "9fab416613c5f03fe11c15cc7decde67a5f2dc5d9db8f00204efe37e6a5ebc31"
+            },
+            {
+              "path": "src/queue_internal.h",
+              "original_sha256": "58897b5ead3b3a4e40bbcec2cbdcf4da87edf77c286ecb6df3c3a6ea1d02fbba",
+              "patched_sha256": "4fef96602033ae1c844f74bbc58c7f03bfbd73eab3f1e8fd0eaffe142f3d8873"
+            },
+            {
+              "path": "src/object.m",
+              "original_sha256": "8a6c89e5014074a33854ef72b968762872f0f62c242ff1aff13c7a1961d60497",
+              "patched_sha256": "c89f712b3734561b3d25b5b8fc6be3a7fe26da59382ee0c02d9e765bab3eab5f"
+            }
+          ]
+        }
+      ],
+      "dependencies": [
+        "llvm-toolchain",
+        "swift-blocks-runtime",
+        "llvm-libcxxabi",
+        "apple-objc4"
+      ],
+      "outputs": [
+        "runtime/usr/lib/system/libdispatch.dylib"
+      ],
+      "runtime_dependencies": [
+        "/usr/lib/libSystem.B.dylib",
+        "/usr/lib/libc++abi.dylib",
+        "/usr/lib/libobjc.A.dylib"
+      ]
+    },
+    {
+      "name": "apple-dyld-objc-header",
+      "role": "guest-build-headers",
+      "upstream": "https://github.com/apple-oss-distributions/dyld",
+      "version": "dyld-852.2",
+      "source_commit": "3f24a36068a96722cf3acbd5087983ce658e9d70",
+      "url": "https://codeload.github.com/apple-oss-distributions/dyld/tar.gz/refs/tags/dyld-852.2",
+      "sha256": "bc4747d3a35a7ea94f463e3fc351eac64f17463527650719d668a18817ca8e26",
+      "archive": "dyld-852.2.tar.gz",
+      "source_directory": "dyld-dyld-852.2",
+      "license": "APSL-2.0",
+      "license_file": "third_party/licenses/Apple-dyld.txt",
+      "recipe": "third_party/recipes/dyld-objc-header.json",
+      "patches": [],
+      "dependencies": [],
+      "outputs": []
+    },
+    {
+      "name": "apple-objc4",
+      "role": "guest-runtime",
+      "upstream": "https://github.com/apple-oss-distributions/objc4",
+      "version": "objc4-818.2",
+      "source_commit": "62b60ba0e56440e265ca576cc9f197e9af54c1bd",
+      "url": "https://codeload.github.com/apple-oss-distributions/objc4/tar.gz/refs/tags/objc4-818.2",
+      "sha256": "82db90f0455c6ef4be0ce1efda548594eeee4ca7026b29ac9398a3d070981555",
+      "archive": "objc4-818.2.tar.gz",
+      "source_directory": "objc4-objc4-818.2",
+      "license": "APSL-2.0",
+      "license_file": "third_party/licenses/Apple-ObjC.txt",
+      "recipe": "third_party/recipes/objc4.json",
+      "patches": [
+        {
+          "path": "third_party/patches/objc4-mine-platform.patch",
+          "sha256": "84e573addacfd47ecb7e3036ea01c5cd701bbb1fe80276479b4a0ab35e2ddddc",
+          "files": [
+            {
+              "path": "runtime/Messengers.subproj/objc-msg-arm64.s",
+              "original_sha256": "ca14b2e425f491b4a0951e5ef552eb2aa740ebe24b9edac5600e59c634381c6a",
+              "patched_sha256": "50540a878f5632ae65e4499262380f6661cf0e948c2aed82ec807a1ef615e624"
+            },
+            {
+              "path": "runtime/NSObject.mm",
+              "original_sha256": "db1a186339e32c02ea54d2e1556556a02e4d7a9cdab570209ed96faea0aad158",
+              "patched_sha256": "de2b81591c4f456e192a41055d654e39016b5fd3c5f3386926a59384c87a0cde"
+            },
+            {
+              "path": "runtime/isa.h",
+              "original_sha256": "705b62ecc0e74f87eb41ba389a6874fdf452af963ba2182eaf5aa72b514d540d",
+              "patched_sha256": "50328d1d66b3b5cba8e1421a861526d46a4203e7e397f9669b19d2112af2c960"
+            },
+            {
+              "path": "runtime/objc-cache.mm",
+              "original_sha256": "1797d4c30b77a9bf86ac17e72a39431523b8fce08201c500d4b8706c3dbf11a7",
+              "patched_sha256": "00170ef0f15b8d323fd05b886f8a8f7a8e63792cd587db61de8e659d331a94e6"
+            },
+            {
+              "path": "runtime/objc-config.h",
+              "original_sha256": "591a3ea6a61428134901ffd13c11b28d2bfc473ce4375bce1b97d72349826724",
+              "patched_sha256": "25d1021fb1a3fe0f1d19a5263213508a5192e42ebf8f70f3abd8c2f629e6705f"
+            },
+            {
+              "path": "runtime/objc-exception.mm",
+              "original_sha256": "a3a92ee7022d165fb25a7fb3436f34ebb981d4849358cb9971e9baf6a17399a5",
+              "patched_sha256": "62825c19f05db55ac50fab0b514c4139f277258f15e4fd496bd7019ccd3b810d"
+            },
+            {
+              "path": "runtime/objc-internal.h",
+              "original_sha256": "807a99f340cdd647008cf1f6d2dcf78815648d99eff88091fbbc572fb7f49494",
+              "patched_sha256": "d746862110b2c84af83f110ec89dbc35fbd302d5d96def4eaf2ed0c9d672e24a"
+            },
+            {
+              "path": "runtime/objc-object.h",
+              "original_sha256": "d8ffbc8095028b202c6717aec83e93203da830d281ca544a69b1b05583721777",
+              "patched_sha256": "5b5ff146b3578db78c1c8a820cd1c6f703e4d95909f43631385c9cfcc411c7a0"
+            },
+            {
+              "path": "runtime/objc-os.h",
+              "original_sha256": "94a4e23c5239cea8afcdfcc68b6bfd19e5107952759119ece9eeff36e42328c7",
+              "patched_sha256": "35e7ccc2643cd892427efc3169bc4c7fb78096af7a88813981c24ed95827e41a"
+            },
+            {
+              "path": "runtime/objc-os.mm",
+              "original_sha256": "af120cecdca497db036086b98a128f390c3e48476e892a72cd867e143390e97a",
+              "patched_sha256": "a2d9f74950ec11313006dd8253d24e3b1e13a0896f1fdb1c44bedcc9e968af6b"
+            },
+            {
+              "path": "runtime/objc-runtime.mm",
+              "original_sha256": "c27c85afbbcbc19e2ff2f94994e05d9ac2ae7e0464f13f86266a976a225e26a9",
+              "patched_sha256": "e2a45d9c02fe849a3e078bc64d8797cedb2c0d6142de7e28f48a6c9842cda6f5"
+            }
+          ]
+        },
+        {
+          "path": "third_party/patches/objc4-constant-string-tag.patch",
+          "sha256": "34520596ada18a2558e6a3792326d934f1789b5b433e4487efb96886795f7921",
+          "files": [
+            {
+              "path": "runtime/Messengers.subproj/objc-msg-arm64.s",
+              "original_sha256": "50540a878f5632ae65e4499262380f6661cf0e948c2aed82ec807a1ef615e624",
+              "patched_sha256": "363094ecf0df8ad1c4cf1f1484bf9c38f187722e09f138e064144eb08383a9dd"
+            }
+          ]
+        }
+      ],
+      "dependencies": [
+        "llvm-toolchain",
+        "llvm-libcxx",
+        "swift-libdispatch",
+        "swift-blocks-runtime",
+        "apple-objc-trampolines",
+        "apple-dyld-objc-header"
+      ],
+      "runtime_dependencies": [
+        "/usr/lib/libSystem.B.dylib",
+        "/usr/lib/libc++.1.dylib",
+        "/usr/lib/libc++abi.dylib",
+        "/usr/lib/libobjc-trampolines.dylib"
+      ],
+      "outputs": [
+        "runtime/usr/lib/libobjc.A.dylib"
+      ]
+    },
+    {
+      "name": "openlibm",
+      "role": "guest-runtime",
+      "upstream": "https://github.com/JuliaMath/openlibm",
+      "version": "v0.8.7",
+      "source_commit": "9fbeafcd4f1b6ef6aa3946c1c8faead50f38a94d",
+      "url": "https://codeload.github.com/JuliaMath/openlibm/tar.gz/9fbeafcd4f1b6ef6aa3946c1c8faead50f38a94d",
+      "sha256": "2346b096b515a4c1712c02ea2fc48645d9e2ccf195648a7e41a3f761688227a6",
+      "archive": "openlibm-0.8.7.tar.gz",
+      "source_directory": "openlibm-9fbeafcd4f1b6ef6aa3946c1c8faead50f38a94d",
+      "license": "OpenLibm BSD, ISC, Sun and CMU notices (see bundled source headers)",
+      "license_file": "third_party/licenses/OpenLibm.md",
+      "recipe": "third_party/recipes/openlibm.json",
+      "patches": [],
+      "dependencies": [
+        "llvm-toolchain"
+      ],
+      "outputs": [
+        "runtime/usr/lib/system/libsystem_m.dylib"
+      ]
+    },
+    {
+      "name": "apple-icu",
+      "role": "guest-runtime-and-native-data-tools",
+      "upstream": "https://github.com/apple-oss-distributions/ICU",
+      "version": "ICU-531.48",
+      "source_commit": "c9613c452b84ab0bea6f86c40e914c406bbaef4a",
+      "url": "https://codeload.github.com/apple-oss-distributions/ICU/tar.gz/c9613c452b84ab0bea6f86c40e914c406bbaef4a",
+      "sha256": "9fed0b1addbb6e737ded875a9f96a56b6975978dc8820be3e6b26f0aaf1aa6f6",
+      "archive": "ICU-531.48.tar.gz",
+      "source_directory": "ICU-c9613c452b84ab0bea6f86c40e914c406bbaef4a",
+      "license": "ICU and bundled Unicode data notices",
+      "license_file": "third_party/licenses/ICU.html",
+      "additional_license_files": [
+        "third_party/licenses/ICU-Unicode.txt"
+      ],
+      "recipe": "third_party/recipes/icu.json",
+      "patches": [
+        {
+          "path": "third_party/patches/icu-mine-platform.patch",
+          "sha256": "e12c2e1a0a4452188e876ed65a0bcd6ce17c6301b4487710228ec53387f4d959",
+          "files": [
+            {
+              "path": "icuSources/common/aaplbfct.cpp",
+              "original_sha256": "c048b07a4c6769aed87db806b9089cbc0ce0c4a16b24e266a7968b474d762117",
+              "patched_sha256": "99132c7e884d3db39ce293c6614d73c97755d1abc801ef09af26623598c3884c"
+            },
+            {
+              "path": "icuSources/common/unicode/uconfig.h",
+              "original_sha256": "0be4a94a28c1aae6adf902fc6f73fd6e39e2cbc0ac755db6ee675df6ca303675",
+              "patched_sha256": "004da9f3eab07ed9b7d8aece8d3a0e725324b93def14eeac71a4500e0768972a"
+            },
+            {
+              "path": "icuSources/i18n/ucoleitr.cpp",
+              "original_sha256": "3cd2543e955aa2e0ef79b048faee341abcfff1154ed13ff55efe2ba77381fe13",
+              "patched_sha256": "6784ab6ee531f379e62bcfe3ee991e91c26ad6b36fdd18719802c985537307cf"
+            }
+          ]
+        },
+        {
+          "path": "third_party/patches/icu-gendict-no-signal-logging.patch",
+          "sha256": "bfa9f7331d8c1ec90f1a5c28f3c88ec02d63db3ae1c0f0498ac3512baa88ee24",
+          "files": [
+            {
+              "path": "icuSources/tools/gendict/gendict.cpp",
+              "original_sha256": "9361f9dc2c385c8641d6c388511bfd77abe0a34921b1eec03b369de4a5fa4ac6",
+              "patched_sha256": "7f486af20401b3e780f986a702c2de1433440a5c528ce3f38679ad1798b98f92"
+            }
+          ]
+        },
+        {
+          "path": "third_party/patches/icu-japanese-reiwa.patch",
+          "sha256": "d53b4f60ae07d991f8633e3793f39908a0a793bba00726428d4bd2da4301c2c0",
+          "files": [
+            {
+              "path": "icuSources/data/locales/ar.txt",
+              "original_sha256": "2d0907569843aef757074c1d9239e731e03ecd882e3068f436eb1fe74f7bd190",
+              "patched_sha256": "c854eab15c5454eeed96f862a6fae8658080d99968709c02027f4e4ddacf416c"
+            },
+            {
+              "path": "icuSources/data/locales/bs_Cyrl.txt",
+              "original_sha256": "ec5cbfd30627275083d2610abd66215e336e2ff97e2f70a2bb50ce3f8c5b364d",
+              "patched_sha256": "fbd7da2796ab40e5986c551a7042c5cc8758a2906c3a188d913b5dc973844189"
+            },
+            {
+              "path": "icuSources/data/locales/en_HK.txt",
+              "original_sha256": "16226a91fbdfa0a36de9ee06b921deb4d4759c57d62e789e8f2d319fe3e8ab5e",
+              "patched_sha256": "a0769166f31281bc5ef015099621c78854d3a029c8bb57847ba1fa1e5392f8d4"
+            },
+            {
+              "path": "icuSources/data/locales/he.txt",
+              "original_sha256": "ec163ab19979ef70f3a9ad39c6cad9b2f2996e7832b0cf8932efe789ee778cac",
+              "patched_sha256": "50e5cc54bb19cd5324636b97f8f6c99c087a00ee589009bba7bb3229105037e0"
+            },
+            {
+              "path": "icuSources/data/locales/hi.txt",
+              "original_sha256": "363deedc72a5e74282302c1420b7fb20336b25e8f9bcd4c63dafbc3b02b9f312",
+              "patched_sha256": "5e09da5929081549658e8dd6d23221eb0ea8b39b464795839afaa36546857708"
+            },
+            {
+              "path": "icuSources/data/locales/id.txt",
+              "original_sha256": "74557cf3b37e429bc6618b3f2a59e1093fcf0fd71db1f0b0cccb37979a13c4d4",
+              "patched_sha256": "86acfed57ff2d778aec29883e1e65000b2ae7bffe1cb6a02d627741f18467939"
+            },
+            {
+              "path": "icuSources/data/locales/ja.txt",
+              "original_sha256": "6be44e68b1874e70c73405e2162004bc2a5e821c1e6e3ec20135009b612c3200",
+              "patched_sha256": "6fb99db09e667a2d5cd2f8e4a86bcb149149903b3b33408f581a2aaeb0f3ac99"
+            },
+            {
+              "path": "icuSources/data/locales/ko.txt",
+              "original_sha256": "50d8760c7435e31de51c71204416dafdf2a45168877df4c80110cb108e454efb",
+              "patched_sha256": "578b74ba45310f1a70555f676bc1f6abf6250d862e699aa37fc4cc068941c81b"
+            },
+            {
+              "path": "icuSources/data/locales/lo.txt",
+              "original_sha256": "e9e3e89ea516c65a5554b972e587bd2f0e37460616b4b9ba29609d20eca5c20c",
+              "patched_sha256": "f570977b5a1d0e494f138b3432b97cbe74778df6f5a69946ec88afb433832d4b"
+            },
+            {
+              "path": "icuSources/data/locales/nl.txt",
+              "original_sha256": "b4b343d169bc7172013cb586342e45d8b0e5c66e98ce5a7b42c6caa31f8281ab",
+              "patched_sha256": "67d48d7cc3f012f2d4ccd8928b9c7ddc3f79a8ef9befe6b3996257a20eb0833d"
+            },
+            {
+              "path": "icuSources/data/locales/root.txt",
+              "original_sha256": "dfa44de9e3fbeb240ff9d64f7bb0516ed9df750ad57e14d570ef82497e952cb4",
+              "patched_sha256": "c5752c407615a5e87c5a59b2cf7b2a312ede5b3dad306799eb2e361c14794273"
+            },
+            {
+              "path": "icuSources/data/locales/ru.txt",
+              "original_sha256": "4659ce791152fd7ebd8f2c176e53e3444daa97ebb5b799cd70d5f315cbf97c0b",
+              "patched_sha256": "6baab434932e0cf1f0052c0228bf841b9a6967d84a8e54093ac3215575030e2d"
+            },
+            {
+              "path": "icuSources/data/locales/sr.txt",
+              "original_sha256": "defc28ee7e205b1a99f928f174df993424c24765df1485883192e4182369462b",
+              "patched_sha256": "8da5f96a7098970014ca352913b34674c7635c72f65f810da3ace6e5a099b7c4"
+            },
+            {
+              "path": "icuSources/data/locales/sr_Latn.txt",
+              "original_sha256": "1a5b135753c181ca927d0d11b4c125b2882a5e7f17211cccda5c8c5eaeb52816",
+              "patched_sha256": "ff1fe81ab53aa369abdcdde66c111e5606972b3340d9eda7c04f00dfe1ac5850"
+            },
+            {
+              "path": "icuSources/data/locales/sv.txt",
+              "original_sha256": "dfdbd3481ead57037222ee9f31764db92356a8a0a0888ab5b7c15610c619f3da",
+              "patched_sha256": "db4c2e46f4a228c0160af5ae7900848f81e18ba7b8f0b89843e3c6959b6a76fc"
+            },
+            {
+              "path": "icuSources/data/locales/th.txt",
+              "original_sha256": "52e5e0686b64899ad4ddee4dfe811284fc333498b66b9446689490f69c6258ad",
+              "patched_sha256": "c50033139d20000b54bb5e2a808e3c595f3912c450d8e103c7b9aee485ddd290"
+            },
+            {
+              "path": "icuSources/data/locales/zh.txt",
+              "original_sha256": "852c96a88425dfcf60b99a1ce1b11dd792bd8c8b04bca6392ded4c14270731b4",
+              "patched_sha256": "d1a01bdf969fc3602eb9fb5c412dfeaa963eabb123b245ac58e5278fad4636cc"
+            },
+            {
+              "path": "icuSources/data/locales/zh_Hant.txt",
+              "original_sha256": "21be0aca3dacf1ce65dd0f1234b9d4f382db96be623c83b8fcd53f2802c9bd3e",
+              "patched_sha256": "5d54be1bdfe8acf4df74139e1a72879cdbd60036131ca0504679b6b0c3b04842"
+            },
+            {
+              "path": "icuSources/data/misc/supplementalData.txt",
+              "original_sha256": "0793674dbf2d38878dd99fa5922bc26f818b00a5fad1c6351201571886f7728e",
+              "patched_sha256": "042f60b41effcfaca47fe0d60f766f46f7101ed6dd68383f1a6d5e158c888a83"
+            },
+            {
+              "path": "icuSources/i18n/japancal.cpp",
+              "original_sha256": "a4c9ea493d1e682cc79c94af6e41bb35f953dd4497fff332e6b5bd0d7dfcccb4",
+              "patched_sha256": "591f2bf0a9ae5b4d1e368358753757908706a0c5025bbd00c1a5fb5f35bc53f1"
+            }
+          ]
+        }
+      ],
+      "dependencies": [
+        "llvm-toolchain",
+        "llvm-libcxx",
+        "openlibm"
+      ],
+      "outputs": [
+        "runtime/usr/lib/libicucore.A.dylib"
+      ]
+    },
+    {
+      "upstream": "https://github.com/llvm/llvm-project",
+      "version": "llvmorg-20.1.8",
+      "source_commit": "87f0227cb60147a26a1eeb4fb06e3b505e9c7261",
+      "url": "https://codeload.github.com/llvm/llvm-project/tar.gz/refs/tags/llvmorg-20.1.8",
+      "sha256": "a6cbad9b2243b17e87795817cfff2107d113543a12486586f8a055a2bb044963",
+      "archive": "llvmorg-20.1.8.tar.gz",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "license_file": "third_party/licenses/LLVM.txt",
+      "name": "llvm-compiler-rt-c-personality",
+      "role": "guest-runtime-support",
+      "source_directory": "llvm-project-llvmorg-20.1.8/compiler-rt",
+      "recipe": "third_party/recipes/compiler-rt-c-personality.json",
+      "patches": [],
+      "dependencies": [
+        "llvm-toolchain",
+        "llvm-libunwind"
+      ],
+      "outputs": [
+        "runtime/usr/lib/libSystem.B.dylib"
+      ],
+      "runtime_dependencies": [
+        "/usr/lib/system/libunwind.dylib"
+      ]
+    },
+    {
+      "name": "freetype",
+      "role": "host-renderer",
+      "upstream": "https://github.com/freetype/freetype",
+      "version": "2.13.3",
+      "source_commit": "42608f77f20749dd6ddc9e0536788eaad70ea4b5",
+      "url": "https://codeload.github.com/freetype/freetype/tar.gz/42608f77f20749dd6ddc9e0536788eaad70ea4b5",
+      "sha256": "68ce87bb59ea209eb7350f41a94a27519ce16b37011b475a1e62d4abee154b66",
+      "archive": "freetype-2.13.3.tar.gz",
+      "source_directory": "freetype-42608f77f20749dd6ddc9e0536788eaad70ea4b5",
+      "license": "FreeType Project License",
+      "license_file": "third_party/licenses/FreeType.txt",
+      "recipe": "third_party/recipes/freetype.json",
+      "patches": [],
+      "dependencies": [],
+      "outputs": [
+        "bin/mine"
+      ]
+    },
+    {
+      "name": "harfbuzz",
+      "role": "host-renderer",
+      "upstream": "https://github.com/harfbuzz/harfbuzz",
+      "version": "10.4.0",
+      "source_commit": "3ef8709829a5884517ad91a97b32b9435b2f20d1",
+      "url": "https://codeload.github.com/harfbuzz/harfbuzz/tar.gz/3ef8709829a5884517ad91a97b32b9435b2f20d1",
+      "sha256": "61757682efefaa93a6eab7d988d139827e8f35071327cd93e23dc7fd77e0162b",
+      "archive": "harfbuzz-10.4.0.tar.gz",
+      "source_directory": "harfbuzz-3ef8709829a5884517ad91a97b32b9435b2f20d1",
+      "license": "HarfBuzz permissive licenses (per-file notices retained)",
+      "license_file": "third_party/licenses/HarfBuzz.txt",
+      "recipe": "third_party/recipes/harfbuzz.json",
+      "patches": [],
+      "dependencies": [],
+      "outputs": [
+        "bin/mine"
+      ]
+    },
+    {
+      "name": "unicode-graphemes",
+      "role": "Grapheme break properties, extended pictographic and Indic data, and conformance vectors",
+      "upstream": "Unicode Consortium",
+      "version": "16.0.0",
+      "url": "https://www.unicode.org/Public/zipped/16.0.0/UCD.zip",
+      "sha256": "c86dd81f2b14a43b0cc064aa5f89aa7241386801e35c59c7984e579832634eb2",
+      "archive": "UCD-16.0.0.zip",
+      "source_directory": "third_party/unicode-graphemes",
+      "license": "Unicode-3.0",
+      "license_file": "third_party/licenses/Unicode.txt",
+      "recipe": "third_party/recipes/unicode-graphemes.json",
+      "patches": [],
+      "dependencies": [],
+      "outputs": [
+        "Foundation.framework/Versions/C/Foundation"
+      ]
+    },
+    {
+      "name": "curl",
+      "role": "Host Foundation and guest libcurl HTTP/TLS transport",
+      "upstream": "curl project",
+      "version": "8.23.0",
+      "url": "https://curl.se/download/curl-8.23.0.tar.xz",
+      "sha256": "8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5",
+      "archive": "curl-8.23.0.tar.xz",
+      "source_directory": "curl-8.23.0",
+      "license": "curl",
+      "license_file": "third_party/licenses/curl.txt",
+      "recipe": "third_party/recipes/curl.json",
+      "patches": [],
+      "dependencies": [
+        "mbedtls"
+      ],
+      "outputs": [
+        "bin/mine",
+        "runtime/usr/lib/libcurl.4.dylib"
+      ],
+      "guest_recipe": "third_party/recipes/curl-guest.json"
+    },
+    {
+      "name": "mbedtls",
+      "role": "Host Foundation and guest libcurl HTTP/TLS transport",
+      "upstream": "Mbed TLS project",
+      "version": "3.6.7",
+      "url": "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.7/mbedtls-3.6.7.tar.bz2",
+      "sha256": "a7e8bcbec0e6f761b4af24f25677626b35f762f68eef79c08677a363212d11f6",
+      "archive": "mbedtls-3.6.7.tar.bz2",
+      "source_directory": "mbedtls-3.6.7",
+      "license": "Apache-2.0 OR GPL-2.0-or-later",
+      "license_file": "third_party/licenses/MbedTLS.txt",
+      "recipe": "third_party/recipes/mbedtls.json",
+      "patches": [],
+      "dependencies": [],
+      "outputs": [
+        "bin/mine",
+        "runtime/usr/lib/libcurl.4.dylib"
+      ],
+      "guest_recipe": "third_party/recipes/curl-guest.json"
+    },
+    {
+      "name": "public-suffix-list",
+      "role": "Cookie domain and site validation data",
+      "upstream": "publicsuffix.org",
+      "version": "2026-11-04",
+      "source_commit": "aae37acca5d0f3d09e7c1fe4da9024c514674ac9",
+      "url": "https://publicsuffix.org/list/public_suffix_list.dat",
+      "sha256": "019fcc1daca33416846853ee1f3b99ea6cc6f03388ecd4ce3e5317039bcfd004",
+      "archive": "public_suffix_list.dat",
+      "source_directory": "third_party/public-suffix",
+      "license": "MPL-2.0",
+      "license_file": "third_party/licenses/PublicSuffix.txt",
+      "recipe": "third_party/recipes/public-suffix-list.json",
+      "patches": [],
+      "dependencies": [],
+      "outputs": [
+        "Foundation.framework/Versions/C/Foundation"
+      ],
+      "vendored_input": "third_party/public-suffix/public_suffix_list.dat"
+    },
+    {
+      "name": "stb-image",
+      "role": "Raster image codecs compiled into guest CoreGraphics",
+      "upstream": "nothings/stb",
+      "version": "2.30",
+      "source_commit": "d14d46f6b44456eb88beac58cba833a4135d4c89",
+      "url": "https://raw.githubusercontent.com/nothings/stb/d14d46f6b44456eb88beac58cba833a4135d4c89/stb_image.h",
+      "sha256": "594c2fe35d49488b4382dbfaec8f98366defca819d916ac95becf3e75f4200b3",
+      "archive": "stb_image.h",
+      "source_directory": "third_party/stb-image",
+      "vendored_input": "third_party/stb-image/stb_image.h",
+      "license": "MIT OR Unlicense",
+      "license_file": "third_party/licenses/stb.txt",
+      "recipe": "third_party/recipes/stb-image.json",
+      "patches": [],
+      "dependencies": [],
+      "outputs": [
+        "CoreGraphics.framework/Versions/A/CoreGraphics"
+      ]
+    },
+    {
+      "name": "stb-image-write",
+      "role": "Baseline JPEG writing compiled into guest ImageIO; PNG retains Mine zlib implementation",
+      "upstream": "nothings/stb",
+      "version": "1.16",
+      "source_commit": "d14d46f6b44456eb88beac58cba833a4135d4c89",
+      "url": "https://raw.githubusercontent.com/nothings/stb/d14d46f6b44456eb88beac58cba833a4135d4c89/stb_image_write.h",
+      "sha256": "cbd5f0ad7a9cf4468affb36354a1d2338034f2c12473cf1a8e32053cb6914a05",
+      "archive": "stb_image_write.h",
+      "source_directory": "third_party/stb-image",
+      "vendored_input": "third_party/stb-image/stb_image_write.h",
+      "license": "MIT",
+      "license_choice": "MIT alternative selected from upstream dual license",
+      "license_file": "third_party/licenses/stb.txt",
+      "recipe": "third_party/recipes/stb-image-write.json",
+      "patches": [],
+      "dependencies": [],
+      "outputs": [
+        "ImageIO.framework/Versions/A/ImageIO"
+      ]
+    },
+    {
+      "name": "poppler",
+      "role": "Isolated native PDF raster helper",
+      "upstream": "Poppler",
+      "version": "26.11.0",
+      "url": "https://poppler.freedesktop.org/poppler-26.11.0.tar.xz",
+      "sha256": "41c32680160addf5a8dd7a830e4869c01e9f6bee1abb91e44fabd1ba9d7828fb",
+      "archive": "poppler-26.11.0.tar.xz",
+      "source_directory": "poppler-26.11.0",
+      "license": "GPL-2.0-or-later",
+      "license_file": "third_party/licenses/Poppler-COPYING",
+      "recipe": "third_party/recipes/poppler.json",
+      "patches": [],
+      "dependencies": [],
+      "outputs": [
+        "bin/mine-pdf-render"
+      ]
+    },
+    {
+      "name": "bzip2",
+      "role": "guest-runtime",
+      "upstream": "https://sourceware.org/bzip2/",
+      "version": "1.0.8",
+      "url": "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz",
+      "sha256": "ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269",
+      "archive": "bzip2-1.0.8.tar.gz",
+      "source_directory": "bzip2-1.0.8",
+      "license": "bzip2-1.0.6",
+      "license_file": "third_party/licenses/bzip2.txt",
+      "recipe": "third_party/recipes/bzip2.json",
+      "patches": [],
+      "dependencies": [
+        "llvm-toolchain"
+      ],
+      "outputs": [
+        "runtime/usr/lib/libbz2.1.0.dylib"
+      ]
+    },
+    {
+      "name": "xar",
+      "role": "host-runtime",
+      "upstream": "https://github.com/tpoechtrager/xar",
+      "version": "5fa4675419cf",
+      "source_commit": "5fa4675419cfec60ac19a9c7f7c2d0e7c831a497",
+      "url": "https://codeload.github.com/tpoechtrager/xar/tar.gz/5fa4675419cfec60ac19a9c7f7c2d0e7c831a497",
+      "sha256": "0ef6618d4b841c16d16ff6c9b0f1cd908f5f785ba08bef50178b293a7d170ff4",
+      "archive": "xar-5fa4675419cfec60ac19a9c7f7c2d0e7c831a497.tar.gz",
+      "source_directory": "xar-5fa4675419cfec60ac19a9c7f7c2d0e7c831a497",
+      "license": "BSD-3-Clause and per-file notices",
+      "license_file": "third_party/licenses/xar.txt",
+      "recipe": "third_party/recipes/xar.json",
+      "patches": [],
+      "outputs": [
+        "runtime/usr/lib/libxar.1.dylib"
+      ]
+    },
+    {
+      "name": "zlib",
+      "role": "guest-runtime",
+      "upstream": "https://github.com/madler/zlib",
+      "version": "1.3.1",
+      "source_commit": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
+      "url": "https://codeload.github.com/madler/zlib/tar.gz/51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
+      "sha256": "d9e270d46252734aa49770fbc544125391617956266f220bd63216c834f3a522",
+      "archive": "zlib-1.3.1-git.tar.gz",
+      "source_directory": "zlib-51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
+      "license": "Zlib",
+      "license_file": "third_party/licenses/zlib.txt",
+      "recipe": "third_party/recipes/zlib.json",
+      "patches": [],
+      "outputs": [
+        "runtime/usr/lib/libz.1.dylib"
+      ]
+    },
+    {
+      "name": "nv-codec-headers",
+      "role": "host-build-input",
+      "upstream": "https://github.com/FFmpeg/nv-codec-headers",
+      "version": "n12.1.14.0",
+      "url": "https://codeload.github.com/FFmpeg/nv-codec-headers/tar.gz/refs/tags/n12.1.14.0",
+      "sha256": "2fefaa227d2a3b4170797796425a59d1dd2ed5fd231db9b4244468ba327acd0b",
+      "archive": "nv-codec-headers-n12.1.14.0.tar.gz",
+      "source_directory": "nv-codec-headers-n12.1.14.0",
+      "license": "MIT",
+      "license_file": "third_party/licenses/nv-codec-headers-MIT.txt",
+      "recipe": "third_party/recipes/nv-codec-headers.json",
+      "patches": [],
+      "outputs": []
+    },
+    {
+      "name": "ffmpeg-video",
+      "role": "host-runtime",
+      "upstream": "https://github.com/FFmpeg/FFmpeg",
+      "version": "n8.0.1",
+      "url": "https://codeload.github.com/FFmpeg/FFmpeg/tar.gz/refs/tags/n8.0.1",
+      "sha256": "679aa13a19415d5ddab91e580084e3ab20c963c8240001e5cbb955a97bdd81b1",
+      "archive": "ffmpeg-n8.0.1.tar.gz",
+      "source_directory": "FFmpeg-n8.0.1",
+      "license": "LGPL-2.1-or-later (minimal build; GPL/nonfree/version3 disabled)",
+      "license_file": "third_party/licenses/FFmpeg-LGPL-2.1.txt",
+      "recipe": "third_party/recipes/ffmpeg-video.json",
+      "patches": [],
+      "dependencies": [
+        "nv-codec-headers"
+      ],
+      "outputs": [
+        "lib/libavcodec.so.62",
+        "lib/libavutil.so.60",
+        "lib/libavformat.so.62",
+        "lib/libswresample.so.6",
+        "lib/libswscale.so.9"
+      ]
+    },
+    {
+      "name": "expat",
+      "role": "guest-runtime",
+      "upstream": "https://github.com/libexpat/libexpat",
+      "version": "2.10.0",
+      "source_commit": "a70841d9ffa64ddde29ab824ed6305035ebe4c47",
+      "url": "https://github.com/libexpat/libexpat/releases/download/R_2_10_0/expat-2.10.0.tar.xz",
+      "sha256": "c624ba2998fc65df1163a49641ff3f9ab73138b11641d92c86bee0fb01b1bc7f",
+      "archive": "expat-2.10.0.tar.xz",
+      "source_directory": "expat-2.10.0",
+      "license": "MIT",
+      "license_file": "third_party/licenses/Expat.txt",
+      "recipe": "third_party/recipes/expat.json",
+      "patches": [],
+      "dependencies": [
+        "llvm-toolchain"
+      ],
+      "outputs": [
+        "runtime/usr/lib/libexpat.1.dylib"
+      ]
+    },
+    {
+      "name": "libxml2",
+      "role": "guest-runtime",
+      "upstream": "https://gitlab.gnome.org/GNOME/libxml2",
+      "version": "2.15.4",
+      "url": "https://download.gnome.org/sources/libxml2/2.15/libxml2-2.15.4.tar.xz",
+      "sha256": "98087fd181d9070724f3fbc65c7377db03038eb92bd882374daff44940138821",
+      "archive": "libxml2-2.15.4.tar.xz",
+      "source_directory": "libxml2-2.15.4",
+      "license": "MIT",
+      "license_file": "third_party/licenses/libxml2.txt",
+      "recipe": "third_party/recipes/libxml2-guest.json",
+      "patches": [],
+      "dependencies": [
+        "llvm-toolchain",
+        "zlib",
+        "apple-icu"
+      ],
+      "outputs": [
+        "runtime/usr/lib/libxml2.2.dylib"
+      ]
+    },
+    {
+      "name": "sqlite",
+      "role": "guest-runtime",
+      "upstream": "https://sqlite.org/",
+      "version": "3.49.1",
+      "url": "https://www.sqlite.org/2025/sqlite-amalgamation-3490100.zip",
+      "sha256": "6cebd1d8403fc58c30e93939b246f3e6e58d0765a5cd50546f16c00fd805d2c3",
+      "archive": "sqlite-amalgamation-3490100.zip",
+      "archive_format": "zip",
+      "source_directory": "sqlite-amalgamation-3490100",
+      "license": "SQLite public-domain dedication and blessing",
+      "license_file": "third_party/licenses/SQLite.txt",
+      "recipe": "third_party/recipes/sqlite.json",
+      "patches": [],
+      "dependencies": [
+        "llvm-toolchain",
+        "openlibm"
+      ],
+      "outputs": [
+        "runtime/usr/lib/libsqlite3.dylib"
+      ]
+    },
+    {
+      "name": "lcms2",
+      "version": "2.20",
+      "url": "https://codeload.github.com/mm2/Little-CMS/tar.gz/7717fce0d85447ef3b2df0cca2e99207c15eeecd",
+      "sha256": "0bb5e2468da857d06218554effb99bb7cef66e85eeda658218283fae99ab99d1",
+      "archive": "lcms2-2.20-7717fce.tar.gz",
+      "source_directory": "Little-CMS-7717fce0d85447ef3b2df0cca2e99207c15eeecd",
+      "license": "MIT",
+      "license_file": "third_party/licenses/Little-CMS.txt",
+      "recipe": "third_party/recipes/lcms2-guest.json",
+      "patches": [],
+      "dependencies": [
+        "llvm-toolchain",
+        "openlibm"
+      ],
+      "outputs": [
+        "runtime/System/Library/Frameworks/ColorSync.framework/Versions/A/ColorSync"
+      ]
+    },
+    {
+      "name": "lzfse",
+      "role": "guest-runtime",
+      "upstream": "https://github.com/lzfse/lzfse",
+      "version": "1.0",
+      "source_commit": "e634ca58b4821d9f3d560cdc6df5dec02ffc93fd",
+      "url": "https://codeload.github.com/lzfse/lzfse/tar.gz/e634ca58b4821d9f3d560cdc6df5dec02ffc93fd",
+      "sha256": "ca98aa6644d44500e3315858daa747ce15bd06d49e3edb12a5458e5525e8ebdb",
+      "archive": "lzfse-e634ca58b4821d9f3d560cdc6df5dec02ffc93fd.tar.gz",
+      "source_directory": "lzfse-e634ca58b4821d9f3d560cdc6df5dec02ffc93fd",
+      "license": "BSD-3-Clause",
+      "license_file": "third_party/licenses/lzfse.txt",
+      "recipe": "third_party/recipes/lzfse.json",
+      "patches": [],
+      "dependencies": [
+        "llvm-toolchain"
+      ],
+      "runtime_dependencies": [
+        "/usr/lib/libSystem.B.dylib"
+      ],
+      "outputs": [
+        "runtime/usr/lib/libcompression.dylib"
+      ]
+    },
+    {
+      "name": "apfs-fuse",
+      "role": "host-helper",
+      "upstream": "https://github.com/sgan81/apfs-fuse",
+      "version": "66b86bd525e8",
+      "source_commit": "66b86bd525e8cb90f9012543be89b1f092b75cf3",
+      "url": "https://codeload.github.com/sgan81/apfs-fuse/tar.gz/66b86bd525e8cb90f9012543be89b1f092b75cf3",
+      "sha256": "e78e71e87d8ba182822ec34233189141b8816c9a3f700c9a22f6dc1480afee51",
+      "archive": "apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3.tar.gz",
+      "source_directory": "apfs-fuse-66b86bd525e8cb90f9012543be89b1f092b75cf3",
+      "license": "GPL-2.0-or-later",
+      "license_file": "third_party/licenses/apfs-fuse.txt",
+      "recipe": "third_party/recipes/apfs-fuse.json",
+      "patches": [],
+      "dependencies": [
+        "lzfse"
+      ],
+      "outputs": [
+        "runtime/usr/libexec/mine/apfs-fuse"
+      ]
+    },
+    {
+      "name": "cups",
+      "role": "guest runtime printing client",
+      "upstream": "https://github.com/OpenPrinting/cups",
+      "version": "2.4.20",
+      "url": "https://codeload.github.com/OpenPrinting/cups/tar.gz/refs/tags/v2.4.20",
+      "sha256": "213084ea7bf4f9fb718a9743eed81ef2600b8c90448ead7fa77cedcf0eadc076",
+      "archive": "cups-2.4.20.tar.gz",
+      "source_directory": "cups-2.4.20",
+      "license": "Apache-2.0 with CUPS exceptions",
+      "license_file": "third_party/licenses/CUPS-Apache-2.0.txt",
+      "recipe": "third_party/recipes/cups.json",
+      "patches": []
+    },
+    {
+      "name": "quirc",
+      "role": "Core Image QR detection and decoding",
+      "upstream": "https://github.com/dlbeer/quirc",
+      "version": "f2e4271ae43a15d9263704e07bc86cba5697d74d",
+      "url": "https://codeload.github.com/dlbeer/quirc/tar.gz/f2e4271ae43a15d9263704e07bc86cba5697d74d",
+      "sha256": "b8c3d3a3a6644395f9187951aba0cba7b1503566924b38c2a26c285b4686eee7",
+      "archive": "quirc-f2e4271ae43a15d9263704e07bc86cba5697d74d.tar.gz",
+      "source_directory": "quirc-f2e4271ae43a15d9263704e07bc86cba5697d74d",
+      "license": "ISC",
+      "license_file": "third_party/licenses/quirc-ISC.txt",
+      "recipe": "third_party/recipes/quirc.json",
+      "patches": []
+    }
+  ]
+}

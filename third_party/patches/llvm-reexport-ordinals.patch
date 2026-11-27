@@ -1,0 +1,16 @@
+--- a/lld/MachO/Writer.cpp
++++ b/lld/MachO/Writer.cpp
+@@ -946,9 +946,12 @@
+                                             dylibFile->compatibilityVersion,
+                                             dylibFile->currentVersion));
+ 
+-    if (dylibFile->reexport)
++    if (dylibFile->reexport) {
+       in.header->addLoadCommand(
+           make<LCDylib>(LC_REEXPORT_DYLIB, dylibFile->installName));
++      // The extra dependency command also occupies a dyld library ordinal.
++      ++dylibOrdinal;
++    }
+   }
+ 
+   for (const auto &dyldEnv : config->dyldEnvs)

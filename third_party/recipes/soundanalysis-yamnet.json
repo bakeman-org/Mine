@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "backend": "Google YAMNet classification-tflite version1 (not Apple classifier)",
+  "model_card": "https://www.kaggle.com/models/google/yamnet/tfLite/classification-tflite/1",
+  "license": "Apache-2.0 model/runtime; NumPy BSD and bundled notices",
+  "cache_directory": "soundanalysis-yamnet-v1",
+  "model_member": "1.tflite",
+  "model_sha256": "10c95ea3eb9a7bb4cb8bddf6feb023250381008177ac162ce169694d05c317de",
+  "python_abi": [
+    3,
+    11
+  ],
+  "host_machine": "x86_64",
+  "artifacts": [
+    {
+      "name": "yamnet-model",
+      "archive": "yamnet-classification-tflite-v1.tar.gz",
+      "url": "https://www.kaggle.com/api/v1/models/google/yamnet/tfLite/classification-tflite/1/download",
+      "sha256": "1b971b2132760273a5fb8f5dc504e86783b27853bb3135d555ae06f1e1e365f3"
+    },
+    {
+      "name": "yamnet-class-map",
+      "archive": "yamnet_class_map.csv",
+      "url": "https://raw.githubusercontent.com/tensorflow/models/master/research/audioset/yamnet/yamnet_class_map.csv",
+      "sha256": "cdf24d193e196d9e95912a2667051ae203e92a2ba09449218ccb40ef787c6df2"
+    },
+    {
+      "name": "tflite-runtime",
+      "archive": "tflite_runtime-2.14.0-cp311-cp311-manylinux2014_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/8f/a6/02d68cb62cd221589a0ff055073251d883936237c9c990e34a1d7cecd06f/tflite_runtime-2.14.0-cp311-cp311-manylinux2014_x86_64.whl",
+      "sha256": "195ab752e7e57329a68e54dd3dd5439fad888b9bff1be0f0dc042a3237a90e4d"
+    },
+    {
+      "name": "numpy",
+      "archive": "numpy-1.26.4-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/3a/d0/edc009c27b406c4f9cbc79274d6e46d634d139075492ad055e3d68445925/numpy-1.26.4-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "666dbfb6ec68962c033a450943ded891bed2d54e6755e35e5835d63f4f6931d5"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "scope": "Official AccelerateBuffer protocols/standard container conformances and vDSP maximumMagnitude Float/Double over Mine C vDSP",
+  "upstream": {
+    "repository": "https://github.com/swiftlang/swift",
+    "tag": "swift-5.1-RELEASE",
+    "commit": "fa33242bb6401b5206e2e3ce50624febfc469625",
+    "license": "Apache-2.0 WITH Swift-exception",
+    "files": {
+      "stdlib/public/Darwin/Accelerate/AccelerateBuffer.swift": {
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/fa33242bb6401b5206e2e3ce50624febfc469625/stdlib/public/Darwin/Accelerate/AccelerateBuffer.swift",
+        "sha256": "dd4d32bc7c2cf9f533cb5d5710a4883bb74ffc021ba2623efb6c316553ff37ac",
+        "bytes": 3372
+      },
+      "stdlib/public/Darwin/Accelerate/Accelerate.swift": {
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/fa33242bb6401b5206e2e3ce50624febfc469625/stdlib/public/Darwin/Accelerate/Accelerate.swift",
+        "sha256": "1a865ddf1541034eb4bd5bd6d50a054fb77820fbb161b29e0e4b662df90723b2",
+        "bytes": 1407
+      },
+      "stdlib/public/Darwin/Accelerate/vDSP_Reduction.swift": {
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/fa33242bb6401b5206e2e3ce50624febfc469625/stdlib/public/Darwin/Accelerate/vDSP_Reduction.swift",
+        "sha256": "716893d0fcb02dafa8396912f29d7af5d58b8d01d64e10b7e3202cf2b3c2a53e",
+        "bytes": 20114
+      },
+      "LICENSE.txt": {
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/fa33242bb6401b5206e2e3ce50624febfc469625/LICENSE.txt",
+        "sha256": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55",
+        "bytes": 11751
+      }
+    }
+  },
+  "licenses": [
+    {
+      "path": "third_party/licenses/swift-LICENSE.txt",
+      "sha256": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55"
+    }
+  ],
+  "shared_inputs": [],
+  "overlays": {
+    "Accelerate": {
+      "source": {
+        "path": "src/runtime/swift/Accelerate.swift",
+        "sha256": "b1101f954677402f31f50a06b43b0b3e97a8f1304dca9b1cda8401318624576f"
+      },
+      "additional_sources": [
+        {
+          "path": "src/runtime/swift/AccelerateBuffer.swift",
+          "sha256": "dd4d32bc7c2cf9f533cb5d5710a4883bb74ffc021ba2623efb6c316553ff37ac"
+        }
+      ],
+      "adaptations": [
+        "Accelerate.swift selects upstream vDSP namespace and both maximumMagnitude functions from vDSP_Reduction.swift. Signatures/bodies/availability unchanged. Re-exports underlying Clang module. AccelerateBuffer.swift unchanged."
+      ]
+    }
+  }
+}

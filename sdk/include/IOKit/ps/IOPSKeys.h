@@ -1,0 +1,18 @@
+/* SPDX-License-Identifier: MIT -- IOPowerSources dictionary keys. */
+#pragma once
+#define kIOPSNameKey "Name"
+#define kIOPSTypeKey "Type"
+#define kIOPSInternalBatteryType "InternalBattery"
+#define kIOPSUPSType "UPS"
+#define kIOPSTransportTypeKey "Transport Type"
+#define kIOPSInternalType "Internal"
+#define kIOPSPowerSourceStateKey "Power Source State"
+#define kIOPSACPowerValue "AC Power"
+#define kIOPSBatteryPowerValue "Battery Power"
+#define kIOPSIsChargingKey "Is Charging"
+#define kIOPSIsPresentKey "Is Present"
+#define kIOPSCurrentCapacityKey "Current Capacity"
+#define kIOPSMaxCapacityKey "Max Capacity"
+#define kIOPSTimeToEmptyKey "Time to Empty"
+#define kIOPSTimeToFullChargeKey "Time to Full Charge"
+#define kIOPSVoltageKey "Voltage"

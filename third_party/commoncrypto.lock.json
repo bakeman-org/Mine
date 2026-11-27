@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "profile": "AES128/192/256 ECB/CBC no-padding or PKCS7; CFB128/OFB/CTR streaming no-padding, CTR big-endian option; full CommonCrypto/native parity remains incomplete",
+  "implementation": "Independently authored Mine MIT adapter. The integrated source includes cipher reset, SHA-1/SHA-256 HMAC and PBKDF2 APIs.",
+  "original_private_freeze_sha256": "fe314b2ac9d322200fa2c07b901c84b9b978767bf52ec79904d7cdda7064dac8",
+  "public_references": {
+    "public_abi_reference": "https://raw.githubusercontent.com/apple-oss-distributions/CommonCrypto/main/include/CommonCryptor.h",
+    "public_abi_reference_license": "APSL-2.0; consulted for ABI/contract facts only, not copied implementation",
+    "backend_documentation": "https://docs.openssl.org/3.6/man3/EVP_EncryptInit/",
+    "NIST_vectors": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38a.pdf",
+    "backend_version": "OpenSSL 3.6.5 29 Sep 2026 (Library: OpenSSL 3.6.5 29 Sep 2026)",
+    "backend_license": "Apache-2.0",
+    "new_adapter_license": "MIT",
+    "backend_library": {
+      "path": "/usr/lib/libcrypto.so.3",
+      "sha256": "ef6e009f068b4da7bdb416df7c62c617b0a1f9554da62b5281f8b25dbbbb0fab"
+    },
+    "installed_license_source": "/usr/share/licenses/openssl/LICENSE.txt",
+    "installed_license_sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+  },
+  "source_files": [
+    {
+      "path": "src/bridge/commoncrypto.cpp",
+      "sha256": "be4794f0967d318f1fff824d2c712f9133a7ff171577c74972159d0d2a3e669a"
+    },
+    {
+      "path": "src/system/commoncrypto.c",
+      "sha256": "e563103589a408e7967e752d955f21ab3f089aa870f88e6d0a5d8b274ca36a85"
+    },
+    {
+      "path": "sdk/include/CommonCrypto/CommonCryptor.h",
+      "sha256": "776fd4b06f870a3434c8760edc1e66a2ce89d4c59c53e94773118f7ab7594c9b"
+    },
+    {
+      "path": "sdk/include/mine/crypto_abi.h",
+      "sha256": "72f570e41980a20e83fec7fc3e9a8e91e20b90a59eabb07b4c5218cadf7e6508"
+    }
+  ],
+  "host_backend_already_linked_by": "cmake/xar.cmake PkgConfig::MINE_XAR_DEPS libcrypto",
+  "native_original_cipher_arguments_observed": false,
+  "limits": [
+    "Non-AES algorithms, other modes/tweaks/rounds/options unsupported",
+    "CBC/ECB overlap unsupported in current profile; stream exact-inplace supported",
+    "Original application binding progress does not prove its encryption branches executed"
+  ],
+  "additional_digest_profile": {
+    "algorithm": "SHA256 via existing host OpenSSL EVP, private typed System bridge for genuine source CryptoKit",
+    "lifecycle": "owned handle create/clone/update/nonmutating snapshot/release; SHA256 only, unknown algorithms reject",
+    "license": "independent MIT + already linked Apache-2.0 host OpenSSL",
+    "source_files": [
+      {
+        "path": "src/system/crypto_digest.c",
+        "sha256": "f5712ab44b26f1756a37989c8058e2f699a2c4f76aa4934f8dfa357295d07754"
+      },
+      {
+        "path": "sdk/include/mine/crypto_digest.h",
+        "sha256": "99d351a6ba4b6820abd52c12400ee6605018d0eef8ee4e81dbcd122a4ad70596"
+      }
+    ]
+  }
+}

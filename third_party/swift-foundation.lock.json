@@ -1,0 +1,758 @@
+{
+  "schema": 1,
+  "json_codable": {
+    "repository": "https://github.com/swiftlang/swift-corelibs-foundation",
+    "tag": "swift-5.8-RELEASE",
+    "commit": "34fd1d25b21258ce654a0b473461b7911b8d3b55",
+    "directory": "Sources/Foundation",
+    "upstream_sha256": {
+      "JSONDecoder.swift": "dc70a142a9797ad2777a1ac506d4d7ab134977a8c1ba629a39309f635db5b23c",
+      "JSONEncoder.swift": "ae507d3f77e4fa63516eec318742add216a9b972ee9a2c45e8cfb27df43ae4e0",
+      "JSONSerialization+Parser.swift": "cad7bb2e0cafdcceee54026708d4799a74a693288758f6893130095d1457d96f",
+      "JSONSerialization.swift": "d9e64e4be82a792f7425acbee97e612a4507810b113767f675e6e5288d6091ee"
+    },
+    "license": "third_party/licenses/Swift-Corelibs-Foundation.txt",
+    "adaptation": "JSONEncoder, JSONDecoder, JSONParser and JSONValue compiled with Objective-C DateFormatter, C NSDecimal and Swift Unicode codecs in this overlay. Integral decimal and exponent spellings preserve exact fixed-width integer values."
+  },
+  "version": "swift-6.0.3-RELEASE",
+  "scope": "Real Date/String/Range/URL and fixed-layout official Swift5 Data/byte protocols with existing NSData storage, true ObjectiveC BOOL/NSZone, error bridges and file IO; bounded Foundation subset",
+  "foundation": {
+    "upstream": "https://github.com/swiftlang/swift-foundation",
+    "tag": "swift-6.0.3-RELEASE",
+    "commit": "26f4864e64eb56010d7438089e4373dfc3adfb25",
+    "url": "https://codeload.github.com/swiftlang/swift-foundation/tar.gz/26f4864e64eb56010d7438089e4373dfc3adfb25",
+    "archive_sha256": "fd798e06f064345731cb039a76eef0c8d190f6660a993716106c3c8bf8bfa572",
+    "licenses": [
+      {
+        "path": "LICENSE.md",
+        "sha256": "2245a990b635558be210fb3eb4f8a6f7a49aebc0fefbf5859146a65ddc7ddcf3"
+      }
+    ]
+  },
+  "vendored_inputs": [
+    {
+      "path": "src/frameworks/Foundation/Swift/ComparisonResult.swift",
+      "sha256": "d1be0231afbdaeddccb42264f32b0aa105a2d6bb0d1535be40618ba2e8ee6cfc"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/JSONDecoder.swift",
+      "sha256": "fac51f093c75ceb091e798151bbf4ee20bff05e0f05d0c4e536193bb4df10a85"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/JSONEncoder.swift",
+      "sha256": "973b76e1c1cefcbd5df6d0e7616a2ee3a79d9771f373eadeb04313f663ac8e02"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/JSONSerialization+Parser.swift",
+      "sha256": "f509f0369c679e8dac14ddefa12965056a91c492bf7e6f90a9e4798b217e2d47"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/JSONSupport.swift",
+      "sha256": "d053ccdcf0ce7739cd31b95100b59a14497052c5584dd7226af068bfdd3dc9ab"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/Date.swift",
+      "sha256": "465bc5b7a0b68ce77f25abb7324c402dd86a09d09ee72fc4aa3b17cf26d3aac4"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/ReferenceConvertible.swift",
+      "sha256": "baec6ac5a3478fb87f718985415e4bf07a0229053d18a322b3aeb856c75ca192"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/StringBridge.swift",
+      "sha256": "a07feafca93613b4de3cb34b0002d45c9a691014766059574a76ca1c4329d591"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/CoreGraphicsExports.swift",
+      "sha256": "6e13d44d84d0c39bd8875ba779ac627e14c24e087d2b972176e7801ac9b336da"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/RangeBridge.swift",
+      "sha256": "705cc312cb3df04bdbcee253d94d1d66068207eb12ff9078f69db0469a8ce05e"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/URL.swift",
+      "sha256": "6e638310f0584c2ca5c214a9df4280515cdfe7c6e4e731378b896ec319e8c7b3"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/ContiguousBytes.swift",
+      "sha256": "6ab77e3ce6c422db70dc7a13793339e6e7a4345801a4a874b64a8c793b09eb92"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/DataProtocol.swift",
+      "sha256": "f194ebc8f97546ccba5c23ab0c3ca4973ac6f109ba9710cfed8ee19e326f615b"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/Collections+DataProtocol.swift",
+      "sha256": "045d8970d8e562d1f6df5ec8dbd27ddfe47bdc2fdf70e2920b8c2bc778e8fb2f"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/Pointers+DataProtocol.swift",
+      "sha256": "ce991d05063aef7f52671ced2721506bf239392a0905002e3d2378743491735d"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/NSData+DataProtocol.swift",
+      "sha256": "a1f129f0db7268770c6473d860cecbc42ec28e2529a003fe3ee553ed67852df2"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/Data.swift",
+      "sha256": "dcb3f64d9bd2e03895034dbee41a18a0653fe3878f714c99669a051a106b2ab4"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/NSErrorBridge.swift",
+      "sha256": "7df0e3e8506c99a54b9ad63cfb285128da424ba20d3f9a6557e8852469fb4950"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/StringEncoding.swift",
+      "sha256": "d396e898854e551ca41cb34bcb59775b277542103647c809aa48c8af5bee411c",
+      "purpose": "Real Data owner public bridge using existing NSString/NSKeyedUnarchiver"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/StringDataBridge.swift",
+      "sha256": "d1f92990753b4172d2492f8d900148f3154163c9f482804baa1be0d1ee082a9d",
+      "purpose": "Real Data owner public bridge using existing NSString/NSKeyedUnarchiver"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/KeyedUnarchiverBridge.swift",
+      "sha256": "7974ec2d31588c3fd8d977133ac31cff05dc1841e713686e0eedab40f30b6686",
+      "purpose": "Real Data owner public bridge using existing NSString/NSKeyedUnarchiver"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/UUID.swift",
+      "sha256": "8fb0e9b6d213d5ac18de35142217c00075d26f5fa1bea295fed679a7f221cccf",
+      "purpose": "Real original Foundation.UUID nominal, NSUUID bridge and Codable value"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/ArrayBridge.swift",
+      "sha256": "f3a7411dc948774279e8dfc6f493fd610a154cd6aea4ee7b0c1eca4e7ada04f2",
+      "purpose": "Genuine Array _ObjectiveCBridgeable with native/Cocoa storage and NSArray AnyHashable"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/NSStringHashableBridge.swift",
+      "sha256": "38cfc1fec8ee4969509f823774ab01d49ad9dfa834e809e086778e242508659e",
+      "purpose": "Actual NSString custom AnyHashable using real String conversion"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/URLRequest.swift",
+      "sha256": "ccc8271fbb70c71c48d02c71e1cd443c248f169b751fbf1ab83c7f21163e1b83"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/NSFastEnumeration.swift",
+      "sha256": "b805acb8eb30b3e509a02edb81b3104be710fc7740403e0db3169ec14d73b18c"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/StoredErrors.swift",
+      "sha256": "2f33935fbf62133a2a209be40057d10eb15088e9e8ff873b08647e1db4f331af"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/SetBridge.swift",
+      "sha256": "c54a1fa78d0fb30e619e1bc214ca7aacef7f50ac47bd4d7f9ec4bb8fd8556dc9",
+      "purpose": "Genuine Set _ObjectiveCBridgeable with native/Cocoa storage and NSSet AnyHashable"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/DictionaryBridge.swift",
+      "sha256": "74b77e139dce25399aca4ff9235f115afa96c0c23e913ff3683a6c26c42418e3",
+      "purpose": "Genuine Dictionary _ObjectiveCBridgeable with native/Cocoa storage and NSDictionary AnyHashable"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/NumberBridge.swift",
+      "sha256": "c50ddebdc07b50fa2bd2cf60395f219cbfc60cd0d55220cdbcaae1cac5f54daf",
+      "purpose": "Fixed-width integer and floating NSNumber bridges with copyable exactness checks"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/Notification.swift",
+      "sha256": "29974299702eefe32d68ad26330577d91bc9eae82888eb3496201bb507924d43",
+      "purpose": "Notification value type and NSNotification _ObjectiveCBridgeable"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/CharacterSet.swift",
+      "sha256": "c486d79dae27bf97cad9b66b8613a6070915b6b4ae032d39cbe81111f4e714f5",
+      "purpose": "CharacterSet value type over NSCharacterSet with SetAlgebra and bridging"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/Locale.swift",
+      "sha256": "62b8dee74784d81587366bb749087146f71255759e769a0a42ae9d295d529c63",
+      "purpose": "Locale value type over NSLocale identifier storage and bridging"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/KeyValuePublishing.swift",
+      "sha256": "d20e75958062089e1ce97630bdaef4c270f24bc90cdc570acd99b7537115a648",
+      "purpose": "Connect the Foundation KVO runtime to Combine publishers with demand and cancellation"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/CocoaError.swift",
+      "sha256": "bc63239a1228b756010290238e36fda0011ba2058d648559e71779d492cf6599",
+      "purpose": "CocoaError stored NSError domain with _BridgedStoredNSError"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/IndexPath.swift",
+      "sha256": "0353837d6da9b87d3d53888cf0566b14e5b8d459c031a915954c6af09150f97a",
+      "purpose": "IndexPath value type over NSIndexPath with collection APIs"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/URLResourceValues.swift",
+      "sha256": "4af36e72c5fbc962145e37fd04caec9bb3c66ed635b42a76326dc605503295da",
+      "purpose": "URLResourceValues keyed NSURL resource dictionary"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/URLQueryItem.swift",
+      "sha256": "ffb1439af7af897dc51c65904beb2410043472b223e8463d5faca645c388d666",
+      "purpose": "URLQueryItem name/value pair for URLComponents"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/URLComponents.swift",
+      "sha256": "0681597576e9b5c8fe0978f87d5a5d0a877b53ec19c796f4caa5629bb37979f4",
+      "purpose": "URLComponents value type over NSURLComponents with queryItems bridging"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/LocalizedError.swift",
+      "sha256": "0212727c9f4701ff8e2b2017109b90017ea81e424d2268a1e708d874a9d8cdfa",
+      "purpose": "LocalizedError protocol for Error localization"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/KeyPathComparator.swift",
+      "sha256": "bead566760add96842c571135081b1c014811b05774f39002dee5f963ffd0896",
+      "purpose": "KeyPathComparator and SortOrder/SortComparator"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/PropertyListDecoder.swift",
+      "sha256": "11719f79acc24ee5e14dc099a9d5f29047f7ab73346692151174e4281574eec6",
+      "purpose": "PropertyListDecoder/Encoder over Foundation plist serialization"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/FileManager.swift",
+      "sha256": "2d2519a6284e88f9b50af086748157e9213bb800cc6b01271730849b99499570",
+      "purpose": "NSFileManager.enumerator(at:includingPropertiesForKeys:options:errorHandler:) overlay"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/TimeZone.swift",
+      "sha256": "2d6d0422298c33d5d04694dece7251a4895998e37eacf5efb89db3c83b2fd4fd",
+      "purpose": "NSTimeZone-backed resilient TimeZone with real IANA and GMT data"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/Scanner.swift",
+      "sha256": "e4c9eb75eb6ff7db39adf709c2936f5f5cd9b1fde8a80631cf22e6bbb4f4732e"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/FloatingPointFormatting.swift",
+      "purpose": "Locale-aware default floating-point formatting with NSNumberFormatter",
+      "sha256": "16e9c241dac5e4cce739f93fcfb56119afdb85b19d73b71113940db0f6ea8863"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/Markdown.swift",
+      "sha256": "0a6d5f5022c7b61d33a67e14496c66d1c71205bf68adef349b70a505f3379b2e",
+      "license": "MIT",
+      "purpose": "CommonMark-backed Markdown options and attributed parsing with semantic runs, links, inline and block presentation intents"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/KeyValueObservation.swift",
+      "sha256": "421444bbd9added19c75430a4f4a81498d072793d1116078249fc13454570841",
+      "license": "MIT",
+      "purpose": "Typed NSKeyValueObservation tokens, optional change payloads, invalidation and weak observed-object ownership through the real Objective-C KVO graph"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/IndexSet.swift",
+      "sha256": "8daaf7dd756a8b39e7ff828555033e76d133c568fd65910c7b036249dba7e565",
+      "license": "MIT",
+      "purpose": "NSIndexSet-backed immutable value, compact ranges, iteration, Objective-C bridging and copy-on-write mutation for typed KVO indexes"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/FormatStyle.swift",
+      "sha256": "c23100eeeb1032bc61609157c490eea04faccf520f2ddd855e12cad58cb14166",
+      "license": "MIT",
+      "purpose": "Public Foundation.FormatStyle, ParseableFormatStyle and ParseStrategy protocol family with the reference signatures so SwiftUI and application styles conform normally"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/NumberFormatStyle.swift",
+      "sha256": "48dd020bd8225b8e777b4ee477f42d7d83424926476b226eb9bca3147a5dd0ec",
+      "license": "MIT",
+      "purpose": "ICU-backed FloatingPointFormatStyle/IntegerFormatStyle/Decimal.FormatStyle families, configuration modifiers, attributed styles, parse strategies and formatted()/parsing initializers"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/TimerPublishing.swift",
+      "sha256": "0c0b9ea7f493221e83d2c84264219666941c1af1886d8c9813ff4027f904448c",
+      "license": "MIT",
+      "purpose": "NSTimer.publish ConnectablePublisher and NSRunLoop.SchedulerOptions over the real NSTimer run-loop timer"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/Calendar.swift",
+      "sha256": "68233257682672bba4ea0a5f712a75edac3becf4f0528ed57e7374defa870368",
+      "purpose": "Calendar arithmetic and components over the guest ICU-backed NSCalendar",
+      "license": "MIT"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/FileHandle.swift",
+      "sha256": "4408ba067db4f120900be892c1b15a5bd91b04203fae1bb807a14e3e249f20b5",
+      "license": "MIT",
+      "purpose": "Throwing FileHandle I/O over file descriptors, including DataProtocol writes"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/URLError.swift",
+      "sha256": "b9f823beb8a11fd3ad42c621afef036014da92abf792084df19433df79256e43",
+      "license": "MIT",
+      "purpose": "URL loading error values bridged to NSError"
+    },
+    {
+      "path": "src/frameworks/Foundation/Swift/LocaleComponents.swift",
+      "sha256": "7b785f6473c036b5d30af0c2665247cd4173907444f578fd1559ef722cac0383",
+      "license": "MIT",
+      "purpose": "BCP 47 language, region and script components over the ICU locale service"
+    }
+  ],
+  "foundation_source_changes": {
+    "source_sha256": "51bfda26ce37bebdc11d4dab7490f815c99330b42f7c9d274117f7174f48f972",
+    "generated_sha256": "465bc5b7a0b68ce77f25abb7324c402dd86a09d09ee72fc4aa3b17cf26d3aac4",
+    "delta": "Enable the upstream TimeInterval alias and GMT description for Mine framework subset; preserve upstream Date ABI and ObjC bridge.",
+    "replacements": 2
+  },
+  "upstream_sources": [
+    {
+      "generated": "source/Date.swift",
+      "sha256": "465bc5b7a0b68ce77f25abb7324c402dd86a09d09ee72fc4aa3b17cf26d3aac4",
+      "upstream_source": "Sources/FoundationEssentials/Date.swift",
+      "upstream_sha256": "51bfda26ce37bebdc11d4dab7490f815c99330b42f7c9d274117f7174f48f972",
+      "foundation_commit": "26f4864e64eb56010d7438089e4373dfc3adfb25"
+    },
+    {
+      "generated": "source/ComparisonResult.swift",
+      "sha256": "d1be0231afbdaeddccb42264f32b0aa105a2d6bb0d1535be40618ba2e8ee6cfc",
+      "upstream_source": "Sources/FoundationEssentials/ComparisonResult.swift",
+      "upstream_sha256": "d1be0231afbdaeddccb42264f32b0aa105a2d6bb0d1535be40618ba2e8ee6cfc",
+      "foundation_commit": "26f4864e64eb56010d7438089e4373dfc3adfb25"
+    }
+  ],
+  "corelibs_sources": [
+    {
+      "name": "ReferenceConvertible.swift",
+      "url": "https://raw.githubusercontent.com/swiftlang/swift-corelibs-foundation/swift-6.0.3-RELEASE/Sources/Foundation/ReferenceConvertible.swift",
+      "sha256": "8c9980530e203f8ff28df19ae5d22f50876e49102d01519cb7e53d0b5593236e",
+      "bytes": 687,
+      "status": 200
+    }
+  ],
+  "own_code": {
+    "path": "src/frameworks/Foundation/Swift/StringBridge.swift",
+    "license": "MIT",
+    "purpose": "Own MIT forwarding of real Swift Foundation SPI/NSString storage"
+  },
+  "licenses": [
+    {
+      "path": "third_party/licenses/Swift-Foundation.txt",
+      "sha256": "2245a990b635558be210fb3eb4f8a6f7a49aebc0fefbf5859146a65ddc7ddcf3"
+    },
+    {
+      "path": "third_party/licenses/Swift-Corelibs-Foundation.txt",
+      "sha256": "0ca84095d1de77cad1a866ebbad28f8db98a0826c6055d92b0608c5baa1643e2"
+    },
+    {
+      "path": "third_party/licenses/swift-LICENSE.txt",
+      "sha256": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55"
+    }
+  ],
+  "range_bridge_source": {
+    "repository": "https://github.com/swiftlang/swift-corelibs-foundation",
+    "revision": "26a599c5a1b90f351cfef4f20b59983305afdcc5",
+    "path": "Sources/Foundation/NSRange.swift",
+    "sha256": "fbce38c29c1fff05f2d6b03250de203bc09f001e4144a4ba27bff48c5320cec8",
+    "selected_line_ranges_inclusive": [
+      [
+        125,
+        135
+      ],
+      [
+        212,
+        218
+      ],
+      [
+        249,
+        299
+      ]
+    ],
+    "adaptations": [
+      "SPI Foundation import for actual Swift UTF16 offsets",
+      "Only complete generic Range and Hashable helpers; retain existing C _NSRange nominal",
+      "Close selected lowerBound/upperBound/contains extension before unselected APIs",
+      "Imported C struct initializer must delegate to its true memberwise init; do not initialize stored fields as a native Swift struct."
+    ]
+  },
+  "URL_bridge_source": {
+    "repository": "https://github.com/swiftlang/swift",
+    "tag": "swift-5.0-RELEASE",
+    "source_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/URL.swift",
+    "source_sha256": "8572f9e88109e0ac8a2f71e17734c6ffc63c06473bb0719c73dd7f2fcdb03958",
+    "license": "Apache-2.0 WITH Swift-exception",
+    "license_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/LICENSE.txt",
+    "license_sha256": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55",
+    "generated": "src/frameworks/Foundation/Swift/URL.swift",
+    "generated_sha256": "6e638310f0584c2ca5c214a9df4280515cdfe7c6e4e731378b896ec319e8c7b3",
+    "type_shape": "Foundation.URL nominal value with one strong NSURL reference; no FoundationEssentials alias",
+    "preserved_core": [
+      "__shared string/file/base initializers",
+      "components, path edits, standardization and scoped filesystem representation",
+      "ReferenceConvertible/Hashable/Equatable/CustomStringConvertible",
+      "actual _ObjectiveCBridgeable copying and ownership",
+      "upstream Codable implementation"
+    ],
+    "deferred_groups_with_actual_missing_dependencies": [
+      "Alias file and foreign bookmark resolution: no alias parser in the current backend",
+      "File-ID service crash/reboot/remount persistence and externally initiated volume-unmount handling remain incomplete",
+      "Security scope: no broker for scoped grants",
+      "Playground obsolete/private literal interfaces and Bundle Swift wrapper"
+    ],
+    "adaptations": [
+      "Explicit NSURL/String/BOOL conversions for the current public SDK; retain C BOOL ABI and original public Swift URL signatures",
+      "Path and relativePath reuse existing decoded NSURL paths which already include semicolon parameters",
+      "Read actual NSArray path string elements into a native Swift array; no generic Array bridge claimed",
+      "URLComponents fallback uses the existing real NSURLComponents object, not a fabricated value nominal",
+      "C filesystem representation uses the existing UTF8 String and NSURL file constructor",
+      "Add real hash(into:) for Swift6 protocol requirement; hashValue remains available",
+      "Preserve upstream path-snapshot storage by resolving NSURL file-reference identities through filePathURL; unresolved identities retain the upstream failure scheme",
+      "Build with genuine ObjectiveC BOOL/NSZone module and same public staged SDK as ordinary optimized consumers; no Int8-only source view",
+      "Bridge ordinary bookmark creation through the same NSURL data and NSError implementation used by Objective-C clients",
+      "Read actual NSURL file resource values through its NSError path and preserve returned Objective-C values in the Swift URLResourceValues dictionary"
+    ],
+    "scope_note": "The tag and exact raw source/license hashes are locked; API ref lookup rate-limited. Source shape and own clients do not certify current native Apple binary layouts/witness tables."
+  },
+  "Data_bridge_source": {
+    "upstream": {
+      "repository": "https://github.com/swiftlang/swift",
+      "tag": "swift-5.0-RELEASE",
+      "source_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/Data.swift",
+      "source_sha256": "d4c175de1bf25c691a37de02982a222a32101201c43ecf4e3368579a979dcab8",
+      "license": "Apache-2.0 WITH Swift-exception",
+      "license_path": "third_party/licenses/swift-LICENSE.txt",
+      "license_sha256": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55",
+      "goal": "Real Foundation.Data nominal and original ownership/layout contract; existing NSData storage and file IO; no modern Essentials alias"
+    },
+    "support": [
+      {
+        "file": "ContiguousBytes.swift",
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/ContiguousBytes.swift",
+        "sha256": "6ab77e3ce6c422db70dc7a13793339e6e7a4345801a4a874b64a8c793b09eb92",
+        "bytes": 4273
+      },
+      {
+        "file": "DataProtocol.swift",
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/DataProtocol.swift",
+        "sha256": "c85e9a24094b509ef464d336cf0cc25df9c7c167fd72b2660086fd9c159462bb",
+        "bytes": 12540
+      },
+      {
+        "file": "Collections+DataProtocol.swift",
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/Collections+DataProtocol.swift",
+        "sha256": "045d8970d8e562d1f6df5ec8dbd27ddfe47bdc2fdf70e2920b8c2bc778e8fb2f",
+        "bytes": 2107
+      },
+      {
+        "file": "Pointers+DataProtocol.swift",
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/Pointers+DataProtocol.swift",
+        "sha256": "ce991d05063aef7f52671ced2721506bf239392a0905002e3d2378743491735d",
+        "bytes": 863
+      },
+      {
+        "file": "NSData+DataProtocol.swift",
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/NSData+DataProtocol.swift",
+        "sha256": "ad55f5f2dbc7a8be9ca2fda25fef7c30266d64a6e7f5609577c5e5a7a2ef0bb9",
+        "bytes": 1932
+      },
+      {
+        "file": "DataThunks.m",
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/DataThunks.m",
+        "sha256": "444cd3183b6874d6f9579a8fa77315b4685dbbd750d1ff1b9b9838d0864dee0c",
+        "bytes": 6752
+      },
+      {
+        "file": "NSError.swift",
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/NSError.swift",
+        "sha256": "387382c8bd5bbe09d52aff0632c1ca054a65fde031a87f5235afa8df91e331d5",
+        "bytes": 107741
+      }
+    ],
+    "fixed_layout": "Preserve frozen Data Representation cases/fields and DataStorage fields; actual original double-word/tag/ARC observations are recorded privately",
+    "module_contract": "Core-only genuine ObjectiveC target before Foundation; normalized public SDK ownership for provider and ordinary optimized clients",
+    "source_fixes": [
+      "Public inline count growth clears new bytes without clearing inserted replacement bytes",
+      "Grow into inline storage copies only valid source bytes",
+      "DataProtocol first/last complete-needle and endpoint match",
+      "NSData DataProtocol offset is position minus region.location"
+    ],
+    "scope_limit": "Original App execution/full Apple ABI not proved; String.Encoding/Unarchiver separate owners; mapped read flags use existing backend byte reads",
+    "C_units": [
+      "src/frameworks/Foundation/SwiftDataSupport.m",
+      "src/frameworks/Foundation/NSData.m",
+      "src/frameworks/Foundation/NSFileContents.m"
+    ],
+    "CXX_necessary_adaptations": [
+      "src/frameworks/Foundation/NSURLSession.mm",
+      "src/frameworks/Foundation/NSPropertyList.mm"
+    ]
+  },
+  "Data_owner_bridge_sources": {
+    "repository": "https://github.com/swiftlang/swift",
+    "tag": "swift-5.0-RELEASE",
+    "files": [
+      {
+        "name": "NSStringEncodings.swift",
+        "sha256": "d27ff8fb9c46a4f5c8597bdb45114e668fab2ff737d2c0e7e2f3e0b94c313d4b",
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/NSStringEncodings.swift"
+      },
+      {
+        "name": "NSStringAPI.swift",
+        "sha256": "37e00a3aa63f66b7649440d1e3bd8368df61e3c4b4abd82b224dc2b1cb35dbc8",
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/NSStringAPI.swift"
+      },
+      {
+        "name": "NSCoder.swift",
+        "sha256": "a99b6725a23e9aae4e4da80cf26fb929e6e6b0231eb73d7825233a605e974264",
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/NSCoder.swift"
+      }
+    ],
+    "license": "Apache-2.0 WITH Swift Runtime Library Exception",
+    "adaptations": [
+      "Select complete Encoding raw value constants/Hashable (no modern Essentials alias), String data APIs and Data top-level unarchive method",
+      "Real NSError code4865 resolution as in upstream, other errors thrown",
+      "Explicit NSData and existing NSString bridges; current Swift Hashable requirement"
+    ]
+  },
+  "UUID_bridge_source": {
+    "repository": "https://github.com/swiftlang/swift",
+    "tag": "swift-5.0-RELEASE",
+    "url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/UUID.swift",
+    "sha256": "a9c0aa1464c75981aa8a4a959d4e31bb849c5f9eb9774f39764f7303fce24670",
+    "license": "Apache-2.0 WITH Swift Runtime Library Exception",
+    "adaptations": [
+      "Real existing NSUUID constructor/parse/string replaces unavailable C uuid operations, no simulated UUID success",
+      "Public RFC octet typedef in Darwin module, preserve resilient tuple-valued Foundation.UUID",
+      "Current Swift Hasher over 16 real bytes, no CFHashBytes shim or invented CF behavior",
+      "Explicit NSUUID AnyHashable bridge; complete Codable retained"
+    ]
+  },
+  "Array_Error_bridge_sources": {
+    "repository": "https://github.com/swiftlang/swift",
+    "tag": "swift-5.0-RELEASE",
+    "files": [
+      {
+        "file": "NSArray.swift",
+        "sha256": "636db32f90bacceaf8bed1cf3cd30a31388b2f68538e548067295864a096a903",
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/NSArray.swift"
+      },
+      {
+        "file": "NSError.swift",
+        "sha256": "387382c8bd5bbe09d52aff0632c1ca054a65fde031a87f5235afa8df91e331d5",
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/NSError.swift"
+      },
+      {
+        "file": "NSString.swift",
+        "sha256": "f53b73c4c47dc3517bf801ad38b3f39ef35b309d5f8e3b390e0bedff42fc87c5",
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/NSString.swift"
+      }
+    ],
+    "license": "Apache-2.0 WITH Swift Runtime Library Exception",
+    "scope": "Array bridge and required NSString custom AnyHashable; the active Error closure is recorded separately"
+  },
+  "CFError_Error_bridge": {
+    "upstream": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/NSError.swift",
+    "upstream_sha256": "387382c8bd5bbe09d52aff0632c1ca054a65fde031a87f5235afa8df91e331d5",
+    "license": "Apache-2.0 WITH Swift Runtime Library Exception",
+    "selection": "complete CFError:Error and Error.localizedDescription over prior NSError conversion fragment",
+    "adaptation": "Explicit real NSString/NSDictionary object casts for Mine CF getter types, genuine NSError toll-free family; no symbol alias; use actual Error._getEmbeddedNSError witness before Swift6 box fallback, preserving underlying NSError identity"
+  },
+  "request_error_enumeration": {
+    "license": "Apache-2.0 WITH Swift Runtime Library Exception for the Swift enumeration and stored-error implementations; MIT for URLRequest and Mine storage adapters",
+    "reference_sources": [
+      {
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/NSError.swift",
+        "sha256": "387382c8bd5bbe09d52aff0632c1ca054a65fde031a87f5235afa8df91e331d5"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/NSFastEnumeration.swift",
+        "sha256": "1c044a220500b325af00d960b598b7bee255943df15cf5b4a2d5787af5c18ded"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Foundation/URLRequest.swift",
+        "sha256": "7930c03c5205f0533b38dcb85652e863b9ee844b73293248fa4001a24d8fd4aa"
+      }
+    ],
+    "adaptations": [
+      "Private one-reference copy-on-write NSMutableURLRequest storage and immutable snapshots.",
+      "Keep Swift 5 x86_64 enumeration layout, use a stable initial mutation pointer and iterate Foundation collections in batches.",
+      "Bridge actual NSError domains, codes, embedded references and user-info dictionaries."
+    ]
+  },
+  "attributed_string": {
+    "foundation_archive": {
+      "name": "swift-foundation",
+      "archive": "swift-foundation-26f4864e64eb56010d7438089e4373dfc3adfb25.tar.gz",
+      "url": "https://codeload.github.com/swiftlang/swift-foundation/tar.gz/26f4864e64eb56010d7438089e4373dfc3adfb25",
+      "sha256": "fd798e06f064345731cb039a76eef0c8d190f6660a993716106c3c8bf8bfa572",
+      "source_directory": "swift-foundation-26f4864e64eb56010d7438089e4373dfc3adfb25"
+    },
+    "foundation_files": [
+      "Sources/FoundationEssentials/AttributedString/AttributeContainer.swift",
+      "Sources/FoundationEssentials/AttributedString/AttributeScope.swift",
+      "Sources/FoundationEssentials/AttributedString/AttributedString+AttributeTransformation.swift",
+      "Sources/FoundationEssentials/AttributedString/AttributedString+CharacterView.swift",
+      "Sources/FoundationEssentials/AttributedString/AttributedString+Guts.swift",
+      "Sources/FoundationEssentials/AttributedString/AttributedString+Runs+AttributeSlices.swift",
+      "Sources/FoundationEssentials/AttributedString/AttributedString+Runs+Run.swift",
+      "Sources/FoundationEssentials/AttributedString/AttributedString+Runs.swift",
+      "Sources/FoundationEssentials/AttributedString/AttributedString+UnicodeScalarView.swift",
+      "Sources/FoundationEssentials/AttributedString/AttributedString+_InternalRun.swift",
+      "Sources/FoundationEssentials/AttributedString/AttributedString+_InternalRuns.swift",
+      "Sources/FoundationEssentials/AttributedString/AttributedString+_InternalRunsSlice.swift",
+      "Sources/FoundationEssentials/AttributedString/AttributedString.swift",
+      "Sources/FoundationEssentials/AttributedString/AttributedStringAttribute.swift",
+      "Sources/FoundationEssentials/AttributedString/AttributedStringAttributeConstrainingBehavior.swift",
+      "Sources/FoundationEssentials/AttributedString/AttributedStringAttributeStorage.swift",
+      "Sources/FoundationEssentials/AttributedString/AttributedStringCodable.swift",
+      "Sources/FoundationEssentials/AttributedString/AttributedStringProtocol.swift",
+      "Sources/FoundationEssentials/AttributedString/AttributedSubstring.swift",
+      "Sources/FoundationEssentials/AttributedString/Collection Stdlib Defaults.swift",
+      "Sources/FoundationEssentials/AttributedString/Conversion.swift",
+      "Sources/FoundationEssentials/AttributedString/FoundationAttributes.swift",
+      "Sources/FoundationEssentials/AttributedString/String.Index+ABI.swift",
+      "Sources/FoundationEssentials/CodableWithConfiguration.swift",
+      "Sources/FoundationEssentials/LockedState.swift",
+      "Sources/FoundationEssentials/String/StringBlocks.swift"
+    ],
+    "patches": [
+      {
+        "path": "third_party/patches/swift-foundation-attributed-string.patch",
+        "sha256": "2a8e8744a4261c90046ab0e0e60c44f64e59b8f60f4af3d053d1bf97834b4f9b",
+        "files": [
+          {
+            "path": "Sources/FoundationEssentials/AttributedString/AttributeScope.swift",
+            "original_sha256": "6b48f8bf24587e453a00ea82388c1cad15b154459dfe886a06ddfbdc1e8b980c",
+            "patched_sha256": "a14b4b7877c9608aa3e2635c63cfde22c81319f3f448aeca2ce633f5d84805bd"
+          },
+          {
+            "path": "Sources/FoundationEssentials/AttributedString/AttributedString+AttributeTransformation.swift",
+            "original_sha256": "9e712f29a138c389c0c39042465f38747258a838e2930efdef3c759e288a43c5",
+            "patched_sha256": "7eb900fe84fc001a5f4f913d4ffbc4535f0db0854bf9d2b63a991c29f1bdf265"
+          },
+          {
+            "path": "Sources/FoundationEssentials/AttributedString/AttributedString+CharacterView.swift",
+            "original_sha256": "d9395da95dd65d46ac2521ea474b700e87a0be188330ae25949316f1aa4709fb",
+            "patched_sha256": "6614ad619677fc60ce74f58cf8ca94329d9b32e23bd13ba0df6034aadc1bce39"
+          },
+          {
+            "path": "Sources/FoundationEssentials/AttributedString/AttributedString+Guts.swift",
+            "original_sha256": "681ff647e4d503a8bec8f047522adf9105c15211b63052504cb04a5205aa9171",
+            "patched_sha256": "b71eaa596c914574a62e0b6fbe4a712e834841c7755e437aeae83f61b83b1c36"
+          },
+          {
+            "path": "Sources/FoundationEssentials/AttributedString/AttributedString+Runs+Run.swift",
+            "original_sha256": "c7007caf84a9341ab2b7793e291f6f0391828f165c28e4114bf87b4aae2d4773",
+            "patched_sha256": "6c140f10497b29a0e3d4b25b3c5a4fa40578304cb9b92d25a6ea595189f8892e"
+          },
+          {
+            "path": "Sources/FoundationEssentials/AttributedString/AttributedString+Runs.swift",
+            "original_sha256": "32fe10ceec4ef4bde4af65ec7f88eb1c165704560c1a602d70df8e77e07c9de2",
+            "patched_sha256": "a005e7388498996c1b298d7d139aaf68a8ac82fb00d92b0e1191e4b6804bf22d"
+          },
+          {
+            "path": "Sources/FoundationEssentials/AttributedString/AttributedString+UnicodeScalarView.swift",
+            "original_sha256": "b28fc3bfe2c183a9723e21bb126e22930285b00de459c096d2dce037437869b1",
+            "patched_sha256": "5a233b1e1179cb72e657968fe9ac1c2ae231551f6c719cc63e9baf2b9847fc75"
+          },
+          {
+            "path": "Sources/FoundationEssentials/AttributedString/AttributedString+_InternalRun.swift",
+            "original_sha256": "f7feb6a207ff549ff917548be73100b6ec1db14e0026d561ad5e37b3c144f313",
+            "patched_sha256": "d5ffe42c3c0c578fff94cdd6dff7f2256dc43e73a873ebb36e11a39aef4c0ba5"
+          },
+          {
+            "path": "Sources/FoundationEssentials/AttributedString/AttributedString+_InternalRuns.swift",
+            "original_sha256": "acd35d7b00ca13ce174430c2de50789e12fc3efe5d8c491b9043f47df52e0500",
+            "patched_sha256": "84b76b44606552465bd14a5bb29ef3142a4ceb58d8065d35b41fc15b7476a263"
+          },
+          {
+            "path": "Sources/FoundationEssentials/AttributedString/AttributedString+_InternalRunsSlice.swift",
+            "original_sha256": "2c9a96328cd76d830188df377799bf1c6878754d8436ff8b4047f64dd792fb15",
+            "patched_sha256": "89d5dc00477176c6b0c4853baa3587b777527118ad10fb41d47ce346992d2b04"
+          },
+          {
+            "path": "Sources/FoundationEssentials/AttributedString/AttributedString.swift",
+            "original_sha256": "166c36a82d04a316990e9d1d51592b3da07a70a797e61b1b3b623f7e8e025262",
+            "patched_sha256": "8f2dbf7a1e1735270ff070feeff32ffeec2f9897525b6ebf14279391c90abc1b"
+          },
+          {
+            "path": "Sources/FoundationEssentials/AttributedString/AttributedStringAttributeConstrainingBehavior.swift",
+            "original_sha256": "848d927e15060ec52c0f0200f4f5a8fb68f2f9555c3a78a62f300d0266468768",
+            "patched_sha256": "ed7f5e10c9613cc9146c1a01142026f645858cc81b89aece452b570f96abe3cc"
+          },
+          {
+            "path": "Sources/FoundationEssentials/AttributedString/AttributedStringCodable.swift",
+            "original_sha256": "1f8dbdc9b778413a81211200d59edbbc72e773619e0275017cad5686f44ffc2d",
+            "patched_sha256": "ae0614c27eda57f5bbfc0c504bbd0457f1227e39ee88c6cc66c4af71c4231406"
+          },
+          {
+            "path": "Sources/FoundationEssentials/AttributedString/AttributedStringProtocol.swift",
+            "original_sha256": "cc7090f302ff00015a12ff946a49350795d066e1f1a7b73925ac6386f4309657",
+            "patched_sha256": "613b89194e9832d1ab86e3e1a587cac1782d762f4f692e4dc4728bce51cf777b"
+          },
+          {
+            "path": "Sources/FoundationEssentials/AttributedString/AttributedSubstring.swift",
+            "original_sha256": "23dc9f9d8bf9ccbbcead6579a48bd6099d93498e9c424dcba9763bb81bf7060c",
+            "patched_sha256": "bc6baa990278f344cc215f7663087034d65207cd7b75c099920e831a4c7f30b6"
+          },
+          {
+            "path": "Sources/FoundationEssentials/AttributedString/Conversion.swift",
+            "original_sha256": "f1982a271dc77f76359c7a568057f4335285ff1dec90e7df7fdacee93104fd3a",
+            "patched_sha256": "5c27494b3444816b6466ae104bd736e064efbde3a3e4d8467e9e8df6070e31d9"
+          },
+          {
+            "path": "Sources/FoundationEssentials/AttributedString/FoundationAttributes.swift",
+            "original_sha256": "af7af9d8b1107149270888fdeadb132aeb6bffd6459df7327ee6f306e4013be2",
+            "patched_sha256": "e3a3755b482d3271305ae01466179f0754e79f61c9293bb05fda1abad681b20f"
+          },
+          {
+            "path": "Sources/FoundationEssentials/LockedState.swift",
+            "original_sha256": "e9e194bdaef7e2ca54289c542c538adb59e5a90000df135a7799016bfaedebd0",
+            "patched_sha256": "d6a6fa56bc00bbbc885ccd5869b5a98e47880fcb6c0a0568a9dcd6fb51ba3186"
+          },
+          {
+            "path": "Sources/FoundationEssentials/String/StringBlocks.swift",
+            "original_sha256": "9039aabc237774dc2f64143180fbef2dd5377ece0861860c850d1ebdde27d2c6",
+            "patched_sha256": "8e7feecd4ec1c2a0922775568966f983880d078c23be61de999096c69d605588"
+          }
+        ]
+      }
+    ],
+    "collections_archive": {
+      "name": "swift-collections",
+      "tag": "1.1.2",
+      "archive": "swift-collections-1.1.2.tar.gz",
+      "url": "https://codeload.github.com/apple/swift-collections/tar.gz/refs/tags/1.1.2",
+      "sha256": "cd30d2f93c72424df48d182006417abdeebe74d250cb99d1cda78daf40aca569",
+      "source_directory": "swift-collections-1.1.2"
+    },
+    "collections_directories": [
+      "InternalCollectionsUtilities",
+      "OrderedCollections",
+      "RopeModule"
+    ],
+    "collections_license": {
+      "path": "third_party/licenses/Swift-Collections.txt",
+      "sha256": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55"
+    },
+    "scope": "Native Unicode rope, attribute runs, mutation constraints, scopes, Codable and Objective-C conversion. Apple-only grammatical inflection and presentation attributes remain excluded."
+  },
+  "markdown_backend": {
+    "dependency": "libcmark-gfm",
+    "version_tested": "0.29.0.gfm.13",
+    "license": "BSD-2-Clause; included dependencies in COPYING",
+    "license_sha256": "c22e885f33b821bddb24cf007145e5540655b6c0f403e49e6c76a93c28e6d9a9",
+    "bridge": "mine_markdown_parse -> mine_host_markdown_parse",
+    "runtime_policy": "CMake optional; unavailable returns negative Darwin ENOTSUP",
+    "limitations": [
+      "Apple extended attributes unsupported, explicit failure or parsed-prefix partial result",
+      "Whitespace-preserving inline mode currently rejects block markup rather than losing whitespace",
+      "PresentationIntent and source positions have Swift values; ObjC __NSPresentationIntent bridging is not implemented"
+    ],
+    "license_path": "third_party/licenses/CMark-GFM.txt",
+    "bridge_header": {
+      "path": "sdk/include/mine/markdown_abi.h",
+      "sha256": "112ac6995773366d7461f9eaef235f98acd7657bdd9a386797f27f6a95973fb6"
+    }
+  }
+}

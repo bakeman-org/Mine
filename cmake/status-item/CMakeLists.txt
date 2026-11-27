@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+# Installed beside status_item.cpp to rebuild the dynamically linked helper.
+cmake_minimum_required(VERSION 3.24)
+project(mine_status_item LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+find_package(KF6StatusNotifierItem 6.14 REQUIRED)
+find_package(KF6WindowSystem 6.0 REQUIRED)
+find_package(Qt6 REQUIRED COMPONENTS DBus)
+add_executable(mine-status-item status_item.cpp)
+find_package(LayerShellQt 6.6 QUIET)
+if(TARGET LayerShellQt::Interface)
+  find_package(PkgConfig REQUIRED)
+  pkg_check_modules(MINE_STATUS_WAYLAND REQUIRED IMPORTED_TARGET wayland-client)
+  target_link_libraries(mine-status-item PRIVATE LayerShellQt::Interface PkgConfig::MINE_STATUS_WAYLAND)
+  target_compile_definitions(mine-status-item PRIVATE MINE_HAVE_LAYER_SHELL_QT=1)
+endif()
+target_link_libraries(mine-status-item PRIVATE KF6::StatusNotifierItem KF6::WindowSystem Qt6::DBus)

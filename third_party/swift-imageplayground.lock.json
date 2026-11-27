@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "license": "MIT",
+  "source": {
+    "path": "src/frameworks/ImagePlayground/Swift/ImagePlayground.swift",
+    "sha256": "0ef03941df28fbed8ba8c055e043058c717151593e71c5d0f20d95f52f484855"
+  },
+  "authoring": "Mine implementation from public API contracts; no Apple implementation",
+  "public_contract": [
+    "https://developer.apple.com/documentation/imageplayground/imageplaygroundviewcontroller",
+    "https://developer.apple.com/documentation/imageplayground/imageplaygroundviewcontroller/isavailable",
+    "https://developer.apple.com/documentation/imageplayground/imageplaygroundviewcontroller/delegate-swift.property"
+  ]
+}

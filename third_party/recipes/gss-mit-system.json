@@ -1,0 +1,16 @@
+{
+  "component": "system-mit-gss",
+  "tested_package": "Arch krb51.22.2-1",
+  "pkg_config": "krb5-gssapi",
+  "tested_api_version": "1.22.2",
+  "upstream": "https://web.mit.edu/kerberos/",
+  "source": "https://github.com/krb5/krb5/tree/krb5-1.22.2-final",
+  "linkage": "dynamic native GSS backend behind original Mine packed-Darwin ABI adapter",
+  "license_file": "third_party/licenses/MIT-Kerberos.txt",
+  "license_sha256": "d37fcb886de2ad1c602f61c99c6893bcbd9a1949f54d9a6bb40d191204eb605e",
+  "interface": "8 standard functions plus one hostbased-service OID constant; no native callbacks into guest code",
+  "limitations": [
+    "No credentials/SSO success claim without owned KDC test",
+    "acquire_cred actual_mechs owned output returns GSS_S_UNAVAILABLE until release_oid_set is implemented"
+  ]
+}

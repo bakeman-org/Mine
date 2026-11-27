@@ -1,0 +1,175 @@
+{
+  "component": "ffmpeg-video",
+  "version": "n8.0.1",
+  "full_archive": true,
+  "required_source_files": [
+    "configure",
+    "libavcodec/h264dec.c",
+    "libavcodec/hevc/hevcdec.c",
+    "COPYING.LGPLv2.1",
+    "libavcodec/av1dec.c",
+    "LICENSE.md",
+    "libavformat/mp3dec.c",
+    "libavformat/aacdec.c",
+    "libavformat/mov.c",
+    "libswresample/swresample.c",
+    "libavcodec/vaapi_encode_h264.c",
+    "libavcodec/nvenc_h264.c",
+    "libavcodec/nvenc.c",
+    "libavcodec/proresenc_kostya.c",
+    "libswscale/swscale.c",
+    "libavcodec/aacenc.c",
+    "libavcodec/jfdctint.c",
+    "libavcodec/jfdctint_template.c",
+    "libavcodec/fdctdsp.h"
+  ],
+  "configure_options": [
+    "--disable-gpl",
+    "--disable-nonfree",
+    "--disable-version3",
+    "--disable-autodetect",
+    "--disable-everything",
+    "--disable-programs",
+    "--disable-doc",
+    "--disable-network",
+    "--disable-static",
+    "--enable-shared",
+    "--disable-avdevice",
+    "--disable-avfilter",
+    "--enable-avcodec",
+    "--enable-avutil",
+    "--enable-decoder=h264,hevc,av1,prores",
+    "--enable-parser=h264,hevc,av1",
+    "--enable-hwaccel=h264_vaapi,hevc_vaapi,av1_vaapi",
+    "--enable-vaapi",
+    "--enable-libdrm",
+    "--enable-pthreads",
+    "--enable-avformat",
+    "--enable-swresample",
+    "--enable-demuxer=mp3,aac,mov,wav,aiff",
+    "--enable-muxer=mov,mp4,ipod,wav",
+    "--enable-protocol=file",
+    "--enable-decoder=mp3float,mp3,aac,pcm_s16le,pcm_s16be,pcm_s24le,pcm_s24be,pcm_s32le,pcm_s32be,pcm_f32le,pcm_f32be,pcm_f64le,pcm_f64be,pcm_u8,pcm_s8,pcm_alaw,pcm_mulaw",
+    "--enable-parser=aac,mpegaudio",
+    "--enable-demuxer=au,caf,flac,ogg",
+    "--enable-decoder=alac,flac,vorbis,opus,adpcm_ima_qt",
+    "--enable-parser=flac,opus,vorbis",
+    "--enable-vulkan",
+    "--enable-hwaccel=h264_vulkan,hevc_vulkan,av1_vulkan",
+    "--enable-ffnvcodec",
+    "--enable-nvenc",
+    "--enable-encoder=h264_vaapi,h264_nvenc,hevc_vaapi,hevc_nvenc",
+    "--enable-encoder=prores_ks",
+    "--enable-encoder=aac",
+    "--enable-swscale"
+  ],
+  "linkage": "One pinned LGPL-only host FFmpeg ABI for H.264 and HEVC VAAPI/NVENC encoding, H.264, HEVC and AV1 VAAPI/Vulkan decoding, software ProRes encoding and decoding, AAC encoding, sound-file decoding and packet-preserving MOV/MP4/M4A/WAV export; no distribution codec fallback",
+  "dependencies": [
+    "system libva (MIT)",
+    "system libdrm (MIT)",
+    "system VAAPI driver; not redistributed",
+    "Vulkan loader and host driver; no host driver is redistributed",
+    "locked MIT nv-codec-headers n12.1.14.0; headers only",
+    "external NVIDIA CUDA/NVENC user-space driver; not redistributed"
+  ],
+  "outputs": [
+    "lib/libavcodec.so.62",
+    "lib/libavutil.so.60",
+    "lib/libavformat.so.62",
+    "lib/libswresample.so.6",
+    "lib/libswscale.so.9"
+  ],
+  "license_policy": "LGPL-2.1-or-later build; GPL, nonfree, version3 and autodetected external libraries disabled; retain full corresponding source and build configuration.",
+  "source_patch": {
+    "file": "ffmpeg-video-vulkan.patch",
+    "sha256": "f6f34f7a66b10285b3599d996fd180eb670cc2da4a9c04c9dadefdc8688f5151",
+    "paths": [
+      {
+        "path": "libavcodec/vulkan_decode.c",
+        "preimage_sha256": "46d6becb1e56c55237709f0978c30672a7e17f55678dc32aa175c6595559fa09",
+        "postimage_sha256": "8837a0e5d26985652e2f296c7de02b426f6b55e4397203adc1b6ab0a50efeae9"
+      },
+      {
+        "path": "libavcodec/vulkan_video.c",
+        "preimage_sha256": "26d2f3f3c519ec262b75564eafbea48c9645814d788cbe5caa871b538382bc5d",
+        "postimage_sha256": "e35cba43008693bd6a64f2d25e7a9f555162c399e54c27f84566165971b23edd"
+      },
+      {
+        "path": "libavcodec/vulkan_decode.h",
+        "preimage_sha256": "8605cfbabf4852bbb84c038172e3a012a541c8d7a782e259bf22602e59927776",
+        "postimage_sha256": "205151216f1bdec6fd46127efd6a8a3133f8239453cec4aa3e47ef738ffb2e52"
+      },
+      {
+        "path": "libavutil/hwcontext_vulkan.c",
+        "preimage_sha256": "aea8921adc420ac68fb3e75c6fc08f02e6540e2d168740d83847ccc39cdb2851",
+        "postimage_sha256": "0d2676f0feba29a1f73a01c494f10de1d97e5265e3ca2d27b9c4e8fe3f650709"
+      },
+      {
+        "path": "libavutil/hwcontext_vulkan.h",
+        "preimage_sha256": "81f6342f561d6718e2c2e28b3787c3f14d0425c265a8aef657adfe21032d8f6a",
+        "postimage_sha256": "2dde74e710c8d0d6e9258ae6dfebad6ef8c2ef58b9474704a76693c50a85eadf"
+      },
+      {
+        "path": "libavcodec/hevc/hevcdec.h",
+        "preimage_sha256": "4e89b559a1b1547482ccc41b4cec2809a3a903fa5c74061f3840923c1554af70",
+        "postimage_sha256": "cf08318bf03d61a2005b561f4d239623af98f6a7ce1a8f855e6a4a65f4a3bfe5"
+      },
+      {
+        "path": "libavcodec/hevc/hevcdec.c",
+        "preimage_sha256": "c92b70836ccc641291fa3eeb3612415ed9bb2a1dce2879dc9e14d291fa9dbc06",
+        "postimage_sha256": "c3bb1a34af6aa7b9c654507104b9045031567055a59e515e6236f5f7955caa58"
+      },
+      {
+        "path": "libavformat/movenc.c",
+        "preimage_sha256": "1826871414644b4fb3f96b952bce9a0bdab1f852c191e8e1e1213884bf9d2d35",
+        "postimage_sha256": "48618df29c093384a2168cf03d6efc2115f520bde7a5fadab7ef3292b4603c5b"
+      },
+      {
+        "path": "libavformat/isom.c",
+        "preimage_sha256": "bab73821be3f9de91a35849b8bae1318ffbc4d9c9cceedbc6bfadd901a55f167",
+        "postimage_sha256": "cb8f74663328564ba5cb775068d9347634e9d11b3db5012ce562b5391f8b72e0"
+      },
+      {
+        "path": "libavcodec/av1dec.c",
+        "preimage_sha256": "65f0ce82927aaff503294c939d87792e94f6f715c103d51bd22ba477490d4b42",
+        "postimage_sha256": "c66ece808d79d9ceb6825ebd9d84e673ffe74aa35af06ec55beb04f6011cee89"
+      },
+      {
+        "path": "libavcodec/proresenc_kostya.c",
+        "preimage_sha256": "533678dfeec2005bd1282e11843757f26d43adddda7ea104842c222ae98142c3",
+        "postimage_sha256": "bff256c6c15b05eeee0836e2bb349643798d80268816df9a5ea648644f440d01"
+      },
+      {
+        "path": "libavcodec/proresdec.h",
+        "preimage_sha256": "bcc426f2651f04c561ee969d28bc364e14ad45081ba18d013be4b851600f8801",
+        "postimage_sha256": "10772fc243beffee5b3faf413628f88a9a377ad37ecb688d34eeadc686bb52be"
+      },
+      {
+        "path": "libavcodec/proresdec.c",
+        "preimage_sha256": "0729ba93ca6a5fd0c9a485568507c5263de48872640e0329ca6fbde992f5c2ef",
+        "postimage_sha256": "34bdb8aaa412caa1d8842930bee097e5d7c4ec7f0266618bf30ca53923e65012"
+      },
+      {
+        "path": "libavcodec/jfdctint.c",
+        "preimage_sha256": "f139ac01408d860fd062019543f14d526c3823fac8bfe34d98fe61b5eede8629",
+        "postimage_sha256": "af7cddc7294b50032da8e0c773bddd2f86ca551584268c58776d04273bc7758a"
+      },
+      {
+        "path": "libavcodec/jfdctint_template.c",
+        "preimage_sha256": "09920f49711889af8d0ae166c57b22b9451985e619ae887c72fae22df105bd99",
+        "postimage_sha256": "44cdc5f845a4135ae26dadd678c8afc6ab8cb2c38b086ddedc38b6f1f7f059ea"
+      },
+      {
+        "path": "libavcodec/fdctdsp.h",
+        "preimage_sha256": "8b3f98061b4c65a1949a7a3e4b20cc5a7c19c3e4b1681e91aa1a28360271e17c",
+        "postimage_sha256": "49be36b9470fb1d45ba08433b2e1c48796724bd4c4cbed2a77bec48a004d3e88"
+      }
+    ]
+  },
+  "nv_codec_headers": {
+    "version": "n12.1.14.0",
+    "source_directory": "nv-codec-headers-n12.1.14.0",
+    "recipe": "third_party/recipes/nv-codec-headers.json",
+    "recipe_sha256": "56ef2328e791c1ab94226f9e9ae2808f873b328e310c00353274fbac3bf83de8"
+  }
+}

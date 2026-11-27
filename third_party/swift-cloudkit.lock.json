@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "scope": "Mine CloudKit local Swift models, operation callbacks and synchronous configuration scope",
+  "licenses": [],
+  "overlays": {
+    "CloudKit": {
+      "source": {
+        "path": "src/frameworks/CloudKit/Swift/CKDatabase.swift",
+        "sha256": "9c9204f35a64ce28dfb696d46aec82ecae192ce615eccb6f48fc31c0a343923a"
+      }
+    }
+  },
+  "shared_inputs": []
+}

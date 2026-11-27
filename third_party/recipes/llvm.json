@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "component": "llvm-toolchain",
+  "source_subdirectory": "llvm",
+  "extract_directories": [
+    "llvm",
+    "lld",
+    "clang",
+    "cmake",
+    "third-party",
+    "libunwind",
+    "libcxx",
+    "libcxxabi",
+    "libc",
+    "compiler-rt"
+  ],
+  "cmake": {
+    "CMAKE_BUILD_TYPE": "Release",
+    "LLVM_ENABLE_PROJECTS": "clang;lld",
+    "LLVM_TARGETS_TO_BUILD": "X86",
+    "LLVM_INCLUDE_TESTS": "OFF",
+    "LLVM_INCLUDE_BENCHMARKS": "OFF",
+    "LLVM_INCLUDE_EXAMPLES": "OFF",
+    "LLVM_ENABLE_BINDINGS": "OFF",
+    "LLVM_APPEND_VC_REV": "OFF",
+    "LLVM_ENABLE_ZSTD": "OFF",
+    "LLVM_ENABLE_LIBXML2": "OFF",
+    "LLVM_PARALLEL_LINK_JOBS": "1"
+  },
+  "targets": [
+    "clang",
+    "lld",
+    "llvm-ar"
+  ],
+  "required_source_files": [
+    "llvm/CMakeLists.txt",
+    "lld/CMakeLists.txt",
+    "clang/CMakeLists.txt",
+    "cmake/Modules/FindPrefixFromConfig.cmake",
+    "third-party/unittest/googletest/include/gtest/gtest.h",
+    "libunwind/src/libunwind.cpp",
+    "libcxx/include/__config",
+    "libcxx/include/__config_site.in",
+    "libcxx/vendor/llvm/default_assertion_handler.in",
+    "libcxxabi/src/cxa_exception.cpp",
+    "libc/src/__support/FPUtil/FPBits.h",
+    "compiler-rt/lib/builtins/divti3.c",
+    "compiler-rt/lib/builtins/udivmodti4.c"
+  ]
+}

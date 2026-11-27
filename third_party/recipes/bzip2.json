@@ -1,0 +1,24 @@
+{
+  "sources": [
+    "blocksort.c",
+    "huffman.c",
+    "crctable.c",
+    "randtable.c",
+    "compress.c",
+    "decompress.c",
+    "bzlib.c"
+  ],
+  "required_source_files": [
+    "blocksort.c",
+    "huffman.c",
+    "crctable.c",
+    "randtable.c",
+    "compress.c",
+    "decompress.c",
+    "bzlib.c",
+    "LICENSE",
+    "bzlib.h",
+    "bzlib_private.h"
+  ],
+  "extract_directories": []
+}

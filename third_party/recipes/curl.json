@@ -1,0 +1,16 @@
+{
+  "component": "curl",
+  "version": "8.23.0",
+  "full_archive": true,
+  "required_source_files": [
+    "CMakeLists.txt",
+    "COPYING",
+    "include/curl/curl.h",
+    "lib/easy.c"
+  ],
+  "build": "cmake/network.cmake",
+  "linkage": "static, Linux host transport",
+  "dependencies": [
+    "mbedtls"
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "vendored_input": "third_party/stb-image/stb_image.h",
+  "translation_unit": "src/frameworks/CoreGraphics/ImageDecode.c",
+  "configuration": "memory decoding; no stdio, SIMD, HDR, or float conversion"
+}

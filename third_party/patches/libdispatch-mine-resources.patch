@@ -1,0 +1,126 @@
+--- a/dispatch/source.h
++++ b/dispatch/source.h
+@@ -145,7 +145,10 @@
+  */
+ #define DISPATCH_SOURCE_TYPE_MEMORYPRESSURE \
+ 		(&_dispatch_source_type_memorypressure)
+-API_AVAILABLE(macos(10.9), ios(8.0)) DISPATCH_LINUX_UNAVAILABLE()
++API_AVAILABLE(macos(10.9), ios(8.0)) 
++#if !defined(MINE_DISPATCH)
++DISPATCH_LINUX_UNAVAILABLE()
++#endif
+ DISPATCH_SOURCE_TYPE_DECL(memorypressure);
+ 
+ /*!
+@@ -202,7 +205,10 @@
+  * The mask is a mask of desired events from dispatch_source_vnode_flags_t.
+  */
+ #define DISPATCH_SOURCE_TYPE_VNODE (&_dispatch_source_type_vnode)
+-API_AVAILABLE(macos(10.6), ios(4.0)) DISPATCH_LINUX_UNAVAILABLE()
++API_AVAILABLE(macos(10.6), ios(4.0)) 
++#if !defined(MINE_DISPATCH)
++DISPATCH_LINUX_UNAVAILABLE()
++#endif
+ DISPATCH_SOURCE_TYPE_DECL(vnode);
+ 
+ /*!
+--- a/src/event/event.c
++++ b/src/event/event.c
+@@ -333,6 +333,22 @@
+     .dst_strict = false,
+     .dst_create = _dispatch_source_mine_mach_recv_create,
+     .dst_merge_evt = _dispatch_source_merge_evt,
++};
++#endif
++
++#if MINE_DISPATCH
++const dispatch_source_type_s _dispatch_source_type_vnode = {
++    .dst_kind = "vnode", .dst_filter = DISPATCH_EVFILT_MINE_VNODE, .dst_flags = EV_CLEAR,
++    .dst_mask = DISPATCH_VNODE_DELETE | DISPATCH_VNODE_WRITE | DISPATCH_VNODE_EXTEND |
++                DISPATCH_VNODE_ATTRIB | DISPATCH_VNODE_LINK | DISPATCH_VNODE_RENAME | DISPATCH_VNODE_REVOKE,
++    .dst_action = DISPATCH_UNOTE_ACTION_SOURCE_OR_FFLAGS, .dst_size = sizeof(struct dispatch_source_refs_s),
++    .dst_create = _dispatch_unote_create_with_fd, .dst_merge_evt = _dispatch_source_merge_evt,
++};
++const dispatch_source_type_s _dispatch_source_type_memorypressure = {
++    .dst_kind = "memorypressure", .dst_filter = DISPATCH_EVFILT_MINE_PRESSURE, .dst_flags = EV_CLEAR,
++    .dst_mask = DISPATCH_MEMORYPRESSURE_NORMAL | DISPATCH_MEMORYPRESSURE_WARN | DISPATCH_MEMORYPRESSURE_CRITICAL,
++    .dst_action = DISPATCH_UNOTE_ACTION_SOURCE_OR_FFLAGS, .dst_size = sizeof(struct dispatch_source_refs_s),
++    .dst_create = _dispatch_unote_create_without_handle, .dst_merge_evt = _dispatch_source_merge_evt,
+ };
+ #endif
+ 
+--- a/src/event/event_config.h
++++ b/src/event/event_config.h
+@@ -203,6 +203,8 @@
+ /* Separate namespace from fd filters: a Mach name may equal a real fd. */
+ #define DISPATCH_EVFILT_MINE_MACH_RECV (-EVFILT_SYSCOUNT - 7)
+ #define DISPATCH_EVFILT_MINE_PROC (-EVFILT_SYSCOUNT - 8)
++#define DISPATCH_EVFILT_MINE_VNODE (-EVFILT_SYSCOUNT - 10)
++#define DISPATCH_EVFILT_MINE_PRESSURE (-EVFILT_SYSCOUNT - 11)
+ #define DISPATCH_EVFILT_MINE_MACH_SEND (-EVFILT_SYSCOUNT - 9)
+ #endif
+ 
+--- a/src/event/event_epoll.c
++++ b/src/event/event_epoll.c
+@@ -127,6 +127,11 @@
+ {
+ #if MINE_DISPATCH
+     if (dmn->dmn_filter == DISPATCH_EVFILT_MINE_MACH_SEND) { free(dmn); return; }
++    if (dmn->dmn_filter==DISPATCH_EVFILT_MINE_VNODE || dmn->dmn_filter==DISPATCH_EVFILT_MINE_PRESSURE) {
++        mine_host_dispatch_resource_close(dmn->dmn_fd);
++        free(dmn);
++        return;
++    }
+     if(dmn->dmn_filter==DISPATCH_EVFILT_MINE_PROC) {free(dmn);return;}
+ #endif
+ #if MINE_DISPATCH
+@@ -184,6 +189,14 @@
+ #if MINE_DISPATCH
+     case DISPATCH_EVFILT_MINE_MACH_RECV:
+         fd = mine_host_dispatch_mach_recv_open(du._du->du_ident);
++        if (fd < 0) return NULL;
++        skip_inq_ioctl = true;
++        break;
++#endif
++#if MINE_DISPATCH
++    case DISPATCH_EVFILT_MINE_VNODE:
++    case DISPATCH_EVFILT_MINE_PRESSURE:
++        fd = mine_host_dispatch_resource_open(filter == DISPATCH_EVFILT_MINE_VNODE ? 1 : 2, du._du->du_ident);
+         if (fd < 0) return NULL;
+         skip_inq_ioctl = true;
+         break;
+@@ -708,6 +721,22 @@
+ 				_dispatch_event_merge_signal(dmn);
+ 				break;
+ 
++#if MINE_DISPATCH
++            case DISPATCH_EVFILT_MINE_VNODE:
++            case DISPATCH_EVFILT_MINE_PRESSURE: {
++                uint32_t observed = mine_host_dispatch_resource_read(dmn->dmn_fd);
++                dispatch_unote_linkage_t link, next;
++                LIST_FOREACH_SAFE(link, &dmn->dmn_readers_head, du_link, next) {
++                    dispatch_unote_t du = _dispatch_unote_linkage_get_unote(link);
++                    uint32_t data = observed & du._du->du_fflags;
++                    if (!data) continue;
++                    _dispatch_retain_unote_owner(du);
++                    os_atomic_or2o(du._dr, ds_pending_data, data, relaxed);
++                    dux_merge_evt(du._du, EV_ADD|EV_ENABLE|EV_CLEAR, data, 0);
++                }
++                break;
++            }
++#endif
+ 			case EVFILT_READ:
+ 				_dispatch_event_merge_fd(dmn, ev[i].events);
+ 				break;
+--- a/src/event/event_internal.h
++++ b/src/event/event_internal.h
+@@ -214,6 +214,9 @@
+ extern int mine_host_dispatch_mach_recv_close(int);
+ extern int mine_host_dispatch_proc_open(uintptr_t,uint64_t);
+ extern int mine_host_dispatch_proc_close(int);
++extern int mine_host_dispatch_resource_open(unsigned,uintptr_t);
++extern uint32_t mine_host_dispatch_resource_read(int);
++extern int mine_host_dispatch_resource_close(int);
+ struct mine_proc_source_refs_s {
+     struct dispatch_source_refs_s refs;
+     uint32_t pid;

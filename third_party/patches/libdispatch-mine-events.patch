@@ -1,0 +1,259 @@
+--- a/dispatch/source.h
++++ b/dispatch/source.h
+@@ -126,7 +126,10 @@
+  * The mask is unused (pass zero for now).
+  */
+ #define DISPATCH_SOURCE_TYPE_MACH_RECV (&_dispatch_source_type_mach_recv)
+-API_AVAILABLE(macos(10.6), ios(4.0)) DISPATCH_LINUX_UNAVAILABLE()
++API_AVAILABLE(macos(10.6), ios(4.0))
++#if !defined(MINE_DISPATCH)
++DISPATCH_LINUX_UNAVAILABLE()
++#endif
+ DISPATCH_SOURCE_TYPE_DECL(mach_recv);
+ 
+ /*!
+@@ -150,7 +153,10 @@
+  * The mask is a mask of desired events from dispatch_source_proc_flags_t.
+  */
+ #define DISPATCH_SOURCE_TYPE_PROC (&_dispatch_source_type_proc)
+-API_AVAILABLE(macos(10.6), ios(4.0)) DISPATCH_LINUX_UNAVAILABLE()
++API_AVAILABLE(macos(10.6), ios(4.0))
++#if !defined(MINE_DISPATCH)
++DISPATCH_LINUX_UNAVAILABLE()
++#endif
+ DISPATCH_SOURCE_TYPE_DECL(proc);
+ 
+ /*!
+--- a/src/event/event.c
++++ b/src/event/event.c
+@@ -100,6 +100,9 @@
+ _dispatch_unote_dispose(dispatch_unote_t du)
+ {
+ 	void *ptr = du._du;
++#if MINE_DISPATCH
++    if(du._du->du_filter==DISPATCH_EVFILT_MINE_PROC)mine_proc_source_release(du._dr);
++#endif
+ #if HAVE_MACH
+ 	if (du._du->dmrr_handler_is_block) {
+ 		Block_release(du._dmrr->dmrr_handler_ctxt);
+@@ -258,6 +261,49 @@
+ };
+ 
+ #pragma mark file descriptors
++
++#if MINE_DISPATCH
++static dispatch_unote_t
++_dispatch_source_mine_proc_create(dispatch_source_type_t dst,uintptr_t pid,uintptr_t mask)
++{
++    int fd=mine_host_dispatch_proc_open(pid,mask);
++    if(fd<0)return DISPATCH_UNOTE_NULL;
++    dispatch_unote_t du=_dispatch_unote_create(dst,(uintptr_t)fd,mask);
++    if(!du._du) {mine_host_dispatch_proc_close(fd);return du;}
++    struct mine_proc_source_refs_s *refs=(void *)du._dr;
++    refs->pid=(uint32_t)pid;refs->lease_fd=fd;
++    return du;
++}
++const dispatch_source_type_s _dispatch_source_type_proc={
++    .dst_kind="proc",.dst_filter=DISPATCH_EVFILT_MINE_PROC,
++    .dst_flags=EV_DISPATCH,.dst_mask=DISPATCH_PROC_EXIT,
++    .dst_action=DISPATCH_UNOTE_ACTION_SOURCE_OR_FFLAGS,
++    .dst_size=sizeof(struct mine_proc_source_refs_s),.dst_strict=false,
++    .dst_create=_dispatch_source_mine_proc_create,.dst_merge_evt=_dispatch_source_merge_evt,
++};
++#endif
++
++#if MINE_DISPATCH
++/* Mine's task-owned inline message queues provide level-readable leases.
++ * The handler still calls mach_msg itself; dispatch never consumes messages. */
++static dispatch_unote_t
++_dispatch_source_mine_mach_recv_create(dispatch_source_type_t dst,
++        uintptr_t handle, uintptr_t mask)
++{
++    if (mask || mine_host_dispatch_mach_recv_validate(handle)) return DISPATCH_UNOTE_NULL;
++    return _dispatch_unote_create(dst, handle, mask);
++}
++const dispatch_source_type_s _dispatch_source_type_mach_recv = {
++    .dst_kind = "mach_recv",
++    .dst_filter = DISPATCH_EVFILT_MINE_MACH_RECV,
++    .dst_flags = EV_DISPATCH,
++    .dst_action = DISPATCH_UNOTE_ACTION_SOURCE_SET_DATA,
++    .dst_size = sizeof(struct dispatch_source_refs_s),
++    .dst_strict = false,
++    .dst_create = _dispatch_source_mine_mach_recv_create,
++    .dst_merge_evt = _dispatch_source_merge_evt,
++};
++#endif
+ 
+ const dispatch_source_type_s _dispatch_source_type_read = {
+ 	.dst_kind       = "read",
+--- a/src/event/event_epoll.c
++++ b/src/event/event_epoll.c
+@@ -125,6 +125,14 @@
+ static void
+ _dispatch_muxnote_dispose(dispatch_muxnote_t dmn)
+ {
++#if MINE_DISPATCH
++    if(dmn->dmn_filter==DISPATCH_EVFILT_MINE_PROC) {free(dmn);return;}
++#endif
++#if MINE_DISPATCH
++    if (dmn->dmn_filter == DISPATCH_EVFILT_MINE_MACH_RECV) {
++        mine_host_dispatch_mach_recv_close(dmn->dmn_fd);
++    } else
++#endif
+ 	if (dmn->dmn_filter != EVFILT_READ || (uint32_t)dmn->dmn_fd != dmn->dmn_ident) {
+ 		close(dmn->dmn_fd);
+ 	}
+@@ -161,6 +169,20 @@
+ 	sigset_t sigmask;
+ 
+ 	switch (filter) {
++#if MINE_DISPATCH
++    case DISPATCH_EVFILT_MINE_PROC:
++        fd=((struct mine_proc_source_refs_s*)du._dr)->lease_fd;
++        if(fd<0)return NULL;
++        skip_inq_ioctl=true;
++        break;
++#endif
++#if MINE_DISPATCH
++    case DISPATCH_EVFILT_MINE_MACH_RECV:
++        fd = mine_host_dispatch_mach_recv_open(du._du->du_ident);
++        if (fd < 0) return NULL;
++        skip_inq_ioctl = true;
++        break;
++#endif
+ 	case EVFILT_SIGNAL: {
+ 		int signo = (int)du._du->du_ident;
+ 		if (!sigismember(&signals_with_unotes, signo)) {
+@@ -355,6 +377,9 @@
+ 		_dispatch_muxnote_dispose(dmn);
+ 	}
+ 	_dispatch_unote_state_set(du, DU_STATE_UNREGISTERED);
++#if MINE_DISPATCH
++    if(du._du->du_filter==DISPATCH_EVFILT_MINE_PROC)mine_proc_source_release(du._dr);
++#endif
+ 	return true;
+ }
+ 
+@@ -680,6 +705,47 @@
+ 			case EVFILT_READ:
+ 				_dispatch_event_merge_fd(dmn, ev[i].events);
+ 				break;
++#if MINE_DISPATCH
++            case DISPATCH_EVFILT_MINE_PROC: {
++                dispatch_unote_linkage_t dul,next;
++                dmn->dmn_disarmed_events|=EPOLLIN;
++                LIST_FOREACH_SAFE(dul,&dmn->dmn_readers_head,du_link,next) {
++                    dispatch_unote_t du=_dispatch_unote_linkage_get_unote(dul);
++                    _dispatch_retain_unote_owner(du);
++                    dispatch_unote_state_t state=_dispatch_unote_state(du);
++                    state|=DU_STATE_NEEDS_DELETE;state&=~DU_STATE_ARMED;
++                    _dispatch_unote_state_set(du,state);
++                    os_atomic_store2o(du._dr,ds_pending_data,DISPATCH_PROC_EXIT,relaxed);
++                    dux_merge_evt(du._du,EV_ONESHOT,DISPATCH_PROC_EXIT,0);
++                }
++                epoll_ctl(_dispatch_epfd,EPOLL_CTL_DEL,dmn->dmn_fd,NULL);
++                break;
++            }
++#endif
++#if MINE_DISPATCH
++            case DISPATCH_EVFILT_MINE_MACH_RECV:
++                if (ev[i].events & EPOLLHUP) {
++                    /* Receive-right destruction must not fabricate a message.
++                     * Finalize each watch before user cancel/release can retire it. */
++                    dispatch_unote_linkage_t dul, next;
++                    LIST_FOREACH_SAFE(dul, &dmn->dmn_readers_head, du_link, next) {
++                        dispatch_unote_t du = _dispatch_unote_linkage_get_unote(dul);
++                        _dispatch_retain_unote_owner(du);
++                        dispatch_unote_state_t state = _dispatch_unote_state(du);
++                        state |= DU_STATE_NEEDS_DELETE; state &= ~DU_STATE_ARMED;
++                        _dispatch_unote_state_set(du, state);
++                        os_atomic_store2o(du._dr, ds_pending_data, 0, relaxed);
++                        /* Mine terminates an invalidated receive watch through
++                         * its real cancel path, never an empty message event. */
++                        dispatch_source_cancel(_dispatch_source_from_refs(du._dr));
++                        dux_merge_evt(du._du, EV_DELETE|EV_DISPATCH, 0, 0);
++                    }
++                    epoll_ctl(_dispatch_epfd, EPOLL_CTL_DEL, dmn->dmn_fd, NULL);
++                } else {
++                    _dispatch_event_merge_fd(dmn, ev[i].events);
++                }
++                break;
++#endif
+ 			}
+ 		}
+ 	}
+--- a/src/event/event_config.h
++++ b/src/event/event_config.h
+@@ -199,6 +199,11 @@
+ #define DISPATCH_EVFILT_CUSTOM_OR			(-EVFILT_SYSCOUNT - 4)
+ #define DISPATCH_EVFILT_CUSTOM_REPLACE		(-EVFILT_SYSCOUNT - 5)
+ #define DISPATCH_EVFILT_MACH_NOTIFICATION	(-EVFILT_SYSCOUNT - 6)
++#if MINE_DISPATCH
++/* Separate namespace from fd filters: a Mach name may equal a real fd. */
++#define DISPATCH_EVFILT_MINE_MACH_RECV (-EVFILT_SYSCOUNT - 7)
++#define DISPATCH_EVFILT_MINE_PROC (-EVFILT_SYSCOUNT - 8)
++#endif
+ 
+ #if HAVE_MACH
+ #	if !EV_UDATA_SPECIFIC
+--- a/src/event/event_internal.h
++++ b/src/event/event_internal.h
+@@ -193,6 +193,25 @@
+ 	DISPATCH_SOURCE_REFS_HEADER();
+ } *dispatch_source_refs_t;
+ 
++#if defined(MINE_DISPATCH)
++/* Mine-authored MIT: typed host leases; no Native-to-Guest callbacks. */
++extern int mine_host_dispatch_mach_recv_validate(uintptr_t);
++extern int mine_host_dispatch_mach_recv_open(uint32_t);
++extern int mine_host_dispatch_mach_recv_close(int);
++extern int mine_host_dispatch_proc_open(uintptr_t,uint64_t);
++extern int mine_host_dispatch_proc_close(int);
++struct mine_proc_source_refs_s {
++    struct dispatch_source_refs_s refs;
++    uint32_t pid;
++    int32_t lease_fd;
++};
++static inline void mine_proc_source_release(dispatch_source_refs_t refs) {
++    struct mine_proc_source_refs_s *proc=(struct mine_proc_source_refs_s *)refs;
++    if(proc->lease_fd>=0) {mine_host_dispatch_proc_close(proc->lease_fd);proc->lease_fd=-1;}
++}
++#endif
++
++
+ typedef struct dispatch_timer_delay_s {
+ 	uint64_t delay, leeway;
+ } dispatch_timer_delay_s;
+--- a/src/source.c
++++ b/src/source.c
+@@ -129,6 +129,9 @@
+ dispatch_source_get_handle(dispatch_source_t ds)
+ {
+ 	dispatch_source_refs_t dr = ds->ds_refs;
++#if MINE_DISPATCH
++    if(dr->du_filter==DISPATCH_EVFILT_MINE_PROC)return ((struct mine_proc_source_refs_s*)dr)->pid;
++#endif
+ #if TARGET_OS_SIMULATOR
+ 	if (dr->du_memorypressure_override) {
+ 		return 0;
+@@ -148,6 +151,10 @@
+ dispatch_source_get_data(dispatch_source_t ds)
+ {
+ 	dispatch_source_refs_t dr = ds->ds_refs;
++#if MINE_DISPATCH
++    /* MACH_RECV get_data is documented n/a; pending_data is internal readiness. */
++    if (dr->du_filter == DISPATCH_EVFILT_MINE_MACH_RECV) return 0;
++#endif
+ #if DISPATCH_USE_MEMORYSTATUS
+ 	if (dr->du_vmpressure_override) {
+ 		return NOTE_VM_PRESSURE;
+@@ -456,6 +463,9 @@
+ 		dispatch_invoke_flags_t flags)
+ {
+ 	dispatch_source_refs_t dr = ds->ds_refs;
++#if MINE_DISPATCH
++    if(dr->du_filter==DISPATCH_EVFILT_MINE_PROC)mine_proc_source_release(dr);
++#endif
+ 	dispatch_continuation_t dc;
+ 
+ 	dc = _dispatch_source_handler_take(dr, DS_CANCEL_HANDLER);

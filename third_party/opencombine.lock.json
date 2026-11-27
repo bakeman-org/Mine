@@ -1,0 +1,36 @@
+{
+  "repository": "https://github.com/OpenSwiftUIProject/OpenCombine",
+  "tag": "0.16.0",
+  "revision": "619bbc8d09c42921745f38659aebc0fb9a9ccde3",
+  "url": "https://codeload.github.com/OpenSwiftUIProject/OpenCombine/tar.gz/619bbc8d09c42921745f38659aebc0fb9a9ccde3",
+  "archive_sha256": "b8ee839292c58d114231d1d7e308d49847e6117ad4ae9debb794df8bc50176e9",
+  "license": "MIT",
+  "license_sha256": "f29ca6b64a81989df450975387db72344967360f66dd39a4274bdfd01d479d3f",
+  "reason": "MIT; actual CombineLatest implementation absent from official OpenCombine0.14.0, fork is already referenced by locked OpenSwiftUI source",
+  "schema": 1,
+  "scope": "Real synchronous Combine dataflow from OpenCombine; Apple original ABI unproved; no Foundation/Dispatch/async adapters",
+  "selected_Swift_source_count": 102,
+  "excluded": [
+    "Sources/OpenCombine/Concurrency/Future+Concurrency.swift",
+    "Sources/OpenCombine/Concurrency/GENERATED-Publisher+Concurrency.swift"
+  ],
+  "Demand_adaptation": {
+    "path": "Sources/OpenCombine/Subscribers/Subscribers.Demand.swift",
+    "original_sha256": "b4755fb1e2d34c53f85cbc46a5fef84316d7871b6e90f77741b7cfc35ee5dd45",
+    "adapted_sha256": "1003e473f6c1728607326e610ec3281c33410536886c1312d021601d7623d4fb",
+    "patch": "third_party/patches/opencombine-demand-clamp.patch",
+    "patch_sha256": "91a77aeff27ff1c2ded7783da76f664136b807fc5a5858d892c087fc052ef412",
+    "purpose": "Clamp both documented subtraction negative partial values to zero; retain frozen UInt field and public signatures"
+  },
+  "licenses": [
+    {
+      "path": "third_party/licenses/OpenCombine-MIT.txt",
+      "sha256": "f29ca6b64a81989df450975387db72344967360f66dd39a4274bdfd01d479d3f"
+    },
+    {
+      "path": "third_party/licenses/OpenCombine-libplatform-Apache-2.0.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    }
+  ],
+  "optional_private_lock_SPI_enabled": false
+}

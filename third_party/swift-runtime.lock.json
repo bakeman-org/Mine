@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "upstream": "https://github.com/swiftlang/swift",
+  "version": "swift-6.0.3-RELEASE",
+  "commit": "6a862d2eb7128ff1f317b07e8ad1a6da939775f3",
+  "compiler_version": "Swift version 6.0.3 (swift-6.0.3-RELEASE)",
+  "host_release_key_fingerprint": "52BB7E3DE28A71BE22EC05FFEF80A866B47A981F",
+  "artifacts": [
+    {
+      "name": "swift-source",
+      "url": "https://codeload.github.com/swiftlang/swift/tar.gz/refs/tags/swift-6.0.3-RELEASE",
+      "archive": "swift-6.0.3-RELEASE.tar.gz",
+      "sha256": "eef9f312d00540cfabc35cb1da9221dd15d3aaca546497a14f29a641ee6484e3",
+      "source_directory": "swift-swift-6.0.3-RELEASE",
+      "license": "Apache-2.0 WITH Swift-exception"
+    },
+    {
+      "name": "swift-host-toolchain",
+      "url": "https://download.swift.org/swift-6.0.3-release/ubuntu2204/swift-6.0.3-RELEASE/swift-6.0.3-RELEASE-ubuntu22.04.tar.gz",
+      "archive": "swift-6.0.3-RELEASE-ubuntu22.04.tar.gz",
+      "sha256": "09d0a53fbddf2878673dd12c1504e7143c788f195caec9f2329740946eba525c",
+      "source_directory": "swift-6.0.3-RELEASE-ubuntu22.04",
+      "role": "host compiler only; never install ELF libraries in guest",
+      "license": "Official toolchain combined LICENSE.txt",
+      "frontend_sha256": "6243ab0357756987086a5620c1a280a243e9cebe5170ddc27f2066354cd7d4bd"
+    }
+  ],
+  "reused_components_lock": "third_party/sources.lock.json",
+  "target": "x86_64-apple-macosx10.13",
+  "source_built_guest_only": true
+}

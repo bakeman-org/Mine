@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "component": "apple-libc-error-messages",
+  "sources": [
+    "gen/errlst.c",
+    "gen/FreeBSD/fmtcheck.c",
+    "stdlib/FreeBSD/random.c",
+    "stdlib/FreeBSD/getopt.c",
+    "stdlib/FreeBSD/getopt_long.c"
+  ],
+  "required_source_files": [
+    "gen/errlst.c",
+    "APPLE_LICENSE",
+    "gen/FreeBSD/fmtcheck.c",
+    "stdlib/FreeBSD/random.c",
+    "stdlib/FreeBSD/getopt.c",
+    "stdlib/FreeBSD/getopt_long.c",
+    "stdlib/FreeBSD/tsearch.c",
+    "stdlib/FreeBSD/tfind.c",
+    "stdlib/FreeBSD/tdelete.c",
+    "stdlib/FreeBSD/twalk.c"
+  ],
+  "flags": [],
+  "notes": [
+    "Compile the unmodified upstream Darwin errno message table; Mine implements strerror and strerror_r. No Apple binary library is used.",
+    "The tag also supplies BSD format checking, seeded random and getopt. Source-specific build flags adapt internal names and local header conventions."
+  ],
+  "arm64_tree_sources": [
+    "stdlib/FreeBSD/tsearch.c",
+    "stdlib/FreeBSD/tfind.c",
+    "stdlib/FreeBSD/tdelete.c",
+    "stdlib/FreeBSD/twalk.c"
+  ]
+}

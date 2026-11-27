@@ -1,0 +1,92 @@
+{
+  "src/air.cpp": {
+    "origin": "work/metal-own-air-private/src/air.cpp",
+    "origin_sha256": "05f1c6a6b5e2149be8d1cd74b75e1e303310af72e407cc421eb81506444d1a03",
+    "sha256": "05f1c6a6b5e2149be8d1cd74b75e1e303310af72e407cc421eb81506444d1a03",
+    "change": "none"
+  },
+  "include/mine_air.h": {
+    "origin": "work/metal-own-air-private/include/mine_air.h",
+    "origin_sha256": "dcd23605c1e61f23e2497c3194582cc4986d491f20fbcabbf9146f3aec308e1f",
+    "sha256": "dcd23605c1e61f23e2497c3194582cc4986d491f20fbcabbf9146f3aec308e1f",
+    "change": "none"
+  },
+  "src/runtime.cpp": {
+    "origin": "work/metal-own-runtime-private/src/runtime.cpp",
+    "origin_sha256": "bcff8e454f30edf5ee9bca386ad409e1a505fa20f69dedae18600a47cd247b71",
+    "sha256": "bcff8e454f30edf5ee9bca386ad409e1a505fa20f69dedae18600a47cd247b71",
+    "change": "none"
+  },
+  "include/mine_vk.h": {
+    "origin": "work/metal-own-runtime-private/include/mine_vk.h",
+    "origin_sha256": "d578836486efccc1b6d3107c88e69e653f81e9aa396920fc82ffe9a4b7782d65",
+    "sha256": "6665f690f7105d20725a34431f4f60ad86cce0afa6490075a80e4ce5373093d9",
+    "change": "include path only"
+  },
+  "tests/runtime.cpp": {
+    "origin": "work/metal-own-runtime-private/tests/runtime.cpp",
+    "origin_sha256": "eb0f5e5a9ca0c9fb02b4b4fc77ab0d99e66c2199ae31fc797ebe3a5ad7941497",
+    "sha256": "eb0f5e5a9ca0c9fb02b4b4fc77ab0d99e66c2199ae31fc797ebe3a5ad7941497",
+    "change": "none"
+  },
+  "tests/compiler_benchmark.cpp": {
+    "origin": "work/metal-own-runtime-private/tests/compiler_benchmark.cpp",
+    "origin_sha256": "16a70b5f8d1cb9f5d3475f2e52b4f4e284e25e68bd50ee3433328904789088d3",
+    "sha256": "7b9628813f4ddbc5001e0e62b5d7913a0e635522bde0ad507f29c8010e66c31c",
+    "change": "include path only"
+  },
+  "fixtures/compute.ll": {
+    "origin": "work/metal-own-air-private/fixtures/compute.ll",
+    "origin_sha256": "74360e2f794f2a05feac72b26e4366754fe752ccd724d135304aa20d74aadfb6",
+    "sha256": "74360e2f794f2a05feac72b26e4366754fe752ccd724d135304aa20d74aadfb6",
+    "change": "none"
+  },
+  "tests/check_compiler.py": {
+    "origin": "work/metal-own-air-private/tests/check_compiler.py",
+    "origin_sha256": "3b1ba63f66c271854a5834944b602ba477d201d700cebf76d51b98ed5e054b70",
+    "sha256": "3b1ba63f66c271854a5834944b602ba477d201d700cebf76d51b98ed5e054b70",
+    "change": "none"
+  },
+  "LICENSE": {
+    "origin": "LICENSE",
+    "origin_sha256": "fee81b7222f70b1f8955a88fc07b9ca84853e782e305f9799b3e9aa29df49e18",
+    "sha256": "fee81b7222f70b1f8955a88fc07b9ca84853e782e305f9799b3e9aa29df49e18",
+    "change": "none"
+  },
+  "third_party/LLVM-LICENSE": {
+    "origin": "work/metal-own-air-private/licenses/LLVM23-LICENSE",
+    "origin_sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+    "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+    "change": "none"
+  },
+  "third_party/SPIRV-Tools-LICENSE": {
+    "origin": "work/metal-own-air-private/licenses/SPIRV-Tools-LICENSE",
+    "origin_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "change": "none"
+  },
+  "third_party/SPIRV-enumerants-LICENSE": {
+    "origin": "work/metal-own-air-private/licenses/SPIRV-enumerants-spirv.hpp11",
+    "origin_sha256": "28ff574a37046897983b144e307b45c63bd22755deefe072711db572e00ad7e2",
+    "sha256": "28ff574a37046897983b144e307b45c63bd22755deefe072711db572e00ad7e2",
+    "change": "none"
+  },
+  "third_party/Vulkan-Headers-LICENSE.md": {
+    "origin": "work/metal-own-air-private/vendor-headers/LICENSE.md",
+    "origin_sha256": "95ad366d23fadf701d355bc45fb8b82ae2d700239471d35d41286ac3b08ff903",
+    "sha256": "95ad366d23fadf701d355bc45fb8b82ae2d700239471d35d41286ac3b08ff903",
+    "change": "none"
+  },
+  "third_party/Vulkan-Headers-Apache-2.0.txt": {
+    "origin": "work/metal-own-air-private/vendor-headers/LICENSES/Apache-2.0.txt",
+    "origin_sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "change": "none"
+  },
+  "third_party/Vulkan-Headers-MIT.txt": {
+    "origin": "work/metal-own-air-private/vendor-headers/LICENSES/MIT.txt",
+    "origin_sha256": "1ca3502222d967f3be5751c55f6b7ee735b5383909c3b501495f54b216dbf227",
+    "sha256": "1ca3502222d967f3be5751c55f6b7ee735b5383909c3b501495f54b216dbf227",
+    "change": "none"
+  }
+}

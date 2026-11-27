@@ -1,0 +1,37 @@
+--- a/dispatch/queue.h
++++ b/dispatch/queue.h
+@@ -133,9 +133,11 @@
+  * DISPATCH_QUEUE_SERIAL to dispatch_queue_create_with_target().
+  */
+ #if defined(__DISPATCH_BUILDING_DISPATCH__) && !defined(__OBJC__)
++typedef struct dispatch_lane_s *dispatch_queue_serial_executor_t;
+ typedef struct dispatch_lane_s *dispatch_queue_serial_t;
+ #else
+-DISPATCH_DECL_SUBCLASS(dispatch_queue_serial, dispatch_queue);
++DISPATCH_DECL_SUBCLASS(dispatch_queue_serial_executor, dispatch_queue);
++DISPATCH_DECL_SUBCLASS(dispatch_queue_serial, dispatch_queue_serial_executor);
+ #endif
+ 
+ /*!
+--- a/src/queue_internal.h
++++ b/src/queue_internal.h
+@@ -728,7 +728,8 @@
+ DISPATCH_CLASS_DECL(queue, QUEUE);
+ DISPATCH_CLASS_DECL_BARE(lane, QUEUE);
+ DISPATCH_CLASS_DECL(workloop, QUEUE);
+-DISPATCH_SUBCLASS_DECL(queue_serial, queue, lane);
++DISPATCH_SUBCLASS_DECL(queue_serial_executor, queue, lane);
++DISPATCH_SUBCLASS_DECL(queue_serial, queue_serial_executor, lane);
+ DISPATCH_SUBCLASS_DECL(queue_main, queue_serial, lane);
+ DISPATCH_SUBCLASS_DECL(queue_concurrent, queue, lane);
+ DISPATCH_SUBCLASS_DECL(queue_global, queue, lane);
+--- a/src/object.m
++++ b/src/object.m
+@@ -389,6 +389,7 @@
+ DISPATCH_CLASS_IMPL(semaphore)
+ DISPATCH_CLASS_IMPL(group)
+ DISPATCH_CLASS_IMPL(workloop)
++DISPATCH_CLASS_IMPL(queue_serial_executor)
+ DISPATCH_CLASS_IMPL(queue_serial)
+ DISPATCH_CLASS_IMPL(queue_concurrent)
+ DISPATCH_CLASS_IMPL(queue_main)

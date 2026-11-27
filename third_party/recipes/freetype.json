@@ -1,0 +1,27 @@
+{
+  "component": "freetype",
+  "role": "Linux text drawing backend",
+  "source_directory": "freetype-42608f77f20749dd6ddc9e0536788eaad70ea4b5",
+  "extract_directories": [
+    "builds",
+    "include",
+    "src",
+    "docs"
+  ],
+  "required_source_files": [
+    "CMakeLists.txt",
+    "LICENSE.TXT",
+    "README",
+    "docs/FTL.TXT",
+    "src/base/ftbase.c",
+    "include/ft2build.h"
+  ],
+  "build": "static library linked into mine",
+  "options": [
+    "FT_DISABLE_ZLIB",
+    "FT_DISABLE_BZIP2",
+    "FT_DISABLE_PNG",
+    "FT_DISABLE_HARFBUZZ",
+    "FT_DISABLE_BROTLI"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "scope": "Three SCNVector3 scalar constructors for Float, Double and nominal CoreGraphics.CGFloat over Mine SceneKit C vectors.",
+  "upstream": {
+    "tag": "swift-4.2-RELEASE",
+    "tag_object": "2c6399a1fa6f3b023bcdeac24b6a46ce3bd89ed0",
+    "license": "Apache-2.0 WITH Swift-exception",
+    "files": {
+      "SceneKit.swift.gyb": {
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/swift-4.2-RELEASE/stdlib/public/SDK/SceneKit/SceneKit.swift.gyb",
+        "sha256": "400d2afe213029913a6b8a889e4e78b22aeff81f260dd19b1c7dd8ed2d339aa4"
+      },
+      "LICENSE.txt": {
+        "url": "https://raw.githubusercontent.com/swiftlang/swift/swift-4.2-RELEASE/LICENSE.txt",
+        "sha256": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55"
+      }
+    }
+  },
+  "licenses": [
+    {
+      "path": "third_party/licenses/Swift-SceneKit.txt",
+      "sha256": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55"
+    }
+  ],
+  "shared_inputs": [],
+  "overlays": {
+    "SceneKit": {
+      "source": {
+        "path": "src/frameworks/SceneKit/Swift/Vectors.swift",
+        "sha256": "d4376b6b32e6c52608034b9b8da8d4f493a3a3b3335937df404bb4a29c6f222f"
+      }
+    }
+  }
+}

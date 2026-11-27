@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "upstream": {
+    "repository": "https://github.com/swiftlang/swift",
+    "tag": "swift-6.0.3-RELEASE",
+    "commit": "6a862d2eb7128ff1f317b07e8ad1a6da939775f3",
+    "archive_sha256": "eef9f312d00540cfabc35cb1da9221dd15d3aaca546497a14f29a641ee6484e3",
+    "license": "Apache-2.0 WITH Swift-exception",
+    "sources": {
+      "stdlib/public/Platform/Platform.swift": "a77f58fe41ea784b552f3391b0ecb372b8212100df822ab0eb5943d0b2ae1ea0",
+      "stdlib/public/Platform/Darwin.swift.gyb": "3006e43fce78b42b5c0f5cf55c7ce6cac44b819840879d933809229b859aa08d",
+      "stdlib/public/SwiftShims/swift/shims/LibcOverlayShims.h": "69dcc240d19340b4d60cd948829e20e501109a2e5d266128a5b352812c5cac1e"
+    }
+  },
+  "licenses": [
+    {
+      "path": "third_party/licenses/swift-LICENSE.txt",
+      "sha256": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55"
+    }
+  ],
+  "shared_inputs": [],
+  "scope": "Official thread-local errno getter/setter and compiler-generated modify coroutine; Swift module _errno preserves Darwin.errno runtime ABI.",
+  "overlays": {
+    "_errno": {
+      "source": {
+        "path": "src/runtime/swift/Errno.swift",
+        "sha256": "907aaafc3de9de92982a5bee1053e235c8a84977fca547f01d31e7cd0c351622"
+      },
+      "adaptations": [
+        "Select the official errno property from Platform.swift and the getter/setter logic in LibcOverlayShims.h. Call Mine __error().pointee directly (the C errno macro storage) to avoid importing the full SwiftOverlayShims/Darwin module and creating an overlay dependency cycle.",
+        "Use Swift @_originallyDefinedIn(module: \"Darwin\", macOS: 10.13) at the Mine 10.13 supported baseline to preserve the original Darwin accessor mangling without hidden/back-deployment aliases. This is a Mine ABI annotation, not a historical claim about Apple releases.",
+        "No FORCE_LOAD marker is manufactured; the image contains the real getter, setter and modify coroutine using Mine __error() TLS."
+      ]
+    }
+  }
+}

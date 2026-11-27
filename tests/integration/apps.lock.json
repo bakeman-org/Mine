@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "applications": [
+    {
+      "name": "VLC",
+      "version": "3.0.24",
+      "architecture": "x86_64",
+      "url": "https://download.videolan.org/pub/videolan/vlc/3.0.24/macosx/vlc-3.0.24-intel64.dmg",
+      "checksum_url": "https://download.videolan.org/pub/videolan/vlc/3.0.24/macosx/vlc-3.0.24-intel64.dmg.sha256",
+      "archive": "vlc-3.0.24-intel64.dmg",
+      "sha256": "1ef6c903e2dc026d4e58ddf7b2a9ed0eb6f8caf80a9a9f46f96490340b962707",
+      "extracted_bundle": "VLC media player/VLC.app",
+      "role": "unmodified acceptance input, never a Mine runtime dependency",
+      "distribution": "not included in Mine releases"
+    }
+  ]
+}

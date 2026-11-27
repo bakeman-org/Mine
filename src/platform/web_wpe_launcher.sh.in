@@ -1,0 +1,39 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT -- relocatable optional WPE dependency prefix.
+mine_bin=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+mine_prefix="$mine_bin/../host-wpe"
+if [ ! -r "$mine_prefix/lib/libWPEWebKit-2.0.so.1" ]; then
+    mine_prefix="$mine_bin/@MINE_WPE_INSTALL_RELATIVE@"
+fi
+mine_gtk="$mine_bin/mine-web-render"
+if [ ! -r "$mine_prefix/lib/libWPEWebKit-2.0.so.1" ] ||
+   [ ! -x "$mine_prefix/lib/wpe-webkit-2.0/WPEWebProcess" ] ||
+   ! command -v bwrap >/dev/null 2>&1; then
+    exec "$mine_gtk" "$@"
+fi
+# Older bubblewrap versions cannot merge a dependency prefix read-only. Their
+# ordinary GTK backend still takes exactly the same session socket and options.
+case "$(bwrap --help 2>/dev/null)" in
+    *--ro-overlay*) ;;
+    *) exec "$mine_gtk" "$@" ;;
+esac
+mine_tmp=${TMPDIR:-/tmp}
+if [ ! -d "$HOME" ] || [ ! -d "$XDG_RUNTIME_DIR" ] || [ ! -d "$mine_tmp" ]; then
+    exec "$mine_gtk" "$@"
+fi
+export LD_LIBRARY_PATH="$mine_prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+bwrap --ro-bind / / \
+    --overlay-src /usr/lib --overlay-src "$mine_prefix/lib" --ro-overlay /usr/lib \
+    --bind "$HOME" "$HOME" --bind "$XDG_RUNTIME_DIR" "$XDG_RUNTIME_DIR" \
+    --bind /tmp /tmp --bind "$mine_tmp" "$mine_tmp" \
+    --bind-try "${XDG_CACHE_HOME:-$HOME}" "${XDG_CACHE_HOME:-$HOME}" \
+    --bind-try "${XDG_CONFIG_HOME:-$HOME}" "${XDG_CONFIG_HOME:-$HOME}" \
+    --bind-try "${XDG_DATA_HOME:-$HOME}" "${XDG_DATA_HOME:-$HOME}" \
+    --dev-bind /dev /dev --proc /proc -- "$mine_bin/mine-web-render-wpe-native" "$@"
+mine_status=$?
+# Namespace setup fails with status 1 before the helper sends READY. A running
+# WPE session exits 0; a later crash is preserved as a failure, without replay.
+if [ "$mine_status" -eq 1 ]; then
+    exec "$mine_gtk" "$@"
+fi
+exit "$mine_status"

@@ -1,0 +1,11 @@
+--- a/stdlib/public/Concurrency/Actor.cpp
++++ b/stdlib/public/Concurrency/Actor.cpp
+@@ -299,7 +299,7 @@
+   return JobPriority::UserInitiated;
+ #elif SWIFT_CONCURRENCY_TASK_TO_THREAD_MODEL
+   return JobPriority::Unspecified;
+-#elif defined(__APPLE__) && SWIFT_CONCURRENCY_ENABLE_DISPATCH
++#elif defined(__APPLE__) && SWIFT_CONCURRENCY_ENABLE_DISPATCH && !defined(MINE_SWIFT_NO_THREAD_QOS)
+   return static_cast<JobPriority>(qos_class_self());
+ #else
+   if (isExecutingOnMainThread())

@@ -1,0 +1,29 @@
+{
+  "sources": [
+    "src/lzfse_decode.c",
+    "src/lzfse_decode_base.c",
+    "src/lzfse_encode.c",
+    "src/lzfse_encode_base.c",
+    "src/lzfse_fse.c",
+    "src/lzvn_decode_base.c",
+    "src/lzvn_encode_base.c"
+  ],
+  "required_source_files": [
+    "LICENSE",
+    "src/lzfse_decode.c",
+    "src/lzfse_decode_base.c",
+    "src/lzfse_encode.c",
+    "src/lzfse_encode_base.c",
+    "src/lzfse_fse.c",
+    "src/lzvn_decode_base.c",
+    "src/lzvn_encode_base.c",
+    "src/lzfse.h",
+    "src/lzfse_encode_tables.h",
+    "src/lzfse_fse.h",
+    "src/lzfse_internal.h",
+    "src/lzfse_tunables.h",
+    "src/lzvn_decode_base.h",
+    "src/lzvn_encode_base.h"
+  ],
+  "extract_directories": []
+}

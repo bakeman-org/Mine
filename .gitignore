@@ -1,0 +1,6 @@
+/build*/
+/.cache/
+/artifacts/
+/work/
+__pycache__/
+*.pyc

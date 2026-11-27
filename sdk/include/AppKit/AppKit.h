@@ -1,0 +1,125 @@
+/* SPDX-License-Identifier: MIT -- currently implemented AppKit interfaces. */
+#pragma once
+#ifdef __OBJC__
+#import <AppKit/NSAppearance.h>
+#import <AppKit/NSAttributedString.h>
+#import <AppKit/NSTextAttachment.h>
+#import <AppKit/NSTextAlternatives.h>
+#import <AppKit/NSVisualEffectView.h>
+#import <AppKit/NSAccessibility.h>
+#import <AppKit/NSAlert.h>
+#import <AppKit/NSAnimationContext.h>
+#import <AppKit/NSAnimation.h>
+#import <AppKit/NSViewAnimation.h>
+#import <AppKit/NSAppKitConstants.h>
+#import <AppKit/NSApplication.h>
+#import <AppKit/NSArrayController.h>
+#import <AppKit/NSBezierPath.h>
+#import <AppKit/NSBox.h>
+#import <AppKit/NSButton.h>
+#import <AppKit/NSColor.h>
+#import <AppKit/NSColorPanel.h>
+#import <AppKit/NSColorSampler.h>
+#import <AppKit/NSColorWell.h>
+#import <AppKit/NSDragging.h>
+#import <AppKit/NSControl.h>
+#import <AppKit/NSUserDefaultsController.h>
+#import <AppKit/NSCursor.h>
+#import <AppKit/NSDocumentController.h>
+#import <AppKit/NSEvent.h>
+#import <AppKit/NSFont.h>
+#import <AppKit/NSFontDescriptor.h>
+#import <AppKit/NSGlyphInfo.h>
+#import <AppKit/NSCachedImageRep.h>
+#import <AppKit/NSGestureRecognizer.h>
+#import <AppKit/NSGridView.h>
+#import <AppKit/NSPrintOperation.h>
+#import <AppKit/NSTreeNode.h>
+#import <AppKit/NSTokenField.h>
+#import <AppKit/NSCollectionView.h>
+#import <AppKit/NSDatePicker.h>
+#import <AppKit/NSFontManager.h>
+#import <AppKit/NSFontPanel.h>
+#import <AppKit/NSGraphics.h>
+#import <AppKit/NSGradient.h>
+#import <AppKit/NSImage.h>
+#import <AppKit/NSDataAsset.h>
+#import <AppKit/NSImageRep.h>
+#import <AppKit/NSBitmapImageRep.h>
+#import <AppKit/NSImageView.h>
+#import <AppKit/NSGraphicsContext.h>
+#import <AppKit/NSKeyValueBinding.h>
+#import <AppKit/NSLayoutConstraint.h>
+#import <AppKit/NSLayoutManager.h>
+#import <AppKit/NSParagraphStyle.h>
+#import <AppKit/NSMatrix.h>
+#import <AppKit/NSMenu.h>
+#import <AppKit/NSNib.h>
+#import <AppKit/NSNibConnector.h>
+#import <AppKit/NSNibOutletConnector.h>
+#import <AppKit/NSOpenPanel.h>
+#import <AppKit/NSPasteboard.h>
+#import <AppKit/NSOutlineView.h>
+#import <AppKit/NSPopUpButton.h>
+#import <AppKit/NSComboBox.h>
+#import <AppKit/NSProgressIndicator.h>
+#import <AppKit/NSResponder.h>
+#import <AppKit/NSRunningApplication.h>
+#import <AppKit/NSScrollView.h>
+#import <AppKit/NSRulerView.h>
+#import <AppKit/NSScreen.h>
+#import <AppKit/NSSound.h>
+#import <AppKit/NSStatusBar.h>
+#import <AppKit/NSStepper.h>
+#import <AppKit/NSTableHeaderCell.h>
+#import <AppKit/NSShadow.h>
+#import <AppKit/NSSecureTextField.h>
+#import <AppKit/NSSearchField.h>
+#import <AppKit/NSSegmentedControl.h>
+#import <AppKit/NSSlider.h>
+#import <AppKit/NSSplitView.h>
+#import <AppKit/NSStackView.h>
+#import <AppKit/NSTabView.h>
+#import <AppKit/NSTabViewController.h>
+#import <AppKit/NSTableView.h>
+#import <AppKit/NSTextField.h>
+#import <AppKit/NSTextView.h>
+#import <AppKit/NSToolbar.h>
+#import <AppKit/NSView.h>
+#import <AppKit/NSOpenGLView.h>
+#import <AppKit/NSViewController.h>
+#import <AppKit/NSPageController.h>
+#import <AppKit/NSWindow.h>
+#import <AppKit/NSWindowController.h>
+#import <AppKit/NSWorkspace.h>
+#endif
+
+#ifdef __OBJC__
+#import <AppKit/NSTitlebarAccessoryViewController.h>
+#endif
+
+#import <AppKit/NSTextInputContext.h>
+#import <AppKit/NSTrackingArea.h>
+
+#ifdef __OBJC__
+#import <AppKit/NSPopover.h>
+#import <AppKit/NSDocument.h>
+#import <AppKit/NSLevelIndicator.h>
+#import <AppKit/NSPathControl.h>
+#import <AppKit/NSBrowser.h>
+#import <AppKit/NSPredicateEditor.h>
+#import <AppKit/NSHapticFeedbackManager.h>
+#import <AppKit/NSTouchBar.h>
+#import <AppKit/NSFilePromiseProvider.h>
+#import <AppKit/NSFilePromiseReceiver.h>
+#import <AppKit/NSHelpManager.h>
+#endif
+
+#import <AppKit/NSSharingService.h>
+
+#import <AppKit/NSPrintPanel.h>
+#import <AppKit/NSTypesetter.h>
+
+#import <AppKit/NSSpellChecker.h>
+
+#import <AppKit/NSSpeechSynthesizer.h>

@@ -1,0 +1,90 @@
+{
+  "install_name": "/usr/lib/libexpat.1.dylib",
+  "compatibility_version": "7.0",
+  "current_version": "8.0",
+  "output": "runtime/usr/lib/libexpat.1.dylib",
+  "extract_directories": [
+    "lib"
+  ],
+  "sources": [
+    "lib/xmlparse.c",
+    "lib/xmlrole.c",
+    "lib/xmltok.c",
+    "lib/xcs.c",
+    "lib/random_arc4random_buf.c"
+  ],
+  "public_headers": [
+    "lib/expat.h",
+    "lib/expat_external.h"
+  ],
+  "required_source_files": [
+    "COPYING",
+    "lib/ascii.h",
+    "lib/asciitab.h",
+    "lib/entities.h",
+    "lib/expat.h",
+    "lib/expat_external.h",
+    "lib/fallthrough.h",
+    "lib/hash_table.h",
+    "lib/iasciitab.h",
+    "lib/internal.h",
+    "lib/latin1tab.h",
+    "lib/memory_sanitizer.h",
+    "lib/nametab.h",
+    "lib/random_arc4random_buf.c",
+    "lib/random_arc4random_buf.h",
+    "lib/siphash.h",
+    "lib/utf8tab.h",
+    "lib/xcs.c",
+    "lib/xcs.h",
+    "lib/xmlparse.c",
+    "lib/xmlrole.c",
+    "lib/xmlrole.h",
+    "lib/xmltok.c",
+    "lib/xmltok.h",
+    "lib/xmltok_impl.c",
+    "lib/xmltok_impl.h",
+    "lib/xmltok_ns.c"
+  ],
+  "source_sha256": {
+    "COPYING": "31b15de82aa19a845156169a17a5488bf597e561b2c318d159ed583139b25e87",
+    "lib/ascii.h": "73dd48d5f41e789d5616e8998e5118ea0f25bde65b87a8f04e3e74d4dd51b1a4",
+    "lib/asciitab.h": "5792cb56f285c8876b988d875a70d49019bc7e6d5ebcd0f8224b24e695301832",
+    "lib/entities.h": "ed3546fec0e33f14a99c95753357becfaec7c577965dc442d1cefd437acc5e92",
+    "lib/expat.h": "71be1f9e24a8edf1c27038a28441c947c3d75f19cf36d3a17ce59f8bb7298317",
+    "lib/expat_external.h": "24bed28e7cbc1cbc5f1cda6b918b978f252495c12ddf83fd792c9d6e67bc7119",
+    "lib/fallthrough.h": "5e42477487bca7e7caac6b832ab940f39a1a20b8765c945374e4f6c2670f55b6",
+    "lib/hash_table.h": "ad93851f86df1f4e8f85488dbac53cab3539e59d701ad747c7beea354d69e0dc",
+    "lib/iasciitab.h": "a9cd6f2cf5199ae3c29d22ee4913736fcd984f62132146a0352c88549700e83f",
+    "lib/internal.h": "2a2821fc7a2982978a8630e26cf3b8158ab21a2c2f2d06354f8c0c6547dded44",
+    "lib/latin1tab.h": "b0daf8a75c690e895421f765ddb2ae2fbc1ba14694e06a3215dba84f1ff3427d",
+    "lib/memory_sanitizer.h": "377ca054fdc531360f42a5cb7c522bcbf88b6c67aebc2e29544c37d14e836bde",
+    "lib/nametab.h": "8f78e64f11e2b23df8b32cb5528cfeda6215acd6abf6bcf1ad59fdc7b1ffd105",
+    "lib/random_arc4random_buf.c": "e9a72469deea3c7faed0fd45e3ac7d81e8ce4e63b52ef7bb647baf71f3d0fd78",
+    "lib/random_arc4random_buf.h": "fccc4650a76f0b4df0b1123abeb248087a22d4eba9acbd1188cd44e21de4377b",
+    "lib/siphash.h": "12ecc9915bccb793ea8bb543cc7d002e226f4e4d6b97ec9839dca41cbe4e2e27",
+    "lib/utf8tab.h": "3fa349a3a19143366e80a58d9aa950152ef9cd7903f557f971051410b47f335c",
+    "lib/xcs.c": "ab9228cf9662af965bd2222cae6797c6379ab0408501965294c00ca828f6bcb8",
+    "lib/xcs.h": "105e1e3f694821583c6475a8b8bcad23e40c846c98fbe15988aaafbca8f7a8a6",
+    "lib/xmlparse.c": "9443794afe78dfab5cccf27e803b30359a55dbf9eaadbd54297522b72356833c",
+    "lib/xmlrole.c": "b1ad87cc3c0d4722358a7dfb1642df7f62066d1613a0a56dc9289e7112fb3f0c",
+    "lib/xmlrole.h": "8a0b61cd6efcd7427acbc86759e9013e7a61755097a1f82cbb2a79c011af5ee5",
+    "lib/xmltok.c": "44baab2a4970749f6f29992bbbc1b3c62239ef9ec2a20de96332ef4659b9e32d",
+    "lib/xmltok.h": "83dcfa0416240e070eee2217703faf9d28aa2c56372e307e712b7ee80520d9de",
+    "lib/xmltok_impl.c": "dd11f257be67c2a069a91774bcf16acc2fd5052f9abf50d0819b0acb28d4803c",
+    "lib/xmltok_impl.h": "a5053c69219d12788088de9bd670537e1c784302766c331afe6b253460d0417d",
+    "lib/xmltok_ns.c": "ea723a3470d3eed5c4a4e873bec2f996c605326fad25709b45452664261c5465"
+  },
+  "flags": [
+    "-std=c99",
+    "-DNDEBUG"
+  ],
+  "config": {
+    "BYTEORDER": 1234,
+    "HAVE_ARC4RANDOM_BUF": 1,
+    "XML_CONTEXT_BYTES": 1024,
+    "XML_DTD": 1,
+    "XML_GE": 1,
+    "XML_NS": 1
+  }
+}

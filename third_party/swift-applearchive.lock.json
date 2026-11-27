@@ -1,0 +1,83 @@
+{
+  "scope": "SwiftSystem FilePath/FileDescriptor plus regular-file AppleArchive streams, AA01/YAA1 parsing and extraction, and bounded pbzz/zlib decoding.",
+  "upstream": {
+    "repository": "https://github.com/apple/swift-system",
+    "revision": "1.3.2",
+    "archive_sha256": "895ad0b3e57cd09f1f0907f54a69b58112be389ec9506f8f730cfdd9e04c9142",
+    "license": "Apache-2.0 WITH Swift-exception",
+    "adaptations": [
+      "Darwin errno through __error().pointee",
+      "nonvariadic Mine open bridge"
+    ]
+  },
+  "own_license": "MIT",
+  "System_sources": [
+    "src/libraries/System/Errno.swift",
+    "src/libraries/System/FileDescriptor.swift",
+    "src/libraries/System/FileHelpers.swift",
+    "src/libraries/System/FileOperations.swift",
+    "src/libraries/System/FilePath/FilePath.swift",
+    "src/libraries/System/FilePath/FilePathComponentView.swift",
+    "src/libraries/System/FilePath/FilePathComponents.swift",
+    "src/libraries/System/FilePath/FilePathParsing.swift",
+    "src/libraries/System/FilePath/FilePathString.swift",
+    "src/libraries/System/FilePath/FilePathSyntax.swift",
+    "src/libraries/System/FilePath/FilePathWindows.swift",
+    "src/libraries/System/FilePermissions.swift",
+    "src/libraries/System/Internals/CInterop.swift",
+    "src/libraries/System/Internals/Constants.swift",
+    "src/libraries/System/Internals/Exports.swift",
+    "src/libraries/System/Internals/Mocking.swift",
+    "src/libraries/System/Internals/Syscalls.swift",
+    "src/libraries/System/Internals/WindowsSyscallAdapters.swift",
+    "src/libraries/System/PlatformString.swift",
+    "src/libraries/System/SystemString.swift",
+    "src/libraries/System/Util.swift",
+    "src/libraries/System/UtilConsumers.swift"
+  ],
+  "AppleArchive_sources": [
+    "src/libraries/AppleArchive/ArchiveByteStream.swift",
+    "src/libraries/AppleArchive/ArchiveDecoder.swift",
+    "src/libraries/AppleArchive/ArchiveTypes.swift"
+  ],
+  "files": {
+    "src/libraries/AppleArchive/ArchiveByteStream.swift": "b1b001ef424285e20e329e3dee06e1c587a3e54712242a27dfd22943dba03fc1",
+    "src/libraries/AppleArchive/ArchiveDecoder.swift": "da476c6f62febce158ac47ef10f72319634c9d0c0dce7a27cd1d349dd6e0c6ae",
+    "src/libraries/AppleArchive/ArchiveTypes.swift": "be6cb7ecaf7b91415f8a3514b7f6ae47756e90b3670e45e3745b95c8ef904762",
+    "src/libraries/System/Errno.swift": "bb4272fde67dc9f170ce0d2d0c53e06a735162128d3056e20bddfee25885359e",
+    "src/libraries/System/FileDescriptor.swift": "6b9815bee48045da1e0012dd96852ce5cf8f66ad404c3b0ac62bb8b4386b0e84",
+    "src/libraries/System/FileHelpers.swift": "77ab5734f2b5de0e2212f1d4ca0490e9c5a30f51e855ebef7837c20c3404c2e0",
+    "src/libraries/System/FileOperations.swift": "3ee2b09724864a7e5214350e96a03eb01d265ae6e308067913d224169225bf77",
+    "src/libraries/System/FilePath/FilePath.swift": "cf698fd0b8343dd84415b6d5aa19ae18a4289214c38c89fa9704684564fa87ba",
+    "src/libraries/System/FilePath/FilePathComponentView.swift": "bccd2c19f5ec1af730ebc37da1917d56099a506d7d05261140247445e409fbe9",
+    "src/libraries/System/FilePath/FilePathComponents.swift": "5e977b270671f2f7d7e2abb6ecc2d63fc72d78636a10ab0f0b32f9849ab93b1f",
+    "src/libraries/System/FilePath/FilePathParsing.swift": "787b3bc461da96b02a5c0128d5530945de183158e158fd8416bdb8c439626e7b",
+    "src/libraries/System/FilePath/FilePathString.swift": "eb48780b181bfe513e415b21bba4fbe954e41924371dcb63a30226caf3ab31d6",
+    "src/libraries/System/FilePath/FilePathSyntax.swift": "a029796c7517cac1d19c1fd22efc90678810f62b80ae51ae58e7fd74c26123dc",
+    "src/libraries/System/FilePath/FilePathWindows.swift": "354c8674cae2acfca2d6539885cb7c7e720145d9a2d9780296e453f354353928",
+    "src/libraries/System/FilePermissions.swift": "b466d38cbf63ec485e219e4a06be47df4e8f77499f29ef67dedb6863be696eb3",
+    "src/libraries/System/Internals/CInterop.swift": "a52dac86c46992c641bc095e39cb571e83e352c0675f830b0bca4c91414c6f10",
+    "src/libraries/System/Internals/Constants.swift": "a51566552c9c362d5c8f72db74558ce7709a1dcecf6a69e5555e9ec4ebdb0050",
+    "src/libraries/System/Internals/Exports.swift": "c02588cd151df63ae71065233faf662ede4908899047b82d9b30c8d285fd3f2e",
+    "src/libraries/System/Internals/Mocking.swift": "3b51554f5c368adb3ce13480dddf4cf69a0ab4c64fda139187b9fc486297497d",
+    "src/libraries/System/Internals/Syscalls.swift": "815d14a5e14ef4f2ab5d64865a290304e5314135932ad65aadb7961a3f0acdb9",
+    "src/libraries/System/Internals/WindowsSyscallAdapters.swift": "758ced92fce9eda74240022bed48de690971920af7a314bba36c330eea26e575",
+    "src/libraries/System/LICENSE.txt": "2245a990b635558be210fb3eb4f8a6f7a49aebc0fefbf5859146a65ddc7ddcf3",
+    "src/libraries/System/PlatformString.swift": "b61cacc75dca4eeaf3346beec5aaeaa40540e311d347714a41b860437c0bf9a4",
+    "src/libraries/System/SystemString.swift": "22707b74ed95b88940ee35f3aca1fb8c4d02606bb52052cc530927ea98f84601",
+    "src/libraries/System/Util.swift": "ac75b05314a2fb6f83c0918a976ea2557831a5e9950912a15e528139067cc5de",
+    "src/libraries/System/UtilConsumers.swift": "28a46d634da5536b98fa61010de95287a428af556d9b30d1ac64afbc8b1edf38",
+    "sdk/include/MineSystemShims.h": "24a282e2677b3bfb2ab57401adce490c25ca36667ed1860d9d24e6c32ddd575e",
+    "sdk/include/MineArchiveShims.h": "23428a8f0680c01417ee531becb75e732b39b66bbc13bb2a91546c57856f641f"
+  },
+  "limits": [
+    "Eager temporary-file decompression, sequential processing",
+    "64 MiB compression block bound",
+    "LZFSE/LZ4/LZMA/LZBITMAP and encrypted archives unavailable",
+    "Regular files and directories; linked, cloned, sparse, ACL/XAT and checksum fields outside the supported subset",
+    "Earlier extracted entries remain after a later failure",
+    "Original native callback and full protocol witness ABI uncalibrated",
+    "UTF-8 entry paths; creation/backup metadata times not restored",
+    "Nonzero BSD flags and logical-size/data-size discrepancies fail"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "component": "llvm-libunwind",
+  "source_subdirectory": "libunwind",
+  "target": "x86_64-apple-macos10.13",
+  "sources": [
+    "src/libunwind.cpp", "src/Unwind-EHABI.cpp", "src/Unwind-seh.cpp",
+    "src/UnwindLevel1.c", "src/UnwindLevel1-gcc-ext.c", "src/Unwind-sjlj.c",
+    "src/Unwind-wasm.c", "src/UnwindRegistersRestore.S", "src/UnwindRegistersSave.S"
+  ],
+  "flags": ["-D_LIBUNWIND_IS_NATIVE_ONLY", "-DNDEBUG", "-O2", "-funwind-tables"],
+  "cxx_flags": ["-std=c++17", "-fno-exceptions", "-fno-rtti", "-Dmemcpy=__builtin_memcpy", "-Dmemset=__builtin_memset"],
+  "c_flags": ["-std=c99", "-fexceptions"],
+  "install_name": "/usr/lib/system/libunwind.dylib",
+  "output": "runtime/usr/lib/system/libunwind.dylib",
+  "runtime_dependencies": ["/usr/lib/libSystem.B.dylib"]
+}

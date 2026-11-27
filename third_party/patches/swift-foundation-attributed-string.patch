@@ -1,0 +1,578 @@
+--- a/Sources/FoundationEssentials/AttributedString/AttributeScope.swift
++++ b/Sources/FoundationEssentials/AttributedString/AttributeScope.swift
+@@ -30,8 +30,8 @@
+ #if FOUNDATION_FRAMEWORK
+ 
+ import Darwin
+-internal import MachO.dyld
+-internal import ReflectionInternal
++import dyldPrivate
++@_spi(Reflection) import Swift
+ 
+ fileprivate struct ScopeDescription : Sendable {
+     var attributes: [String : any AttributedStringKey.Type] = [:]
+@@ -58,7 +58,7 @@
+     }
+     private var scopeMangledNames : [String : ScopeType]
+     private var lastImageCount: UInt32
+-    private var scopeContents : [Type : ScopeDescription]
++    private var scopeContents : [ObjectIdentifier : ScopeDescription]
+     
+     init() {
+         scopeMangledNames = [:]
+@@ -87,14 +87,18 @@
+             }
+         }
+         
+-        guard let handle = dlopen(path, RTLD_NOLOAD),
+-             let symbol = dlsym(handle, name) else {
++        guard let handle = dlopen(path, RTLD_NOLOAD | RTLD_LAZY) else {
+             scopeMangledNames[name] = .notLoaded
+             return nil
+         }
++        defer { dlclose(handle) }
++        guard let symbol = dlsym(handle, name) else {
++            scopeMangledNames[name] = .notLoaded
++            return nil
++        }
+         
+         guard let type = unsafeBitCast(symbol, to: Any.Type.self) as? any AttributeScope.Type else {
+-            fatalError("Symbol \(name) is not an AttributeScope type")
++            return nil
+         }
+         scopeMangledNames[name] = .loaded(type)
+         return type
+@@ -102,10 +106,10 @@
+     
+     subscript(_ type: any AttributeScope.Type) -> ScopeDescription? {
+         get {
+-            scopeContents[Type(type)]
++            scopeContents[ObjectIdentifier(type)]
+         }
+         set {
+-            scopeContents[Type(type)] = newValue
++            scopeContents[ObjectIdentifier(type)] = newValue
+         }
+     }
+ }
+@@ -173,8 +177,9 @@
+         }
+         
+         var desc = ScopeDescription()
+-        for field in Type(Self.self).fields {
+-            switch field.type.swiftType {
++        let options: _EachFieldOptions = Self.self is AnyClass ? .classType : []
++        _forEachField(of: Self.self, options: options) { _, _, fieldType, _ in
++            switch fieldType {
+             case let attribute as any AttributedStringKey.Type:
+                 desc.attributes[attribute.name] = attribute
+                 if let markdownAttribute = attribute as? any MarkdownDecodableAttributedStringKey.Type {
+@@ -184,6 +189,7 @@
+                 desc.merge(scope.scopeDescription)
+             default: break
+             }
++            return true
+         }
+         let _desc = desc
+         _loadedScopeCache.withLock {
+--- a/Sources/FoundationEssentials/AttributedString/AttributedString+AttributeTransformation.swift
++++ b/Sources/FoundationEssentials/AttributedString/AttributedString+AttributeTransformation.swift
+@@ -11,7 +11,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ #if FOUNDATION_FRAMEWORK
+-@_spi(Unstable) internal import CollectionsInternal
++internal import _FoundationCollections
+ #elseif canImport(_RopeModule)
+ internal import _RopeModule
+ #elseif canImport(_FoundationCollections)
+--- a/Sources/FoundationEssentials/AttributedString/AttributedString+CharacterView.swift
++++ b/Sources/FoundationEssentials/AttributedString/AttributedString+CharacterView.swift
+@@ -11,7 +11,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ #if FOUNDATION_FRAMEWORK
+-@_spi(Unstable) internal import CollectionsInternal
++internal import _FoundationCollections
+ #elseif canImport(_RopeModule)
+ internal import _RopeModule
+ #elseif canImport(_FoundationCollections)
+--- a/Sources/FoundationEssentials/AttributedString/AttributedString+Guts.swift
++++ b/Sources/FoundationEssentials/AttributedString/AttributedString+Guts.swift
+@@ -11,7 +11,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ #if FOUNDATION_FRAMEWORK
+-@_spi(Unstable) internal import CollectionsInternal
++internal import _FoundationCollections
+ #elseif canImport(_RopeModule)
+ internal import _RopeModule
+ #elseif canImport(_FoundationCollections)
+--- a/Sources/FoundationEssentials/AttributedString/AttributedString+Runs+Run.swift
++++ b/Sources/FoundationEssentials/AttributedString/AttributedString+Runs+Run.swift
+@@ -11,7 +11,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ #if FOUNDATION_FRAMEWORK
+-@_spi(Unstable) internal import CollectionsInternal
++internal import _FoundationCollections
+ #elseif canImport(_RopeModule)
+ internal import _RopeModule
+ #elseif canImport(_FoundationCollections)
+--- a/Sources/FoundationEssentials/AttributedString/AttributedString+Runs.swift
++++ b/Sources/FoundationEssentials/AttributedString/AttributedString+Runs.swift
+@@ -11,7 +11,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ #if FOUNDATION_FRAMEWORK
+-@_spi(Unstable) internal import CollectionsInternal
++internal import _FoundationCollections
+ #elseif canImport(_RopeModule)
+ internal import _RopeModule
+ #elseif canImport(_FoundationCollections)
+--- a/Sources/FoundationEssentials/AttributedString/AttributedString+UnicodeScalarView.swift
++++ b/Sources/FoundationEssentials/AttributedString/AttributedString+UnicodeScalarView.swift
+@@ -11,7 +11,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ #if FOUNDATION_FRAMEWORK
+-@_spi(Unstable) internal import CollectionsInternal
++internal import _FoundationCollections
+ #elseif canImport(_RopeModule)
+ internal import _RopeModule
+ #elseif canImport(_FoundationCollections)
+--- a/Sources/FoundationEssentials/AttributedString/AttributedString+_InternalRun.swift
++++ b/Sources/FoundationEssentials/AttributedString/AttributedString+_InternalRun.swift
+@@ -11,7 +11,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ #if FOUNDATION_FRAMEWORK
+-@_spi(Unstable) internal import CollectionsInternal
++internal import _FoundationCollections
+ #elseif canImport(_RopeModule)
+ internal import _RopeModule
+ #elseif canImport(_FoundationCollections)
+--- a/Sources/FoundationEssentials/AttributedString/AttributedString+_InternalRuns.swift
++++ b/Sources/FoundationEssentials/AttributedString/AttributedString+_InternalRuns.swift
+@@ -11,7 +11,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ #if FOUNDATION_FRAMEWORK
+-@_spi(Unstable) internal import CollectionsInternal
++internal import _FoundationCollections
+ #elseif canImport(_RopeModule)
+ internal import _RopeModule
+ #elseif canImport(_FoundationCollections)
+--- a/Sources/FoundationEssentials/AttributedString/AttributedString+_InternalRunsSlice.swift
++++ b/Sources/FoundationEssentials/AttributedString/AttributedString+_InternalRunsSlice.swift
+@@ -11,7 +11,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ #if FOUNDATION_FRAMEWORK
+-@_spi(Unstable) internal import CollectionsInternal
++internal import _FoundationCollections
+ #elseif canImport(_RopeModule)
+ internal import _RopeModule
+ #elseif canImport(_FoundationCollections)
+--- a/Sources/FoundationEssentials/AttributedString/AttributedString.swift
++++ b/Sources/FoundationEssentials/AttributedString/AttributedString.swift
+@@ -11,7 +11,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ #if FOUNDATION_FRAMEWORK
+-@_spi(Unstable) internal import CollectionsInternal
++internal import _FoundationCollections
+ #elseif canImport(_RopeModule)
+ internal import _RopeModule
+ #elseif canImport(_FoundationCollections)
+--- a/Sources/FoundationEssentials/AttributedString/AttributedStringAttributeConstrainingBehavior.swift
++++ b/Sources/FoundationEssentials/AttributedString/AttributedStringAttributeConstrainingBehavior.swift
+@@ -11,7 +11,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ #if FOUNDATION_FRAMEWORK
+-@_spi(Unstable) internal import CollectionsInternal
++internal import _FoundationCollections
+ #elseif canImport(_RopeModule)
+ internal import _RopeModule
+ #elseif canImport(_FoundationCollections)
+--- a/Sources/FoundationEssentials/AttributedString/AttributedStringCodable.swift
++++ b/Sources/FoundationEssentials/AttributedString/AttributedStringCodable.swift
+@@ -11,7 +11,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ #if FOUNDATION_FRAMEWORK
+-@_spi(Unstable) internal import CollectionsInternal
++internal import _FoundationCollections
+ #elseif canImport(_RopeModule)
+ internal import _RopeModule
+ #elseif canImport(_FoundationCollections)
+@@ -82,7 +82,7 @@
+     public static func encode(_ value: Value, to encoder: Encoder) throws {
+         let data = try NSKeyedArchiver.archivedData(withRootObject: value, requiringSecureCoding: true)
+         var container = encoder.singleValueContainer()
+-        try container.encode(data)
++        try container.encode(Data._unconditionallyBridgeFromObjectiveC(data))
+     }
+ }
+ 
+--- a/Sources/FoundationEssentials/AttributedString/AttributedStringProtocol.swift
++++ b/Sources/FoundationEssentials/AttributedString/AttributedStringProtocol.swift
+@@ -11,7 +11,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ #if FOUNDATION_FRAMEWORK
+-@_spi(Unstable) internal import CollectionsInternal
++internal import _FoundationCollections
+ #elseif canImport(_RopeModule)
+ internal import _RopeModule
+ #elseif canImport(_FoundationCollections)
+@@ -246,46 +246,15 @@
+ 
+ @available(macOS 12, iOS 15, tvOS 15, watchOS 8, *)
+ extension AttributedStringProtocol {
+-    internal func _range<T: StringProtocol>(of stringToFind: T, options: String.CompareOptions = []) -> Range<AttributedString.Index>? {
+-
+-        // TODO: Implement this on BigString to avoid O(n) iteration
+-        let substring = Substring(characters)
+-        guard let range = try? substring._range(of: Substring(stringToFind), options: options) else {
++    public func range<T: StringProtocol>(
++        of stringToFind: T, options: String.CompareOptions = [], locale: Locale? = nil
++    ) -> Range<AttributedString.Index>? {
++        let string = String(characters[...])
++        guard let match = string.range(of: stringToFind, options: options, locale: locale) else {
+             return nil
+         }
+-
+-        let startOffset = substring.utf8.distance(from: substring.startIndex, to: range.lowerBound) // O(1)
+-        let endOffset = substring.utf8.distance(from: substring.startIndex, to: range.upperBound) // O(1)
+-
+-        return self._utf8Index(at: startOffset) ..< self._utf8Index(at: endOffset) // O(log(n))
+-    }
+-
+-    public func range<T: StringProtocol>(of stringToFind: T, options: String.CompareOptions = [], locale: Locale? = nil) -> Range<AttributedString.Index>? {
+-        if locale == nil {
+-            return _range(of: stringToFind, options: options)
+-        }
+-#if FOUNDATION_FRAMEWORK
+-        // TODO: Implement localized AttributedStringProtocol.range(of:) for FoundationPreview
+-        // Since we have secret access to the String property, go ahead and use the full implementation given by Foundation rather than the limited reimplementation we needed for CharacterView.
+-        // FIXME: There is no longer a `String` property. This is going to be terribly slow.
+-        let bstring = self.__guts.string
+-        let bounds = self._stringBounds
+-        let string = String(bstring[bounds])
+-        guard let range = string.range(of: stringToFind, options: options, locale: locale) else {
+-            return nil
+-        }
+-        // Restore original index range.
+-        let utf8Start = string.utf8.distance(from: string.startIndex, to: range.lowerBound)
+-        let utf8End = string.utf8.distance(from: string.startIndex, to: range.upperBound)
+-
+-        let start = bstring.utf8.index(bounds.lowerBound, offsetBy: utf8Start)
+-        let end = bstring.utf8.index(bounds.lowerBound, offsetBy: utf8End)
+-
+-        return AttributedString.Index(start) ..< AttributedString.Index(end)
+-#else
+-        // TODO: Implement localized AttributedStringProtocol.range(of:) for FoundationPreview
+-        return _range(of: stringToFind, options: options)
+-#endif // FOUNDATION_FRAMEWORK
+-    }
+-}
+-
++        let start = string.utf8.distance(from: string.startIndex, to: match.lowerBound)
++        let end = string.utf8.distance(from: string.startIndex, to: match.upperBound)
++        return _utf8Index(at: start) ..< _utf8Index(at: end)
++    }
++}
+--- a/Sources/FoundationEssentials/AttributedString/AttributedSubstring.swift
++++ b/Sources/FoundationEssentials/AttributedString/AttributedSubstring.swift
+@@ -11,7 +11,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ #if FOUNDATION_FRAMEWORK
+-@_spi(Unstable) internal import CollectionsInternal
++internal import _FoundationCollections
+ #elseif canImport(_RopeModule)
+ internal import _RopeModule
+ #elseif canImport(_FoundationCollections)
+--- a/Sources/FoundationEssentials/AttributedString/Conversion.swift
++++ b/Sources/FoundationEssentials/AttributedString/Conversion.swift
+@@ -13,8 +13,7 @@
+ 
+ #if FOUNDATION_FRAMEWORK
+ import Darwin
+-internal import os
+-@_spi(Unstable) internal import CollectionsInternal
++internal import _FoundationCollections
+ #elseif canImport(_RopeModule)
+ internal import _RopeModule
+ #elseif canImport(_FoundationCollections)
+@@ -202,7 +201,9 @@
+         options: _AttributeConversionOptions = []
+     ) throws {
+         // FIXME: Consider making an NSString subclass backed by a BigString
+-        let result = NSMutableAttributedString(string: String(attrStr._guts.string))
++        guard let result = NSMutableAttributedString(string: String(attrStr._guts.string)) else {
++            throw CocoaError(.coderInvalidValue)
++        }
+         // Iterate through each run of the source
+         var nsStartIndex = 0
+         var stringStart = attrStr._guts.string.startIndex
+@@ -213,7 +214,13 @@
+                 let range = NSRange(location: nsStartIndex, length: utf16Length)
+                 let attributes = try Dictionary(AttributeContainer(run.attributes), attributeTable: attributeTable, options: options)
+                 if !attributes.isEmpty {
+-                    result.setAttributes(attributes, range: range)
++                    guard let dictionary = NSMutableDictionary() else {
++                        throw CocoaError(.coderInvalidValue)
++                    }
++                    for (key, value) in attributes {
++                        dictionary.setObject(value, forKey: key.rawValue._bridgeToObjectiveC())
++                    }
++                    result.setAttributes(dictionary, range: range)
+                 }
+             }
+             nsStartIndex += utf16Length
+@@ -258,13 +265,21 @@
+         var hasConstrainedAttributes = false
+ 
+         // Enumerated ranges are guaranteed to be contiguous and have non-zero length
+-        nsStr.enumerateAttributes(in: NSMakeRange(0, nsStr.length), options: []) { (nsAttrs, range, stop) in
++        nsStr.enumerateAttributes(in: NSMakeRange(0, nsStr.length), options: 0) { (nsAttrs, range, stop) in
++            var attributes: [NSAttributedString.Key: Any] = [:]
++            if let nsAttrs, let keys = nsAttrs.allKeys {
++                for index in 0 ..< keys.count {
++                    guard let key = keys.object(at: index) as? NSString,
++                          let value = nsAttrs.object(forKey: key) else { continue }
++                    attributes[NSAttributedString.Key(rawValue: key as String)] = value
++                }
++            }
+             let container: AttributeContainer
+             do {
+-                container = try AttributeContainer(nsAttrs, attributeTable: attributeTable, options: options)
++                container = try AttributeContainer(attributes, attributeTable: attributeTable, options: options)
+             } catch {
+                 conversionError = error
+-                stop.pointee = true
++                stop?.pointee = true
+                 return
+             }
+             
+@@ -361,30 +376,6 @@
+         self.init(location: utf16Start - utf16Base, length: utf16Length)
+     }
+     
+-    @available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
+-    public init?<S: StringProtocol>(_ markdownSourcePosition: AttributedString.MarkdownSourcePosition, in target: S) {
+-        let startOffsets: AttributedString.MarkdownSourcePosition.Offsets
+-        let endOffsets: AttributedString.MarkdownSourcePosition.Offsets
+-        if let start = markdownSourcePosition.startOffsets, let end = markdownSourcePosition.endOffsets {
+-            startOffsets = start
+-            endOffsets = end
+-        } else {
+-            guard let offsets = markdownSourcePosition.calculateOffsets(within: target) else {
+-                self.init(location: NSNotFound, length: NSNotFound)
+-                return
+-            }
+-            startOffsets = offsets.start
+-            endOffsets = offsets.end
+-        }
+-        
+-        // Since bounds are inclusive, we need to advance to the next UTF-16 scalar
+-        // If doing so will leave a hanging high surrogate value (i.e., the UTF-8 offset was within a code point), then don't advance
+-        var actualEndUTF16 = startOffsets.utf16
+-        if endOffsets.utf8 + 1 == endOffsets.utf8NextCodePoint {
+-            actualEndUTF16 += endOffsets.utf16CurrentCodePointLength
+-        }
+-        self.init(location: startOffsets.utf16, length: actualEndUTF16 - startOffsets.utf16)
+-    }
+ }
+ 
+ #endif // FOUNDATION_FRAMEWORK
+@@ -572,17 +563,6 @@
+ 
+ #if FOUNDATION_FRAMEWORK
+     // TODO: Support AttributedString markdown in FoundationPreview
+-    @available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
+-    public init?<S: StringProtocol>(_ markdownSourcePosition: AttributedString.MarkdownSourcePosition, in target: S) {
+-        if let start = markdownSourcePosition.startOffsets, let end = markdownSourcePosition.endOffsets {
+-            self = target.utf8.index(target.startIndex, offsetBy: start.utf8) ..< target.utf8.index(target.startIndex, offsetBy: end.utf8 + 1)
+-        } else {
+-            guard let offsets = markdownSourcePosition.calculateOffsets(within: target) else {
+-                return nil
+-            }
+-            self = target.utf8.index(target.startIndex, offsetBy: offsets.start.utf8) ..< target.utf8.index(target.startIndex, offsetBy: offsets.end.utf8 + 1)
+-        }
+-    }
+ #endif // FOUNDATION_FRAMEWORK
+ }
+ 
+--- a/Sources/FoundationEssentials/AttributedString/FoundationAttributes.swift
++++ b/Sources/FoundationEssentials/AttributedString/FoundationAttributes.swift
+@@ -12,7 +12,7 @@
+ 
+ // MARK: Attribute Scope
+ 
+-#if FOUNDATION_FRAMEWORK
++#if FOUNDATION_FRAMEWORK && !MINE_FOUNDATION_FRAMEWORK
+ internal import Foundation_Private.NSAttributedString
+ #endif
+ 
+@@ -23,6 +23,11 @@
+     @_nonSendable
+     public struct FoundationAttributes : AttributeScope {
+         public let link: LinkAttribute
++#if MINE_FOUNDATION_FRAMEWORK
++        public let inlinePresentationIntent: InlinePresentationIntentAttribute
++        public let presentationIntent: PresentationIntentAttribute
++        public let markdownSourcePosition: MarkdownSourcePositionAttribute
++#endif
+         public let languageIdentifier: LanguageIdentifierAttribute
+         public let personNameComponent: PersonNameComponentAttribute
+         public let numberFormat: NumberFormatAttributes
+@@ -36,7 +41,7 @@
+         @available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
+         public let durationField: DurationFieldAttribute
+         
+-#if FOUNDATION_FRAMEWORK
++#if FOUNDATION_FRAMEWORK && !MINE_FOUNDATION_FRAMEWORK
+         @available(FoundationPreview 0.1, *)
+         public let agreementConcept: AgreementConceptAttribute
+         @available(FoundationPreview 0.1, *)
+@@ -61,7 +66,7 @@
+         @_spi(AutomaticGrammaticalAgreement)
+         @available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
+         public let assumedFallbackInflection: AssumedFallbackInflectionAttribute
+-#endif // FOUNDATION_FRAMEWORK
++#endif // FOUNDATION_FRAMEWORK && !MINE_FOUNDATION_FRAMEWORK
+     }
+ }
+ 
+@@ -77,14 +82,14 @@
+         self[T.self]
+     }
+ 
+-#if FOUNDATION_FRAMEWORK
++#if FOUNDATION_FRAMEWORK && !MINE_FOUNDATION_FRAMEWORK
+     @available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
+     public subscript<T: AttributedStringKey>(
+         dynamicMember keyPath: KeyPath<AttributeScopes.FoundationAttributes.LocalizedStringArgumentAttributes, T>
+     ) -> T {
+         self[T.self]
+     }
+-#endif // FOUNDATION_FRAMEWORK
++#endif // FOUNDATION_FRAMEWORK && !MINE_FOUNDATION_FRAMEWORK
+ }
+ 
+ // MARK: Attribute Definitions
+@@ -104,7 +109,7 @@
+         }
+     }
+     
+-#if FOUNDATION_FRAMEWORK
++#if FOUNDATION_FRAMEWORK && !MINE_FOUNDATION_FRAMEWORK
+     
+     @frozen @_nonSendable
+     @available(FoundationPreview 0.1, *)
+@@ -191,7 +196,7 @@
+         public static let markdownName = "formatNumber"
+     }
+ 
+-#endif // FOUNDATION_FRAMEWORK
++#endif // FOUNDATION_FRAMEWORK && !MINE_FOUNDATION_FRAMEWORK
+     
+     @frozen
+     @_nonSendable
+@@ -378,7 +383,7 @@
+         public typealias Value = Field
+     }
+     
+-#if FOUNDATION_FRAMEWORK
++#if FOUNDATION_FRAMEWORK && !MINE_FOUNDATION_FRAMEWORK
+     
+     @frozen
+     @_nonSendable
+@@ -441,7 +446,7 @@
+         public typealias Value = AttributedString.MarkdownSourcePosition
+     }
+     
+-#endif // FOUNDATION_FRAMEWORK
++#endif // FOUNDATION_FRAMEWORK && !MINE_FOUNDATION_FRAMEWORK
+     
+     @frozen
+     @_nonSendable
+@@ -522,7 +527,7 @@
+         }
+     }
+     
+-#if FOUNDATION_FRAMEWORK
++#if FOUNDATION_FRAMEWORK && !MINE_FOUNDATION_FRAMEWORK
+     @_nonSendable
+     @available(macOS 13, iOS 16, tvOS 16, watchOS 9, *)
+     public struct LocalizedStringArgumentAttributes {
+@@ -571,10 +576,10 @@
+             public static let name = "Foundation.LocalizedURLArgumentAttribute"
+         }
+     }
+-#endif // FOUNDATION_FRAMEWORK
++#endif // FOUNDATION_FRAMEWORK && !MINE_FOUNDATION_FRAMEWORK
+ }
+ 
+-#if FOUNDATION_FRAMEWORK
++#if FOUNDATION_FRAMEWORK && !MINE_FOUNDATION_FRAMEWORK
+ 
+ @available(macOS 12, iOS 15, tvOS 15, watchOS 8, *)
+ extension AttributeScopes.FoundationAttributes.LinkAttribute : ObjectiveCConvertibleAttributedStringKey {
+@@ -632,4 +637,4 @@
+     public typealias _ObjectiveCType = __NSLocalizedNumberFormatRule
+ }
+ 
+-#endif // FOUNDATION_FRAMEWORK
++#endif // FOUNDATION_FRAMEWORK && !MINE_FOUNDATION_FRAMEWORK
+--- a/Sources/FoundationEssentials/LockedState.swift
++++ b/Sources/FoundationEssentials/LockedState.swift
+@@ -11,10 +11,7 @@
+ //===----------------------------------------------------------------------===//
+ 
+ #if canImport(os)
+-internal import os
+-#if FOUNDATION_FRAMEWORK && canImport(C.os.lock)
+-internal import C.os.lock
+-#endif
++import Darwin
+ #elseif os(Android)
+ import Bionic
+ #elseif canImport(Glibc)
+--- a/Sources/FoundationEssentials/String/StringBlocks.swift
++++ b/Sources/FoundationEssentials/String/StringBlocks.swift
+@@ -42,17 +42,17 @@
+         let startingCharacter = self[start]
+ 
+         // Special case when startingCharacter is "\r" or "\n" in "\r\n"
+-        if startingCharacter == .carriageReturn {
++        if startingCharacter == 0x0D {
+             let next = index(after: start)
+-            if next < endIndex && self[next] == .newline {
++            if next < endIndex && self[next] == 0x0A {
+                 return start..<index(after: next)
+             } else {
+                 return start..<index(after: start)
+             }
+-        } else if startingCharacter == .newline {
++        } else if startingCharacter == 0x0A {
+             if start > startIndex {
+                 let idxBefore = index(before: start)
+-                if self[idxBefore] == .carriageReturn {
++                if self[idxBefore] == 0x0D {
+                     return idxBefore..<index(after: start)
+                 } else {
+                     return start..<index(after: start)
+@@ -124,7 +124,7 @@
+                 var idx = index(before: range.lowerBound)
+ 
+                 // Special case where start is between \r and \n
+-                if range.lowerBound < endIndex && self[range.lowerBound] == .newline && self[idx] == .carriageReturn {
++                if range.lowerBound < endIndex && self[range.lowerBound] == 0x0A && self[idx] == 0x0D {
+                     if idx > startIndex {
+                         idx = index(before: idx)
+                     } else {

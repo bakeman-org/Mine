@@ -1,0 +1,14 @@
+{
+  "vendored_input": "third_party/stb-image/stb_image_write.h",
+  "translation_unit": "src/frameworks/ImageIO/ImageIO.m",
+  "configuration": "JPEG callback encoding only; static functions, no stdio; existing PNG encoder retained",
+  "defines": [
+    "STB_IMAGE_WRITE_IMPLEMENTATION",
+    "STB_IMAGE_WRITE_STATIC",
+    "STBI_WRITE_NO_STDIO"
+  ],
+  "flags": [
+    "-fno-strict-aliasing"
+  ],
+  "license": "MIT"
+}

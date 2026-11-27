@@ -1,0 +1,110 @@
+{
+  "date": "2026-11-08",
+  "status": "Experimental standalone compute subset, not default Mine Metal API",
+  "source_license": "MIT",
+  "reference_translator_implementation_dependencies": [],
+  "build": {
+    "mode": "Release",
+    "c_compiler": "GNU16.2.1",
+    "cxx_compiler": "GNU16.2.1",
+    "LLVM": "23.1.4",
+    "SPIRV_Tools": "v2026.4 ef96ed763",
+    "Vulkan_Headers": "v1.4.363"
+  },
+  "hardware": {
+    "name": "Intel(R) Iris(R) Xe Graphics (ADL GT2)",
+    "vendor": "8086",
+    "device": "46a6"
+  },
+  "ctest": {
+    "passed": 5,
+    "total": 5,
+    "skipped": 0,
+    "air_checks": 65,
+    "container_checks": 56,
+    "gpu_runs": 3,
+    "checks_per_gpu_run": 6256,
+    "synchronization_validation_errors": 0
+  },
+  "installed_plain_C_consumer": {
+    "compile_exit": 0,
+    "run_exit": 0,
+    "only_installed_headers": true,
+    "three_installed_libraries_resolved": true
+  },
+  "benchmark": {
+    "installed-C-compile": {
+      "exit": 0
+    },
+    "installed-C-run": {
+      "exit": 0
+    },
+    "installed-C-ldd": {
+      "exit": 0
+    },
+    "public-performance": {
+      "device": "Intel(R) Iris(R) Xe Graphics (ADL GT2)",
+      "checks": 29202,
+      "stats": {
+        "pipeline_creates": 1,
+        "pipeline_hits": 1,
+        "buffer_creates": 10,
+        "group_creates": 5,
+        "submits": 444,
+        "dispatches": 850,
+        "waits": 444,
+        "barriers": 405,
+        "validation_errors": 0
+      },
+      "paired_samples": 24,
+      "timings_ns": {
+        "batch_ns": {
+          "median": 88382.5,
+          "p95": 104579
+        },
+        "split_ns": {
+          "median": 896835.5,
+          "p95": 1755322
+        }
+      },
+      "median_ratio": 10.147206743416401
+    },
+    "public-compiler": {
+      "samples": 100,
+      "identical_code_checks": 300,
+      "cache_storage_identity_checks": 100,
+      "peak_rss_kib": 27320,
+      "timings_ns": {
+        "fresh_library_total_ns": {
+          "median": 207323.0,
+          "p95": 266944
+        },
+        "reuse_ir_no_cache_ns": {
+          "median": 135873.5,
+          "p95": 174994
+        },
+        "cache_call_ns": {
+          "median": 470.0,
+          "p95": 592
+        },
+        "fresh_validate_ns": {
+          "median": 136633.0,
+          "p95": 184142
+        },
+        "reuse_validate_ns": {
+          "median": 125932.0,
+          "p95": 154516
+        }
+      }
+    },
+    "scope": "Authored 397-word shader; same-device/code/data alternating paired submit test; validation off only for performance, separate real synchronization validation passed. Fresh-library compiler test is same warmed process, not cold process."
+  },
+  "limits": [
+    "Authored compute buffers/scalars/acyclic control flow only",
+    "No full MSL/Metal ObjC API/texture graphics/CAMetalLayer integration",
+    "Jianying original shader compilation success count zero; 119 compute entries need textures",
+    "NVIDIA Vulkan device enumeration fails; no NVIDIA shader success",
+    "Finite synthetic same-process measurements; not cold process or application performance guarantee"
+  ],
+  "verification_artifacts": "work/metal-independent-release-private relative to project; private audit originals not needed to build or test"
+}

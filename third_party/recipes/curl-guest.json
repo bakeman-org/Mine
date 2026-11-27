@@ -1,0 +1,56 @@
+{
+  "component": "curl",
+  "version": "8.23.0",
+  "tls_component": "mbedtls",
+  "tls_version": "3.6.7",
+  "build": "tools/build_curl.py",
+  "output": "runtime/usr/lib/libcurl.4.dylib",
+  "install_name": "/usr/lib/libcurl.4.dylib",
+  "compatibility_version": "7.0.0",
+  "current_version": "12.0.0",
+  "licenses": [
+    "curl (including ISC parser notices retained in source)",
+    "Mbed TLS Apache-2.0 option",
+    "Mine glue MIT"
+  ],
+  "configuration_files": [
+    "src/runtime/curl/curl_config.h",
+    "src/runtime/curl/mbedtls_config_guest.h",
+    "src/runtime/curl/inet_bridge.h",
+    "src/runtime/curl/inet_bridge.c"
+  ],
+  "patches": [
+    {
+      "path": "third_party/patches/curl-mine-guest-posix.patch",
+      "sha256": "27c4a148c0b6664f71f4e0093b076ef09faf26dc07aea1f61fc09eacf96acd74",
+      "files": [
+        {
+          "path": "lib/curl_setup.h",
+          "original_sha256": "fb3b905291fe44d82c4435e910a9e987f2cf8f20f3c30a3082c4220db49aa9e7",
+          "patched_sha256": "5250925333061d6441a0819da2e0977f7e88e23e99e6d23c155494830e82ac7d"
+        },
+        {
+          "path": "lib/curlx/wait.c",
+          "original_sha256": "bc07578ef1a36b2a9510b8f5287d3ecfd304e974c8f204e73038c3593f0ecaa8",
+          "patched_sha256": "a41641626e08db970024182e3d3e6df52ed749fb0922f74ad4a239a32255c77f"
+        },
+        {
+          "path": "include/curl/curl.h",
+          "original_sha256": "ad8989a81e79b407355e14d673410d51420bfec48287f4b890d0b211d9235ec3",
+          "patched_sha256": "f6d94d1563ac103f9cd7f1e70adb44f38f8afcda572bba678b5972b133f0521d"
+        }
+      ]
+    }
+  ],
+  "transport": "Existing guest POSIX sockets/poll/resolver/stdio, no additional Host ABI",
+  "tls_verification": "Upstream Mbed TLS chain, time and peer-name validation remain enabled; default Linux CA bundle and per-handle CURLOPT_CAINFO",
+  "supported_protocols": [
+    "http",
+    "https"
+  ],
+  "resolver": "synchronous guest getaddrinfo",
+  "expected_source_counts": {
+    "curl": 195,
+    "mbedtls": 109
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "repository": "https://github.com/swiftlang/swift",
+  "tag": "swift-5.0-RELEASE",
+  "scope": "Complete official CMTime/CMTimeRange Swift overlay over Mine real rational-time C operations; not complete CoreMedia sample/clock/media ABI",
+  "license": "Apache-2.0 WITH Swift Runtime Library Exception",
+  "licenses": [
+    {
+      "path": "third_party/licenses/swift-LICENSE.txt",
+      "sha256": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55"
+    }
+  ],
+  "vendored_inputs": [
+    {
+      "path": "src/frameworks/CoreMedia/Swift/CMTime.swift",
+      "sha256": "81838c50e6bea382045dd01156c9e58217b8a3b991895139c4512b0387f36959",
+      "upstream_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/CoreMedia/CMTime.swift",
+      "upstream_sha256": "81838c50e6bea382045dd01156c9e58217b8a3b991895139c4512b0387f36959",
+      "modified": false
+    },
+    {
+      "path": "src/frameworks/CoreMedia/Swift/CMTimeRange.swift",
+      "sha256": "5459fc99d901e1a8215c134d5b16d60b29677972451975f12c30a33732dc9054",
+      "upstream_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/CoreMedia/CMTimeRange.swift",
+      "upstream_sha256": "5459fc99d901e1a8215c134d5b16d60b29677972451975f12c30a33732dc9054",
+      "modified": false
+    }
+  ],
+  "C_inputs": [
+    {
+      "path": "sdk/include/CoreMedia/CoreMedia.h",
+      "sha256": "5b7628c8f1689cecc2065b54b9752e3a740b26520bffd97f611de10390b2bed3",
+      "license": "MIT"
+    },
+    {
+      "path": "sdk/include/CoreMedia/CMTag.h",
+      "sha256": "1f03210bdb1391fc37d9c7bf8189d674b082c988e3b79c959b292ce52f33523e",
+      "license": "MIT"
+    },
+    {
+      "path": "sdk/include/CoreMedia/CMBlockBuffer.h",
+      "sha256": "5b1aa4f74e2c3ebaa11686c08e591e082fa734ce038427f87ec2e06d83e13193",
+      "license": "MIT"
+    },
+    {
+      "path": "src/frameworks/CoreMedia/BlockBuffer.m",
+      "sha256": "2ee600e0a328b8270d351759da9f4c240d21865cc9d430782e47aa0938d3c148",
+      "license": "MIT"
+    },
+    {
+      "path": "sdk/include/CoreMedia/CMBaseObject.h",
+      "sha256": "23e5f5cea5e104924bcf978fb6104d69bec145526b84557c6129f47a087bfa13",
+      "license": "MIT"
+    },
+    {
+      "path": "src/frameworks/CoreMedia/BaseObject.m",
+      "sha256": "574bee1bcb288b962ba75b3d094212430da04eca0fddafefc884298b2412fe71",
+      "license": "MIT"
+    },
+    {
+      "path": "src/frameworks/CoreMedia/MediaPlugins.m",
+      "sha256": "619b8bfb96e319b79cebfc5a52c10037272d1a061e2adf35ceb6f0c22fe1ab98",
+      "license": "MIT"
+    },
+    {
+      "path": "src/frameworks/CoreMedia/MediaPlugins.h",
+      "sha256": "3cad356856477f22fda8a0e6c7230b57737f888713879f835109c5055d9d3c39",
+      "license": "MIT"
+    },
+    {
+      "path": "src/frameworks/CoreMedia/Media.m",
+      "sha256": "293a8dcafb8babe46a63718ffd3305ede2e9e3d3852ec4be2ec6d1bf596b8ca8",
+      "license": "MIT"
+    },
+    {
+      "path": "src/frameworks/CoreMedia/Time.m",
+      "sha256": "e5dc179724dd36c6a923dcd298e00b4de0dddaf14368ad6c71743495d5289445",
+      "license": "MIT"
+    },
+    {
+      "path": "src/frameworks/CoreMedia/Clock.m",
+      "sha256": "598ff2123c650c2295215c37d43d1d2633dd7acc37d327bd7ea1462da096b8cd",
+      "license": "MIT"
+    },
+    {
+      "path": "src/frameworks/CoreMedia/Tags.m",
+      "sha256": "6c1badc877b83a0085fbac9b2c40f1cf67f5a782026e33357dcfd6a86d3a92f4",
+      "license": "MIT"
+    },
+    {
+      "path": "src/frameworks/CoreMedia/VideoTags.m",
+      "sha256": "bf1168d72d7fe6d4f05a2db3e47f909ae9c05a5e5e637c784b08275e2c9019f7",
+      "license": "MIT"
+    },
+    {
+      "path": "src/frameworks/CoreMedia/SampleDescriptions.m",
+      "sha256": "c1b721b782a4fff950f52ed7ac6f8f9bcef542687cb8c4091a8c6df9b03feaa7",
+      "license": "MIT"
+    },
+    {
+      "path": "sdk/include/CoreMedia/CMFormatDescriptionBridge.h",
+      "sha256": "f67fbca368327d0a665290f8bc7d06ca375f3a3887ee4f332f240e321503f617",
+      "license": "MIT"
+    }
+  ],
+  "nominal_ABI": "Anonymous C typedef CMTime/CMTimeRange preserve original consumer So6CMTimea/So11CMTimeRangea, no tag-V substitution, same LP64 bytes"
+}

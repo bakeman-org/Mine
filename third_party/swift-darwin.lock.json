@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "scope": "Bounded official Darwin Swift overlay: POSIX two-argument open/noErr, re-exporting the real thread-local _errno overlay.",
+  "upstream": {
+    "repository": "https://github.com/swiftlang/swift",
+    "tag": "swift-6.0.3-RELEASE",
+    "commit": "6a862d2eb7128ff1f317b07e8ad1a6da939775f3",
+    "archive_sha256": "eef9f312d00540cfabc35cb1da9221dd15d3aaca546497a14f29a641ee6484e3",
+    "license": "Apache-2.0 WITH Swift-exception",
+    "sources": {
+      "stdlib/public/Platform/Platform.swift": "a77f58fe41ea784b552f3391b0ecb372b8212100df822ab0eb5943d0b2ae1ea0",
+      "stdlib/public/Platform/Darwin.swift.gyb": "3006e43fce78b42b5c0f5cf55c7ce6cac44b819840879d933809229b859aa08d",
+      "stdlib/public/SwiftShims/swift/shims/LibcOverlayShims.h": "69dcc240d19340b4d60cd948829e20e501109a2e5d266128a5b352812c5cac1e"
+    }
+  },
+  "licenses": [
+    {
+      "path": "third_party/licenses/swift-LICENSE.txt",
+      "sha256": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55"
+    }
+  ],
+  "shared_inputs": [],
+  "overlays": {
+    "Darwin": {
+      "source": {
+        "path": "src/runtime/swift/Darwin.swift",
+        "sha256": "5a6acca5dcc79db118ab889e52243b856831a06c2269882b96d923923fc15448"
+      },
+      "adaptations": [
+        "Select only noErr and the two-argument open from Platform.swift and re-export the underlying Clang Darwin module. Public signatures and bodies are unchanged.",
+        "Re-export the source-built _errno Swift module and runtime image, preserving a single Darwin.errno implementation shared by both import paths."
+      ]
+    }
+  }
+}

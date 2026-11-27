@@ -1,0 +1,63 @@
+//
+//  Compute.swift
+//  OpenAttributeGraphShims
+
+#if OPENATTRIBUTEGRAPH_COMPUTE
+
+@_exported public import Compute
+
+public typealias OAGAttributeInfo = IAGAttributeInfo
+public typealias OAGCachedValueOptions = CachedValueOptions
+public typealias OAGChangedValueFlags = IAGChangedValueFlags
+public typealias OAGInputOptions = InputOptions
+public typealias OAGValue = IAGChangedValue
+public typealias OAGValueOptions = IAGValueOptions
+
+extension AnyAttribute {
+    public typealias Flags = Subgraph.Flags
+}
+
+extension Subgraph {
+    public typealias ChildFlags = AnyAttribute.Flags
+}
+
+extension Graph {
+    public typealias TraceOptions = TraceFlags
+
+    public static func startTracing(_ graph: Graph?, options: TraceOptions) {
+        startTracing(graph, flags: options)
+    }
+
+    public static func startProfiling() {
+        startProfiling(nil)
+    }
+
+    public static func stopProfiling() {
+        stopProfiling(nil)
+    }
+
+    public func startProfiling() {
+        Self.startProfiling(self)
+    }
+
+    public func stopProfiling() {
+        Self.stopProfiling(self)
+    }
+
+    public func resetProfile() {
+        Graph.resetProfile(Optional(self))
+    }
+}
+
+
+extension _AttributeBody {
+    public typealias Flags = _AttributeType.Flags
+}
+
+extension CachedValueOptions {
+    public static var _1: CachedValueOptions = .unprefetched
+}
+
+public let attributeGraphVendor = AttributeGraphVendor.compute
+
+#endif

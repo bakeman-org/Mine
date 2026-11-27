@@ -1,0 +1,209 @@
+// SPDX-License-Identifier: MIT
+module Foundation [system] {
+  header "Foundation/Foundation.h"
+  export *
+  link framework "Foundation"
+}
+// Thread-local Darwin errno; its Swift overlay preserves the Darwin ABI.
+module _errno [system] {
+  header "errno.h"
+  export *
+  link "System"
+}
+
+// Darwin C declarations used by the source-built SDK overlays.
+module Darwin [system] {
+  header "MacTypes.h"
+  header "MineSystemShims.h"
+  header "fcntl.h"
+  header "unistd.h"
+  header "time.h"
+  header "os/lock.h"
+  header "pthread.h"
+  header "uuid/uuid.h"
+  export *
+  link "System"
+}
+
+module CoreFoundation [system] {
+  header "CoreFoundation/CoreFoundation.h"
+  export *
+  link framework "CoreFoundation"
+}
+
+module _MineCryptoDigest [system] {
+  header "mine/crypto_digest.h"
+  export *
+  link "System"
+}
+
+module CoreGraphics [system] {
+  header "CoreGraphics/CoreGraphics.h"
+  export *
+  link framework "CoreGraphics"
+}
+
+module dyldPrivate [system] {
+  header "mach-o/dyld_priv.h"
+  export *
+  link "System"
+}
+
+module ObjectiveC [system] {
+  header "objc/objc.h"
+  header "objc/runtime.h"
+  header "objc/NSObject.h"
+  export *
+  link "objc"
+}
+
+module _SwiftObjectiveCOverlayShims [system] {
+  header "ObjectiveC/MineObjectiveCOverlay.h"
+  export *
+}
+
+module CloudKit [system] {
+  header "CloudKit/CloudKit.h"
+  export *
+  link framework "CloudKit"
+}
+
+module NaturalLanguage {
+  header "NaturalLanguage/NaturalLanguage.h"
+  export *
+  link framework "NaturalLanguage"
+}
+
+// Exact shared memory/I/O closure for the genuine Swift Data source.
+module _MineFoundationDataShims [system] {
+  header "Foundation/MineDataShims.h"
+  export *
+}
+
+// Public operations used by real Swift Foundation value bridges.
+module _MineFoundationValueShims [system] {
+  header "Foundation/MineValueShims.h"
+  export *
+}
+
+// ICU-backed number format style backend (FloatingPointFormatStyle family).
+module _MineFoundationNumberFormatShims [system] {
+  header "Foundation/MineNumberFormatStyle.h"
+  export *
+}
+
+module UniformTypeIdentifiers [system] {
+  header "UniformTypeIdentifiers/UniformTypeIdentifiers.h"
+  export *
+  link framework "UniformTypeIdentifiers"
+}
+
+module CoreMedia [system] {
+  header "CoreMedia/CoreMedia.h"
+  export *
+  link framework "CoreMedia"
+}
+
+module StoreKit [system] {
+  header "StoreKit/StoreKit.h"
+  export *
+  link framework "StoreKit"
+}
+
+module CoreML [system] {
+  header "CoreML/CoreML.h"
+  export *
+  link framework "CoreML"
+}
+
+module AppKit [system] {
+  header "AppKit/AppKit.h"
+  export *
+  link framework "AppKit"
+}
+
+module MediaPlayer [system] {
+  header "MediaPlayer/MediaPlayer.h"
+  export *
+  link framework "MediaPlayer"
+}
+
+module AuthenticationServices [system] {
+  header "AuthenticationServices/AuthenticationServices.h"
+  export *
+  link framework "AuthenticationServices"
+}
+
+module SafariServices [system] {
+  header "SafariServices/SafariServices.h"
+  export *
+  link framework "SafariServices"
+}
+
+module Vision [system] {
+  header "Vision/Vision.h"
+  export *
+  link framework "Vision"
+}
+
+module os [system] {
+  module log {
+    header "os/log.h"
+    export *
+  }
+  module signpost {
+    header "os/signpost.h"
+    export *
+  }
+  export *
+}
+
+module OSLog [system] {
+  header "OSLog/OSLog.h"
+  export *
+  link framework "OSLog"
+}
+
+module _SwiftOSOverlayShims [system] {
+  header "MineOSOverlay.h"
+  export *
+}
+
+module _MineAppleArchiveShims [system] {
+  header "MineArchiveShims.h"
+  export *
+}
+
+module Accelerate [system] {
+  header "Accelerate/Accelerate.h"
+  export *
+  link framework "Accelerate"
+}
+
+module SceneKit [system] {
+  header "SceneKit/SceneKit.h"
+  export *
+  link framework "SceneKit"
+}
+
+module _SwiftDispatchOverlayShims [system] { header "MineDispatchOverlayShims.h" export * }
+
+module _MineNetworkShims [system] {
+  header "Network/MineNetworkShims.h"
+  export *
+}
+
+module AVFoundation [system] {
+  header "AVFoundation/AVFoundation.h"
+  export *
+  link framework "AVFoundation"
+}
+
+// The Objective-C CoreData ABI is available to real Swift @NSManaged clients.
+module CoreData [system] {
+  header "CoreData/CoreData.h"
+  export *
+  link framework "CoreData"
+}
+
+module MineMarkdown [system] { header "mine/markdown_abi.h" export * }

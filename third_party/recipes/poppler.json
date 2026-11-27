@@ -1,0 +1,9 @@
+{
+  "full_archive": true,
+  "required_source_files": [
+    "cpp/poppler-page-renderer.cpp",
+    "COPYING"
+  ],
+  "cmake": "cmake/pdf.cmake",
+  "target": "mine-pdf-render"
+}

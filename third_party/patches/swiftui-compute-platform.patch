@@ -1,0 +1,289 @@
+--- a/Sources/Compute/Attribute/AttributeType.swift
++++ b/Sources/Compute/Attribute/AttributeType.swift
+@@ -7,6 +7,10 @@
+ }
+ 
+ extension String {
++    static func _describingErased(_ subject:UnsafeRawPointer,of type:Any.Type)->String {
++        func opened<T>(_ type:T.Type)->String {String._describing(subject,of:type)}
++        return _openExistential(type,do:opened)
++    }
+ 
+     static func _describing<Subject>(_ subject: UnsafeRawPointer, of type: Subject.Type) -> String {
+         return String(describing: subject.assumingMemoryBound(to: Subject.self).pointee)
+@@ -35,27 +39,27 @@
+         #if os(iOS) || os(macOS)
+         vtable.pointee.self_description = { attributeType, body in
+             let description: String
+-            if let selfType = attributeType.pointee.self_id.type
+-                as? any CustomStringConvertible.Type
++            let selfType=attributeType.pointee.self_id.type
++            if selfType is any CustomStringConvertible.Type
+             {
+-                description = String._describing(body, of: selfType)
++                description = String._describingErased(body,of:selfType)
+             } else {
+                 description = attributeType.pointee.self_id.description
+             }
+-            return Unmanaged<CFString>.passRetained(description as CFString).autorelease()
++            return Unmanaged<CFString>.passRetained(description.cfString).autorelease()
+         }
+         vtable.pointee.value_description = { attributeType, value in
+             let valueType = attributeType.pointee.value_id.type
+-            let description = String._describing(value, of: valueType)
+-            return Unmanaged<CFString>.passRetained(description as CFString).autorelease()
++            let description = String._describingErased(value,of:valueType)
++            return Unmanaged<CFString>.passRetained(description.cfString).autorelease()
+         }
+         #else
+         vtable.pointee.copy_self_description = { attributeType, body in
+             let description: String
+-            if let selfType = attributeType.pointee.self_id.type
+-                as? any CustomStringConvertible.Type
++            let selfType=attributeType.pointee.self_id.type
++            if selfType is any CustomStringConvertible.Type
+             {
+-                description = String._describing(body, of: selfType)
++                description = String._describingErased(body,of:selfType)
+             } else {
+                 description = attributeType.pointee.self_id.description
+             }
+@@ -63,7 +67,7 @@
+         }
+         vtable.pointee.copy_value_description = { attributeType, value in
+             let valueType = attributeType.pointee.value_id.type
+-            let description = String._describing(value, of: valueType)
++            let description = String._describingErased(value,of:valueType)
+             return Unmanaged<CFString>.passRetained(description.cfString)
+         }
+         #endif
+@@ -77,7 +81,7 @@
+         selfType: any _AttributeBody.Type,
+         valueType: Metadata,
+         flags: Flags,
+-        update: @escaping (UnsafeMutableRawPointer, AnyAttribute) -> Void,
++        update: @escaping (UnsafeMutableRawPointer, AnyAttribute) -> Void
+     ) {
+         var flags = flags
+         flags.insert(selfType.flags)
+--- a/Sources/Compute/Graph/Graph.swift
++++ b/Sources/Compute/Graph/Graph.swift
+@@ -149,6 +149,7 @@
+         }
+     }
+ 
++    #if !MINE_COMPUTE_CORE_ONLY
+     @_transparent
+     public func addNamedTraceEvent(
+         _ eventID: Graph.NamedTraceEventID,
+@@ -174,6 +175,7 @@
+         )
+         #endif
+     }
++    #endif
+ }
+ 
+ extension Graph {
+@@ -194,7 +196,7 @@
+     }
+ }
+ 
+-#if canImport(Darwin)
++#if canImport(Darwin) && !MINE_COMPUTE_CORE_ONLY
+ extension Graph {
+     public func print(includeValues: Bool) {
+         Swift.print(graphvizDescription(includeValues: includeValues))
+--- a/Sources/Compute/Graph/TreeElement.swift
++++ b/Sources/Compute/Graph/TreeElement.swift
+@@ -19,10 +19,13 @@
+ 
+ extension TreeElement.Children: @retroactive Sequence, @retroactive IteratorProtocol {
+     public typealias Element = TreeElement
++    public mutating func next()->TreeElement? {__IAGTreeElementGetNextChild(&self)}
++    public mutating func next(includeChildSubgraphs:Bool)->TreeElement? {__IAGTreeElementGetNextChild2(&self,includeChildSubgraphs)}
+ }
+ 
+ extension TreeElement.Values: @retroactive Sequence, @retroactive IteratorProtocol {
+     public typealias Element = TreeValue
++    public mutating func next()->TreeValue? {__IAGTreeElementGetNextValue(&self)}
+ }
+ 
+ extension TreeElement {
+--- a/Sources/Compute/Runtime/Metadata.swift
++++ b/Sources/Compute/Runtime/Metadata.swift
+@@ -43,7 +43,7 @@
+ 
+     public var description: String {
+         #if os(iOS) || os(macOS)
+-        return __IAGTypeDescription(self) as String
++        return String(__IAGTypeDescription(self))
+         #else
+         return String(__IAGTypeCopyDescription(self))
+         #endif
+--- a/Sources/Compute/Utility/FoundationExtensions/String+CFString.swift
++++ b/Sources/Compute/Utility/FoundationExtensions/String+CFString.swift
+@@ -1,32 +1,22 @@
++// Mine source adaptation of the MIT Compute CF string bridge; preserve Unicode/NUL.
+ import Foundation
+-
+ extension String {
+-    init(_ cfString: CFString) {
+-        if let ptr = CFStringGetCStringPtr(cfString, CFStringBuiltInEncodings.UTF8.rawValue) {
+-            self.init(cString: ptr)
+-            return
++    init(_ source: CFString) {
++        let length=CFStringGetLength(source)
++        let capacity=CFStringGetMaximumSizeForEncoding(length,CFStringEncoding(kCFStringEncodingUTF8))+1
++        var bytes=[UInt8](repeating:0,count:capacity)
++        var used=0
++        let converted=bytes.withUnsafeMutableBufferPointer {
++            CFStringGetBytes(source,CFRangeMake(0,length),CFStringEncoding(kCFStringEncodingUTF8),0,0,$0.baseAddress,$0.count,&used)
+         }
+-
+-        let length = CFStringGetLength(cfString)
+-        let maxSize = CFStringGetMaximumSizeForEncoding(length, CFStringBuiltInEncodings.UTF8.rawValue) + 1
+-
+-        let buffer = UnsafeMutablePointer<CChar>.allocate(capacity: maxSize)
+-        defer { buffer.deallocate() }
+-
+-        guard CFStringGetCString(cfString, buffer, maxSize, CFStringBuiltInEncodings.UTF8.rawValue) else {
+-            self = ""
+-            return
++        precondition(converted==length)
++        self.init(decoding:bytes[..<used],as:UTF8.self)
++    }
++    var cfString:CFString {
++        let bytes=Array(utf8)
++        return bytes.withUnsafeBufferPointer {
++            guard let result=CFStringCreateWithBytes(nil,$0.baseAddress,$0.count,CFStringEncoding(kCFStringEncodingUTF8),0)else{preconditionFailure("CFString allocation failed")}
++            return result.takeRetainedValue()
+         }
+-        self.init(cString: buffer)
+-    }
+-
+-    var cfString: CFString {
+-        guard let cString = self.cString(using: .utf8),
+-            let cfString = CFStringCreateWithCString(nil, cString, CFStringBuiltInEncodings.UTF8.rawValue)
+-        else {
+-            let utf8 = Array(self.utf8)
+-            return CFStringCreateWithBytes(nil, utf8, utf8.count, CFStringBuiltInEncodings.UTF8.rawValue, false)
+-        }
+-        return cfString
+     }
+ }
+--- a/Sources/ComputeCxx/Data/Table.cpp
++++ b/Sources/ComputeCxx/Data/Table.cpp
+@@ -281,12 +281,9 @@
+     void *mapped_pages_address =
+         reinterpret_cast<void *>(_vm_region_base_address + ((page_index * page_size) & ~(mapped_pages_size - 1)));
+ 
+-#if TARGET_OS_MAC
+-    int advice = reusable ? MADV_FREE_REUSABLE : MADV_FREE_REUSE;
+-#else
+-    int advice = reusable ? MADV_FREE : MADV_NORMAL;
+-#endif
+-    madvise(mapped_pages_address, mapped_pages_size, advice);
++    // Mine has no reusable-page advisory API yet. Keep these unused mapped
++    // pages backed; do not discard live graph contents or fake madvise success.
++    (void)mapped_pages_address;
+ 
+     static bool unmap_reusable = []() -> bool {
+         char *result = getenv("IAG_UNMAP_REUSABLE");
+--- a/Sources/ComputeCxx/Graph/Graph.mm
++++ b/Sources/ComputeCxx/Graph/Graph.mm
+@@ -3,6 +3,7 @@
+ #if TARGET_OS_MAC
+ 
+ #import <Foundation/Foundation.h>
++#include <ComputeZlib.h>
+ #include <iostream>
+ #include <ranges>
+ 
+@@ -1155,14 +1156,14 @@
+     if ([[path pathExtension] isEqualToString:@"iag-gzon"]) {
+         // Disassembly writes compressed data directly using gzwrite instead of
+         // creating an intermediate NSData object
+-        data = [data compressedDataUsingAlgorithm:NSDataCompressionAlgorithmZlib error:&error];
++        data = mine_compute_zlib_compress(data,&error);
+         if (!data) {
+             fprintf(stdout, "Unable to write to \"%s\": %s\n", [path UTF8String], [[error description] UTF8String]);
+             return;
+         }
+     }
+ 
+-    if (![data writeToFile:path options:0 error:&error]) {
++    if (![data writeToFile:path options:(NSDataWritingOptions)0 error:&error]) {
+         fprintf(stdout, "Unable to write to \"%s\": %s\n", [path UTF8String], [[error description] UTF8String]);
+         return;
+     }
+--- a/Sources/ComputeCxx/Graph/TraceRecorder.cpp
++++ b/Sources/ComputeCxx/Graph/TraceRecorder.cpp
+@@ -1,13 +1,11 @@
+ #include "TraceRecorder.h"
++#include <ComputeBacktrace.h>
+ 
+ #include <algorithm>
+ #include <dlfcn.h>
+ #include <execinfo.h>
+ #include <fcntl.h>
+ #include <uuid/uuid.h>
+-#if TARGET_OS_MAC && TARGET_OS_OSX
+-#include <mach/mach_vm.h>
+-#endif
+ #include <ptrauth.h>
+ #include <ranges>
+ 
+@@ -328,22 +326,9 @@
+                     if (dl_info.dli_fbase) {
+                         encoder.encode_field_varint(3, reinterpret_cast<uint64_t>(dl_info.dli_fbase));
+ 
+-                        // TODO: what is the correct ptrauth key?
+-                        mach_vm_address_t address =
+-                            (mach_vm_address_t)ptrauth_strip(dl_info.dli_fbase, ptrauth_key_process_independent_code);
+-                        mach_vm_size_t size = 0;
+-                        vm_region_basic_info_data_64_t info;
+-                        mach_msg_type_number_t info_count = VM_REGION_BASIC_INFO_COUNT_64;
+-                        mach_port_t object_name = MACH_PORT_NULL;
+-                        kern_return_t status =
+-                            mach_vm_region(mach_task_self(), &address, &size, VM_REGION_BASIC_INFO_64,
+-                                           (vm_region_info_t)&info, &info_count, &object_name);
+-                        if (object_name) {
+-                            mach_port_deallocate(mach_task_self(), object_name);
+-                        }
+-                        if (status == KERN_SUCCESS) {
+-                            encoder.encode_field_varint(4, size);
+-                        }
++                        // Mine has no mach_vm_region API yet. Retain identity/address
++                        // metadata and omit optional mapped-size field4, without a fake query.
++
+                     }
+                 }
+ 
+--- a/Sources/ComputeCxx/include/ComputeCxx/IAGTreeElement.h
++++ b/Sources/ComputeCxx/include/ComputeCxx/IAGTreeElement.h
+@@ -42,8 +42,7 @@
+ 
+ IAG_EXPORT
+ IAG_REFINED_FOR_SWIFT
+-IAGTreeValue _Nullable IAGTreeElementGetNextValue(IAGTreeElementValueIterator *iter)
+-    IAG_SWIFT_NAME(TreeElement.Values.next(self:));
++IAGTreeValue _Nullable IAGTreeElementGetNextValue(IAGTreeElementValueIterator *iter);
+ 
+ // MARK: Iterating nodes
+ 
+@@ -76,13 +75,11 @@
+ 
+ IAG_EXPORT
+ IAG_REFINED_FOR_SWIFT
+-IAGTreeElement _Nullable IAGTreeElementGetNextChild(IAGTreeElementChildIterator *iter)
+-    IAG_SWIFT_NAME(TreeElement.Children.next(self:));
++IAGTreeElement _Nullable IAGTreeElementGetNextChild(IAGTreeElementChildIterator *iter);
+ 
+ IAG_EXPORT
+ IAG_REFINED_FOR_SWIFT
+-IAGTreeElement _Nullable IAGTreeElementGetNextChild2(IAGTreeElementChildIterator *iter, bool include_child_subgraphs)
+-    IAG_SWIFT_NAME(TreeElement.Children.next(self:includeChildSubgraphs:));
++IAGTreeElement _Nullable IAGTreeElementGetNextChild2(IAGTreeElementChildIterator *iter, bool include_child_subgraphs);
+ 
+ IAG_EXTERN_C_END
+ 

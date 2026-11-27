@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "component": "llvm-compiler-rt-integer",
+  "sources": [
+    "lib/builtins/divti3.c",
+    "lib/builtins/udivti3.c",
+    "lib/builtins/udivmodti4.c",
+    "lib/builtins/muloti4.c",
+    "lib/builtins/powidf2.c",
+    "lib/builtins/powisf2.c",
+    "lib/builtins/modti3.c",
+    "lib/builtins/umodti3.c",
+    "lib/builtins/muldc3.c",
+    "lib/builtins/mulsc3.c",
+    "lib/builtins/divdc3.c",
+    "lib/builtins/divsc3.c",
+    "lib/builtins/atomic.c"
+  ],
+  "flags": [
+    "-std=c11",
+    "-O2"
+  ],
+  "source_flags": {
+    "lib/builtins/atomic.c": [
+      "-U__APPLE__"
+    ]
+  },
+  "notes": [
+    "Unmodified upstream arithmetic builtins for complex multiplication and division, libc++ filesystem, and int128 overflow handling.",
+    "The arbitrary-size atomic builtins use the upstream portable lock implementation on Mine. The compiler still targets Mach-O."
+  ]
+}

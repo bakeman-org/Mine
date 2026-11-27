@@ -1,0 +1,33 @@
+--- a/runtime/Messengers.subproj/objc-msg-arm64.s	2026-11-16 00:31:20.356424105 -0800
++++ b/runtime/Messengers.subproj/objc-msg-arm64.s	2026-11-16 00:31:20.379602202 -0800
+@@ -533,6 +533,22 @@
+ // Look up the class for a tagged pointer in x0, placing it in x16.
+ .macro GetTaggedClass
+ 
++	// OBJC_TAG_Constant_CFString (136): the payload is the address of an
++	// existing __cfstring record, tagged as 0b1100...0111. Unbox the receiver
++	// and dispatch on the record's real class instead of a tag class slot.
++	lsr	x10, x0, #48
++	cmp	x10, #0xC000
++	b.ne	1f
++	and	x10, x0, #0x7
++	cmp	x10, #0x7
++	b.ne	1f
++	sub	x0, x0, #7		// clear the low tag bits (they are exactly 111)
++	lsl	x0, x0, #16		// clear the tag bits above the 48-bit address
++	lsr	x0, x0, #16
++	ldr	x10, [x0]		// isa of the constant string record
++	GetClassFromIsa_p16 x10, 1, x0
++	b	2f
++1:
+ 	and	x10, x0, #0x7		// x10 = small tag
+ 	asr	x11, x0, #55		// x11 = large tag with 1s filling the top (because bit 63 is 1 on a tagged pointer)
+ 	cmp	x10, #7		// tag == 7?
+@@ -546,6 +562,7 @@
+ 	adrp	x10, _objc_debug_taggedpointer_classes@PAGE
+ 	add	x10, x10, _objc_debug_taggedpointer_classes@PAGEOFF
+ 	ldr	x16, [x10, x12, LSL #3]
++2:
+ 
+ .endmacro
+ #endif

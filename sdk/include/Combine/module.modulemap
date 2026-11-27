@@ -1,0 +1,4 @@
+module MineCombineQueue [system] {
+  header "CombineQueue.h"
+  export *
+}

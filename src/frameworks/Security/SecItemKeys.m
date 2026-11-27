@@ -1,0 +1,69 @@
+/* SPDX-License-Identifier: MIT -- public key/value facts, independently defined. */
+#include <Security/SecItem.h>
+#include <Security/SecPolicy.h>
+CFStringRef const kSecAttrSubject=CFSTR("subj");
+CFStringRef const kSecClass=CFSTR("class");
+CFStringRef const kSecClassCertificate=CFSTR("cert");
+CFStringRef const kSecMatchLimit=CFSTR("m_Limit");
+CFStringRef const kSecMatchLimitAll=CFSTR("m_LimitAll");
+CFStringRef const kSecMatchSearchList=CFSTR("m_SearchList");
+CFStringRef const kSecMatchItemList=CFSTR("m_ItemList");
+CFStringRef const kSecReturnRef=CFSTR("r_Ref");
+CFStringRef const kSecPolicyOid=CFSTR("SecPolicyOid");
+CFStringRef const kSecPolicyAppleSSL=CFSTR("1.2.840.113635.100.1.3");
+
+/* Public SecItem query facts; this does not implement keychain storage. */
+CFStringRef const kSecAttrAccessGroup=CFSTR("agrp");
+CFStringRef const kSecAttrAccessible=CFSTR("pdmn");
+CFStringRef const kSecAttrAccessibleWhenUnlocked=CFSTR("ak");
+CFStringRef const kSecAttrAccount=CFSTR("acct");
+CFStringRef const kSecAttrGeneric=CFSTR("gena");
+CFStringRef const kSecAttrService=CFSTR("svce");
+CFStringRef const kSecAttrServer=CFSTR("srvr");
+CFStringRef const kSecAttrSecurityDomain=CFSTR("sdmn");
+CFStringRef const kSecAttrProtocol=CFSTR("ptcl");
+CFStringRef const kSecAttrAuthenticationType=CFSTR("atyp");
+CFStringRef const kSecAttrPort=CFSTR("port");
+CFStringRef const kSecAttrPath=CFSTR("path");
+CFStringRef const kSecAttrProtocolHTTP=CFSTR("http");
+CFStringRef const kSecAttrProtocolHTTPS=CFSTR("htps");
+CFStringRef const kSecAttrProtocolFTP=CFSTR("ftp ");
+CFStringRef const kSecAttrProtocolSSH=CFSTR("ssh ");
+CFStringRef const kSecAttrProtocolSMB=CFSTR("smb ");
+CFStringRef const kSecAttrAuthenticationTypeDefault=CFSTR("dflt");
+CFStringRef const kSecAttrAuthenticationTypeHTTPBasic=CFSTR("http");
+CFStringRef const kSecAttrAuthenticationTypeHTTPDigest=CFSTR("httd");
+CFStringRef const kSecAttrApplicationTag=CFSTR("atag");
+CFStringRef const kSecAttrSynchronizable=CFSTR("sync");
+CFStringRef const kSecClassGenericPassword=CFSTR("genp");
+CFStringRef const kSecClassInternetPassword=CFSTR("inet");
+CFStringRef const kSecClassKey=CFSTR("keys");
+CFStringRef const kSecMatchLimitOne=CFSTR("m_LimitOne");
+CFStringRef const kSecReturnAttributes=CFSTR("r_Attributes");
+CFStringRef const kSecReturnData=CFSTR("r_Data");
+CFStringRef const kSecReturnPersistentRef=CFSTR("r_PersistentRef");
+CFStringRef const kSecValueData=CFSTR("v_Data");
+CFStringRef const kSecValuePersistentRef=CFSTR("v_PersistentRef");
+CFStringRef const kSecAttrKeyClass=CFSTR("kcls");
+CFStringRef const kSecAttrKeyClassPublic=CFSTR("0");
+CFStringRef const kSecAttrKeyClassPrivate=CFSTR("1");
+CFStringRef const kSecAttrKeySizeInBits=CFSTR("bsiz");
+CFStringRef const kSecAttrKeyType=CFSTR("type");
+CFStringRef const kSecAttrKeyTypeRSA=CFSTR("42");
+
+const CFStringRef kSecPrivateKeyAttrs = CFSTR("private");
+const CFStringRef kSecAttrAccessControl = CFSTR("accc");
+const CFStringRef kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly = CFSTR("cku");
+const CFStringRef kSecAttrIsPermanent = CFSTR("perm");
+const CFStringRef kSecAttrLabel = CFSTR("labl");
+const CFStringRef kSecAttrTokenIDSecureEnclave = CFSTR("com.apple.setoken");
+const CFStringRef kSecAttrTokenID = CFSTR("tkid");
+const CFStringRef kSecAttrKeyTypeECSECPrimeRandom = CFSTR("73");
+const CFStringRef kSecAttrCanSign = CFSTR("sign");
+const CFStringRef kSecClassIdentity = CFSTR("idnt");
+const CFStringRef kSecUseAuthenticationContext = CFSTR("u_AuthCtx");
+const CFStringRef kSecUseDataProtectionKeychain = CFSTR("nleg");
+const CFStringRef kSecAttrAccessibleWhenUnlockedThisDeviceOnly = CFSTR("aku");
+const CFStringRef kSecAttrApplicationLabel = CFSTR("klbl");
+const CFStringRef kSecValueRef = CFSTR("v_Ref");
+const CFStringRef kSecAttrCreationDate = CFSTR("cdat");

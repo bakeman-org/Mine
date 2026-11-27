@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "component": "apple-objc-trampolines",
+  "target": "x86_64-apple-macos10.13",
+  "sources": [
+    "runtime/objc-blocktramps-x86_64.s"
+  ],
+  "arm64_source": "runtime/objc-blocktramps-arm64.s",
+  "required_source_files": [
+    "runtime/objc-blocktramps-x86_64.s",
+    "APPLE_LICENSE"
+  ],
+  "flags": [
+    "-x",
+    "assembler-with-cpp"
+  ],
+  "install_name": "/usr/lib/libobjc-trampolines.dylib",
+  "output": "runtime/usr/lib/libobjc-trampolines.dylib",
+  "page_size": 4096,
+  "template_page_size": 16384,
+  "runtime_dependencies": [],
+  "mine_sources": [
+    "src/blocks/trampoline_tail.S"
+  ]
+}

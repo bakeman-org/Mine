@@ -1,0 +1,129 @@
+{
+  "normal_source_build": true,
+  "normal_install": true,
+  "canonical_modified": false,
+  "full_CTest_registered": 36,
+  "full_CTest_passed": 36,
+  "loader_cases_passed": 421,
+  "source_baseline": "current canonical experimental tree; current Core plus approved NSRunLoop3a",
+  "shader_baseline_7fc_retained": true,
+  "gpu_validation": {
+    "Intel": {
+      "native_interop_checks": 89,
+      "native_formats": [
+        "RGBA",
+        "BGRA"
+      ],
+      "guest_checks": 30,
+      "direct_before_CPU": {
+        "stage": "presentation_transfers",
+        "exports": 3,
+        "consumerReleases": 3,
+        "cpuReadbacks": 0,
+        "cpuReadbackBytes": 0
+      },
+      "CPU_oval_mask": {
+        "stage": "cpu_mask_fallback",
+        "checked": 95452,
+        "triangleInterior": 23371,
+        "mismatches": 0
+      },
+      "after_CPU": {
+        "stage": "after_cpu_transfers",
+        "exports": 4,
+        "consumerReleases": 4,
+        "cpuReadbacks": 1,
+        "cpuReadbackBytes": 393216
+      },
+      "screenshots": [
+        {
+          "pixels": 98304,
+          "mismatches": 0,
+          "fixed_channel_error_limit": 1
+        },
+        {
+          "pixels": 98304,
+          "mismatches": 0,
+          "fixed_channel_error_limit": 1
+        },
+        {
+          "pixels": 98304,
+          "mismatches": 0,
+          "fixed_channel_error_limit": 1
+        }
+      ],
+      "actor_exit": 0,
+      "live": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "validation_errors": 0
+    },
+    "NVIDIA": {
+      "native_interop_checks": 89,
+      "native_formats": [
+        "RGBA",
+        "BGRA"
+      ],
+      "guest_checks": 30,
+      "direct_before_CPU": {
+        "stage": "presentation_transfers",
+        "exports": 3,
+        "consumerReleases": 3,
+        "cpuReadbacks": 0,
+        "cpuReadbackBytes": 0
+      },
+      "CPU_oval_mask": {
+        "stage": "cpu_mask_fallback",
+        "checked": 95452,
+        "triangleInterior": 23371,
+        "mismatches": 0
+      },
+      "after_CPU": {
+        "stage": "after_cpu_transfers",
+        "exports": 4,
+        "consumerReleases": 4,
+        "cpuReadbacks": 1,
+        "cpuReadbackBytes": 393216
+      },
+      "screenshots": [
+        {
+          "pixels": 98304,
+          "mismatches": 0,
+          "fixed_channel_error_limit": 1
+        },
+        {
+          "pixels": 98304,
+          "mismatches": 0,
+          "fixed_channel_error_limit": 1
+        },
+        {
+          "pixels": 98304,
+          "mismatches": 0,
+          "fixed_channel_error_limit": 1
+        }
+      ],
+      "actor_exit": 0,
+      "live": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "validation_errors": 0
+    }
+  },
+  "bounds": [
+    "packed GPU presentation; Guest BGRA/native RGBA-BGRA only",
+    "no NV12/video zero-copy acceptance",
+    "original VLC/new-prefix regression pending",
+    "no complete Metal/original editor claim"
+  ],
+  "raw_record_location": "owned normal-integration validation node; direct inputs/version/source hashes preserved there"
+}

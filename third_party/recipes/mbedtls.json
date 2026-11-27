@@ -1,0 +1,14 @@
+{
+  "component": "mbedtls",
+  "version": "3.6.7",
+  "full_archive": true,
+  "required_source_files": [
+    "CMakeLists.txt",
+    "LICENSE",
+    "include/mbedtls/ssl.h",
+    "library/ssl_tls.c"
+  ],
+  "build": "cmake/network.cmake",
+  "linkage": "static, Linux host transport",
+  "dependencies": []
+}

@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "scope": "Real Swift Network path/interface/monitor APIs; not NWConnection, NWListener, protocol/TLS, policy routes or complete Network framework.",
+  "upstream": {
+    "repository": "https://github.com/swiftlang/swift",
+    "tag": "swift-5.0-RELEASE",
+    "commit": "ba33f9e0b772015326bdecc0d597b2ac9fc61717",
+    "path": "stdlib/public/SDK/Network/NWPath.swift",
+    "sha256": "1aec3174f39ac2801fd8764c0e83acfbc4afccae66154f62fbea7bc0369edf90",
+    "license": "Apache-2.0 WITH Swift-exception"
+  },
+  "adaptations": [
+    "Select original NWInterface/NWPath/NWPathMonitor public shapes and enum cases; omit unsupported endpoint and transport APIs.",
+    "Use immutable namespace route snapshots, netlink subscriptions and a real serial GCD source rather than Apple nw_* objects. Preserve Swift nominal names and original ObjC runtime name."
+  ],
+  "sources": [
+    {
+      "path": "src/frameworks/Network/Swift/NWPath.swift",
+      "sha256": "ede8ae2c97a4844b6f1124a438e5fcbdccf4da88486cc5373f894b70e43d62a0"
+    },
+    {
+      "path": "src/frameworks/Network/PathMonitor.m",
+      "sha256": "753ab5700807db09839eafca467250a1a328f2919879dee70d2c205d72ccdb7f"
+    },
+    {
+      "path": "src/bridge/network_state.cpp",
+      "sha256": "5361ff49457d5fa3f36182c084263e5153521fffb996d75c21aa8c463b794171"
+    },
+    {
+      "path": "src/system/network_state.c",
+      "sha256": "5967f4e6a1ed0984cfc4e9c264397f0be21ee89dc134e2147afc349a9ca502de"
+    },
+    {
+      "path": "sdk/include/mine/network_state_abi.h",
+      "sha256": "133a8b878bce418a4b11f9c3663b7dbbce8a0fe30c730340dbf5539e48575a20"
+    },
+    {
+      "path": "sdk/include/Network/MineNetworkShims.h",
+      "sha256": "dd17dbc279db87db3b8b75787532dfac45506fcad4b4a7a090750513edd91f6c"
+    }
+  ],
+  "licenses": [
+    {
+      "path": "third_party/licenses/swift-LICENSE.txt",
+      "sha256": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55"
+    }
+  ]
+}

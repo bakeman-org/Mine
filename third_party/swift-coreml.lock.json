@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "scope": "Core ML Swift asynchronous model loading through the shared model loader and checked continuation",
+  "licenses": [],
+  "overlays": {
+    "CoreML": {
+      "source": {
+        "path": "src/frameworks/CoreML/Swift/ModelLoading.swift",
+        "sha256": "4bf60a835f7636652c384a0ccd488720e7e4a3325c67d98678b1d95d7f2cc4b5"
+      }
+    }
+  },
+  "shared_inputs": []
+}

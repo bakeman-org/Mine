@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "component": "llvm-libcxx-headers",
+  "configuration_template": "include/__config_site.in",
+  "assertion_handler": "vendor/llvm/default_assertion_handler.in",
+  "arm64_disabled_features": [
+    "_LIBCPP_HAS_FILESYSTEM",
+    "_LIBCPP_HAS_TIME_ZONE_DATABASE"
+  ],
+  "site_config": {
+    "_LIBCPP_ABI_VERSION": "1",
+    "_LIBCPP_ABI_NAMESPACE": "__1",
+    "_LIBCPP_HAS_THREADS": "1",
+    "_LIBCPP_HAS_THREAD_API_PTHREAD": "1",
+    "_LIBCPP_HAS_MONOTONIC_CLOCK": "1",
+    "_LIBCPP_HAS_TERMINAL": "1",
+    "_LIBCPP_HAS_FILESYSTEM": "1",
+    "_LIBCPP_HAS_RANDOM_DEVICE": "1",
+    "_LIBCPP_HAS_LOCALIZATION": "1",
+    "_LIBCPP_HAS_UNICODE": "1",
+    "_LIBCPP_HAS_WIDE_CHARACTERS": "1",
+    "_LIBCPP_HAS_TIME_ZONE_DATABASE": "1",
+    "_LIBCPP_PSTL_BACKEND_SERIAL": "1",
+    "_LIBCPP_HARDENING_MODE_DEFAULT": "_LIBCPP_HARDENING_MODE_NONE"
+  },
+  "notes": [
+    "ABI v1, std::__1 and target-inferred Itanium ABI; no unstable ABI extensions.",
+    "OS vendor availability annotations are off for the independent Mine runtime; this does not disable exceptions or threads.",
+    "The complete upstream headers accompany the stable source-built libc++ library. Experimental libraries, including the time zone database, are not built.",
+    "Math, wide-character and locale declarations do not supply missing runtime functions; unresolved imports remain errors."
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "component": "public-suffix-list",
+  "source_commit": "aae37acca5d0f3d09e7c1fe4da9024c514674ac9",
+  "input": "third_party/public-suffix/public_suffix_list.dat",
+  "sha256": "019fcc1daca33416846853ee1f3b99ea6cc6f03388ecd4ce3e5317039bcfd004",
+  "generator": "tools/build_suffixes.py"
+}

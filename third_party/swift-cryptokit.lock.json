@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "scope": "Real SHA256 HashFunction/SHA256Digest nominal CryptoKit ABI; other CryptoKit algorithms/key APIs not implemented.",
+  "upstream": {
+    "repository": "https://github.com/apple/swift-crypto",
+    "tag": "3.8.0",
+    "commit": "ffca28be3c9c6a86a579949d23f68818a4b9b5d8",
+    "archive_url": "https://codeload.github.com/apple/swift-crypto/tar.gz/refs/tags/3.8.0",
+    "archive_sha256": "3fea2d923b4e2cbcaa9f72d67c7f06662e6cd75ad62edf0444dfad9abe4ff6d3",
+    "license": "Apache-2.0"
+  },
+  "sources": [
+    {
+      "upstream_path": "Sources/Crypto/Digests/HashFunctions.swift",
+      "upstream_sha256": "76dd44bfb6bceee61fc7ce523e6553d314f0d45849b05da997d5972b5a789143",
+      "path": "src/frameworks/CryptoKit/Swift/HashFunctions.swift",
+      "sha256": "59685f5eb89d74172fd867c2af2e774fbbf02c74e8f677d18d17f4828124d5bd",
+      "adaptation": "Compile real APIs as CryptoKit; only force-build associatedtype module qualifier Crypto\u2192CryptoKit."
+    },
+    {
+      "upstream_path": "Sources/Crypto/Digests/Digest.swift",
+      "upstream_sha256": "f307d4b887198602d33fb332eeb1e5e3f4871117f433df4fd752d14b6e21dfd2",
+      "path": "src/frameworks/CryptoKit/Swift/Digest.swift",
+      "sha256": "f307d4b887198602d33fb332eeb1e5e3f4871117f433df4fd752d14b6e21dfd2",
+      "adaptation": "Unmodified upstream source."
+    },
+    {
+      "upstream_path": "Sources/Crypto/Util/PrettyBytes.swift",
+      "upstream_sha256": "31da36e870d4cb4d279067d9d29ca67d38598bfebaa2c51f553f1c721a6810f8",
+      "path": "src/frameworks/CryptoKit/Swift/PrettyBytes.swift",
+      "sha256": "8ac1b647af23dfa35109e5f1efe9047bb6f44b4b9b2e06c7cb05ce61d7bb42b1",
+      "adaptation": "Hex output is known ASCII: use String(decoding:as:UTF8.self) instead of the unavailable Foundation String(bytes:encoding:) convenience; identical valid output, no public signature change."
+    },
+    {
+      "upstream_path": "Sources/Crypto/Util/SafeCompare.swift",
+      "upstream_sha256": "c2c4b91c5a61cbae846de455eca88ae635fedbd6f8933101d8f362ee4469eebc",
+      "path": "src/frameworks/CryptoKit/Swift/SafeCompare.swift",
+      "sha256": "c2c4b91c5a61cbae846de455eca88ae635fedbd6f8933101d8f362ee4469eebc",
+      "adaptation": "Unmodified upstream source."
+    },
+    {
+      "upstream_path": "Sources/Crypto/Util/BoringSSL/SafeCompare_boring.swift",
+      "upstream_sha256": "aa7ccda5566568d512960d3b8285aca1ad3f974bbe1bc3385063a6c8d82b103e",
+      "path": "src/frameworks/CryptoKit/Swift/SafeCompare_boring.swift",
+      "sha256": "aa7ccda5566568d512960d3b8285aca1ad3f974bbe1bc3385063a6c8d82b103e",
+      "adaptation": "Unmodified upstream source."
+    },
+    {
+      "upstream_path": "Sources/Crypto/Digests/HashFunctions_SHA2.swift",
+      "upstream_sha256": "104c84ac574e6ba1c32769ca006d4cf7de93df4ea704b8e9c528b5db60ce5b03",
+      "path": "src/frameworks/CryptoKit/Swift/SHA256.swift",
+      "sha256": "796058b5fea313fea93f8fa4a2f6c65179fe508da04c59b1cc92280726432f83",
+      "adaptation": "Select the complete SHA256 or SHA256Digest declaration only; public signatures, methods and tuple storage unchanged."
+    },
+    {
+      "upstream_path": "Sources/Crypto/Digests/Digests.swift",
+      "upstream_sha256": "7326b0d171359e625d13b29c2da251f47e5acbd8b226ff490d8ecb353c7e998a",
+      "path": "src/frameworks/CryptoKit/Swift/SHA256Digest.swift",
+      "sha256": "141f404a266d927387f112783d78ec1f1f51eb5b7a719e347806696c904dabc5",
+      "adaptation": "Select the complete SHA256 or SHA256Digest declaration only; public signatures, methods and tuple storage unchanged."
+    },
+    {
+      "upstream_path": "Sources/Crypto/Digests/BoringSSL/Digest_boring.swift",
+      "upstream_sha256": "0099f75d602bab2f0c813fcdf2acefe7b78eb7585fb11766b79be80310922804",
+      "path": "src/frameworks/CryptoKit/Swift/OpenSSLDigest.swift",
+      "sha256": "1758da31aad318e2e7e350bf5685911836894212a3571f3d0ec248b882d692bb",
+      "adaptation": "Preserve upstream class/COW/lifecycle design; replace BoringSSL value context calls by owned Native EVP SHA256 handles and snapshot. No Linux layout crosses the boundary."
+    }
+  ],
+  "licenses": [
+    {
+      "path": "third_party/licenses/Swift-Crypto.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "third_party/licenses/OpenSSL.txt",
+      "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+    }
+  ],
+  "bridge_inputs": [
+    {
+      "path": "src/bridge/commoncrypto.cpp",
+      "sha256": "be4794f0967d318f1fff824d2c712f9133a7ff171577c74972159d0d2a3e669a"
+    },
+    {
+      "path": "src/system/crypto_digest.c",
+      "sha256": "f5712ab44b26f1756a37989c8058e2f699a2c4f76aa4934f8dfa357295d07754"
+    },
+    {
+      "path": "sdk/include/mine/crypto_digest.h",
+      "sha256": "99d351a6ba4b6820abd52c12400ee6605018d0eef8ee4e81dbcd122a4ad70596"
+    },
+    {
+      "path": "sdk/include/module.modulemap",
+      "sha256": "59b17b4258ad9c0e120861abf9fb20e9652461983a02e5dba4cda3ba4c42e19a"
+    }
+  ],
+  "backend": "Existing normal-linked host OpenSSL EVP SHA256; no BoringSSL source copied or built. Owned cloned contexts and nonmutating snapshots via typed Mine System bridge."
+}

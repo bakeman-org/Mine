@@ -1,0 +1,11 @@
+SQLite 3.49.1 amalgamation (sqlite3.c, sqlite3.h, sqlite3ext.h)
+Official source: https://www.sqlite.org/2025/sqlite-amalgamation-3490100.zip
+Public-domain dedication: https://sqlite.org/copyright.html
+
+The SQLite authors dedicate the deliverable SQLite code to the public domain.
+Mine builds the official, unmodified amalgamation and retains its original
+notices. Its source headers contain this blessing:
+
+May you do good and not evil.
+May you find forgiveness for yourself and forgive others.
+May you share freely, never taking more than you give.

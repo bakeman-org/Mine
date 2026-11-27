@@ -1,0 +1,28 @@
+{
+  "version": "16.0.0",
+  "upstream": "Unicode Consortium",
+  "algorithm": "UAX #29 revision 45, extended grapheme clusters",
+  "generator": "tools/build_graphemes.py",
+  "inputs": [
+    {
+      "file": "GraphemeBreakProperty.txt",
+      "archive_member": "auxiliary/GraphemeBreakProperty.txt",
+      "sha256": "c29360bd6f7132811d701d29069541e827eb44bfc4c8fbde8c370d6982689dc1"
+    },
+    {
+      "file": "DerivedCoreProperties.txt",
+      "archive_member": "DerivedCoreProperties.txt",
+      "sha256": "39d35161f2954497f69e08bdb9e701493f476a3d30222de20028feda36c1dabd"
+    },
+    {
+      "file": "emoji-data.txt",
+      "archive_member": "emoji/emoji-data.txt",
+      "sha256": "f1365a5173eee18e1f98b240cdc492e84a25f1ce7e0c9d1094eb29c41a22696a"
+    },
+    {
+      "file": "GraphemeBreakTest.txt",
+      "archive_member": "auxiliary/GraphemeBreakTest.txt",
+      "sha256": "ee2b9354d270ac061b29f09662cafea06341d77e704b8cc6bd72aaeeda363cb5"
+    }
+  ]
+}

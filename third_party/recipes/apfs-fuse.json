@@ -1,0 +1,15 @@
+{
+  "required_source_files": [
+    "LICENSE",
+    "CMakeLists.txt",
+    "apfsfuse/ApfsFuse.cpp",
+    "ApfsLib/ApfsContainer.cpp"
+  ],
+  "extract_directories": [
+    "ApfsLib",
+    "Crypto",
+    "apfsfuse"
+  ],
+  "target": "mine-apfs-fuse",
+  "runtime_path": "usr/libexec/mine/apfs-fuse"
+}

@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "scope": "Core Data managed object change publishing through the shared property mutation chain and Combine ObservableObjectPublisher",
+  "licenses": [],
+  "overlays": {
+    "CoreData": {
+      "source": {
+        "path": "src/frameworks/CoreData/Swift/ManagedObjectPublishing.swift",
+        "sha256": "5a108e629a4f8e8f60272d3d823c95eafca0cb75a0a2a5cd9e5434cd169caa97"
+      },
+      "additional_sources": [
+        {
+          "path": "src/frameworks/CoreData/Swift/CoreDataConveniences.swift",
+          "sha256": "07277fd62753defa94bc02d4a18224e1bf61f4e995db83a8f926a3754e2c221f"
+        }
+      ]
+    }
+  },
+  "shared_inputs": [
+    {
+      "path": "sdk/include/CoreData/MineObservation.h",
+      "sha256": "d0dd6b231802aa82f3e48b42d473a383a0a6f4d9413ee1540343b5a4eacd9c5b"
+    },
+    {
+      "path": "src/frameworks/CoreData/ManagedObjectPublishing.m",
+      "sha256": "40b30262e3867b5d382f1d53f99f02cd785e8a36e2390b240b4d549b9e951bb4"
+    }
+  ]
+}

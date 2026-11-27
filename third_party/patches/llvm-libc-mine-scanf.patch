@@ -1,0 +1,161 @@
+--- a/src/stdio/scanf_core/reader.h
++++ b/src/stdio/scanf_core/reader.h
+@@ -54,6 +54,8 @@
+   LIBC_INLINE char getc() {
+     ++cur_chars_read;
+     if (rb != nullptr) {
++      if (rb->buff_cur >= rb->buff_len)
++        return '\0';
+       char output = rb->buffer[rb->buff_cur];
+       ++(rb->buff_cur);
+       return output;
+@@ -67,6 +69,9 @@
+   void ungetc(char c);
+ 
+   LIBC_INLINE size_t chars_read() { return cur_chars_read; }
++  LIBC_INLINE bool at_string_end() {
++    return rb && rb->buff_cur >= rb->buff_len;
++  }
+ };
+ 
+ } // namespace scanf_core
+--- a/src/stdio/scanf_core/reader.cpp
++++ b/src/stdio/scanf_core/reader.cpp
+@@ -15,12 +15,13 @@
+ 
+ void Reader::ungetc(char c) {
+   --cur_chars_read;
+-  if (rb != nullptr && rb->buff_cur > 0) {
++  if (rb != nullptr) {
+     // While technically c should be written back to the buffer, in scanf we
+     // always write the character that was already there. Additionally, the
+     // buffer is most likely to contain a string that isn't part of a file,
+     // which may not be writable.
+-    --(rb->buff_cur);
++    if (c != '\0' && rb->buff_cur > 0)
++      --(rb->buff_cur);
+     return;
+   }
+   stream_ungetc(static_cast<int>(c), input_stream);
+--- a/src/stdio/scanf_core/parser.h
++++ b/src/stdio/scanf_core/parser.h
+@@ -93,7 +93,8 @@
+       section.conv_name = str[cur_pos];
+ 
+       // If NO_WRITE is not set, then read the next arg as the output pointer.
+-      if ((section.flags & FormatFlags::NO_WRITE) == 0) {
++      if ((section.flags & FormatFlags::NO_WRITE) == 0 &&
++          section.conv_name != '%' && section.conv_name != '\0') {
+         // Since all outputs are pointers, there's no need to distinguish when
+         // reading from va_args. They're all the same size and stored the same.
+         section.output_ptr = GET_ARG_VAL_SIMPLEST(void *, conv_index);
+@@ -146,14 +147,14 @@
+             // Technically there is no requirement to correct the ordering of
+             // the range, but since the range operator is entirely
+             // implementation defined it seems like a good convenience.
+-            char a = str[cur_pos - 1];
+-            char b = str[cur_pos + 1];
+-            char start = (a < b ? a : b);
+-            char end = (a < b ? b : a);
++            unsigned char a = str[cur_pos - 1];
++            unsigned char b = str[cur_pos + 1];
++            unsigned char start = (a < b ? a : b);
++            unsigned char end = (a < b ? b : a);
+             scan_set.set_range(start, end);
+             cur_pos += 2;
+           } else {
+-            scan_set.set(str[cur_pos]);
++            scan_set.set(static_cast<unsigned char>(str[cur_pos]));
+             ++cur_pos;
+           }
+         }
+--- a/src/stdio/scanf_core/scanf_main.cpp
++++ b/src/stdio/scanf_core/scanf_main.cpp
+@@ -25,17 +25,25 @@
+   Parser<internal::ArgList> parser(str, args);
+   int ret_val = READ_OK;
+   int conversions = 0;
++  bool completed_conversion = false;
+   for (FormatSection cur_section = parser.get_next_section();
+        !cur_section.raw_string.empty() && ret_val == READ_OK;
+        cur_section = parser.get_next_section()) {
+     if (cur_section.has_conv) {
++      if (cur_section.conv_name != 'n' && reader->at_string_end())
++        return completed_conversion ? conversions : FILE_READ_ERROR;
+       ret_val = convert(reader, cur_section);
+-      // The %n (current position) conversion doesn't increment the number of
+-      // assignments.
+-      if (cur_section.conv_name != 'n')
+-        conversions += ret_val == READ_OK ? 1 : 0;
++      if (ret_val == READ_OK && cur_section.conv_name != '%') {
++        completed_conversion = true;
++        if (cur_section.conv_name != 'n' && !(cur_section.flags & NO_WRITE))
++          ++conversions;
++      } else if (ret_val == FILE_READ_ERROR && !completed_conversion) {
++        return FILE_READ_ERROR;
++      }
+     } else {
+       ret_val = raw_match(reader, cur_section.raw_string);
++      if (ret_val == FILE_READ_ERROR && !completed_conversion)
++        return FILE_READ_ERROR;
+     }
+   }
+ 
+--- a/src/stdio/scanf_core/converter.cpp
++++ b/src/stdio/scanf_core/converter.cpp
+@@ -90,7 +90,8 @@
+       if (raw_string[i] == cur_char) {
+         cur_char = reader->getc();
+       } else {
+-        ret_val = MATCHING_FAILURE;
++        ret_val = cur_char == '\0' && reader->at_string_end()
++                      ? FILE_READ_ERROR : MATCHING_FAILURE;
+         break;
+       }
+     }
+--- a/src/stdio/scanf_core/string_converter.cpp
++++ b/src/stdio/scanf_core/string_converter.cpp
+@@ -46,7 +46,7 @@
+     // If this is %s and we've hit a space, or if this is %[] and we've found
+     // something not in the scanset.
+     if ((to_conv.conv_name == 's' && internal::isspace(cur_char)) ||
+-        (to_conv.conv_name == '[' && !to_conv.scan_set.test(cur_char))) {
++        (to_conv.conv_name == '[' && !to_conv.scan_set.test(static_cast<unsigned char>(cur_char)))) {
+       break;
+     }
+     // if the NO_WRITE flag is not set, write to the output.
+@@ -68,6 +68,9 @@
+     output[i] = '\0';
+   }
+ 
++  if (cur_char == '\0' && reader->at_string_end() &&
++      (i == 0 || (to_conv.conv_name == 'c' && i < max_width)))
++    return FILE_READ_ERROR;
+   if (i == 0)
+     return MATCHING_FAILURE;
+   return READ_OK;
+--- a/src/stdio/vsscanf.cpp
++++ b/src/stdio/vsscanf.cpp
+@@ -9,20 +9,19 @@
+ #include "src/stdio/vsscanf.h"
+ 
+ #include "hdr/stdio_macros.h"
+-#include "src/__support/CPP/limits.h"
+ #include "src/__support/arg_list.h"
+ #include "src/stdio/scanf_core/reader.h"
+ #include "src/stdio/scanf_core/scanf_main.h"
+ 
+ #include <stdarg.h>
++#include <string.h>
+ 
+ namespace LIBC_NAMESPACE_DECL {
+ 
+ LLVM_LIBC_FUNCTION(int, vsscanf,
+                    (const char *buffer, const char *format, va_list vlist)) {
+   internal::ArgList args(vlist);
+-  scanf_core::ReadBuffer rb{const_cast<char *>(buffer),
+-                            cpp::numeric_limits<size_t>::max()};
++  scanf_core::ReadBuffer rb{buffer, strlen(buffer)};
+   scanf_core::Reader reader(&rb);
+   int ret_val = scanf_core::scanf_main(&reader, format, args);
+   // This is done to avoid including stdio.h in the internals. On most systems

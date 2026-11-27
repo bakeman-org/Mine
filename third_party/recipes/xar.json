@@ -1,0 +1,11 @@
+{
+  "extract_directories": [
+    "xar"
+  ],
+  "required_source_files": [
+    "xar/configure",
+    "xar/LICENSE",
+    "xar/include/xar.h.in",
+    "xar/lib/filetree.c"
+  ]
+}

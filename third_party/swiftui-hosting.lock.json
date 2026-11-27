@@ -1,0 +1,593 @@
+{
+  "profile": "genuine public View/graph/data source with finite Mine AppKit hosting implementation; not complete OpenSwiftUI/Apple binary ABI",
+  "license": "MIT",
+  "upstream": [
+    {
+      "repository": "https://github.com/OpenSwiftUIProject/OpenSwiftUI",
+      "commit": "808ef19d5658a05ebbdfd60fe431d7559e8bc9cf",
+      "license_url": "https://raw.githubusercontent.com/OpenSwiftUIProject/OpenSwiftUI/808ef19d5658a05ebbdfd60fe431d7559e8bc9cf/LICENSE",
+      "license_sha256": "e3976a926431bd88d2ababcf89764f4ae5b6e7da9be4cda979dc1e50d05f2586",
+      "license": "MIT",
+      "license_verified_before_source_download": true,
+      "archive_url": "https://codeload.github.com/OpenSwiftUIProject/OpenSwiftUI/tar.gz/808ef19d5658a05ebbdfd60fe431d7559e8bc9cf",
+      "archive_sha256": "8f497af009019427828fdecfb5582a9de5f6ecb6d98adfff4871601a4847fb6a",
+      "archive_bytes": 8352620
+    },
+    {
+      "repository": "https://github.com/OpenSwiftUIProject/OpenAttributeGraph",
+      "commit": "46f2e1b832fa9626bd88f62ba34ba0b799b5206c",
+      "license_url": "https://raw.githubusercontent.com/OpenSwiftUIProject/OpenAttributeGraph/46f2e1b832fa9626bd88f62ba34ba0b799b5206c/LICENSE",
+      "license_sha256": "f5e7eb21e0b69112f9095071d580eb72482665e132df3ccbda7f926c16da4f8e",
+      "license": "MIT",
+      "license_verified_before_source_download": true,
+      "archive_url": "https://codeload.github.com/OpenSwiftUIProject/OpenAttributeGraph/tar.gz/46f2e1b832fa9626bd88f62ba34ba0b799b5206c",
+      "archive_sha256": "2436a04afa9808f70b7feb8a58992f3bdae725558c1e00a4fd946a34f29a7fd3",
+      "archive_bytes": 223010
+    }
+  ],
+  "graph_dependency": {
+    "compute": {
+      "repository": "https://github.com/OpenSwiftUIProject/Compute",
+      "tag": "0.6.0",
+      "commit": "ef29bc336a16cee2091eb30b0a3aef606d2163d9",
+      "license": "MIT",
+      "license_url": "https://raw.githubusercontent.com/OpenSwiftUIProject/Compute/ef29bc336a16cee2091eb30b0a3aef606d2163d9/LICENSE",
+      "license_sha256": "2fcdf9ae73d2e97e853fab8619d7eea45939bda4e2b67b16416eeee012f2faa2",
+      "license_verified_before_source_download": true,
+      "archive_url": "https://codeload.github.com/OpenSwiftUIProject/Compute/tar.gz/ef29bc336a16cee2091eb30b0a3aef606d2163d9",
+      "archive_sha256": "ece9b89b8bfa88fb57ca66755dcbefadf22e9466b1decd132eef3aa3232e136d",
+      "archive_bytes": 325912
+    },
+    "required_source_built_products": [
+      "Compute",
+      "OpenAttributeGraphShims",
+      "OpenSwiftUI_SPI"
+    ],
+    "Compute_Swift_sources": [
+      "Attribute/AnyAttribute.swift",
+      "Attribute/Attribute.swift",
+      "Attribute/AttributeType.swift",
+      "Attribute/Body/AttributeBody.swift",
+      "Attribute/Body/AttributeBodyVisitor.swift",
+      "Attribute/External.swift",
+      "Attribute/Indirect/IndirectAttribute.swift",
+      "Attribute/Observed/ObservedAttribute.swift",
+      "Attribute/Optional/AnyOptionalAttribute.swift",
+      "Attribute/Optional/OptionalAttribute.swift",
+      "Attribute/PointerOffset.swift",
+      "Attribute/Rule/Focus.swift",
+      "Attribute/Rule/Map.swift",
+      "Attribute/Rule/Rule.swift",
+      "Attribute/Rule/StatefulRule.swift",
+      "Attribute/RuleContext/AnyRuleContext.swift",
+      "Attribute/RuleContext/RuleContext.swift",
+      "Attribute/Weak/AnyWeakAttribute.swift",
+      "Attribute/Weak/WeakAttribute.swift",
+      "Compute.swift",
+      "Graph/Graph.swift",
+      "Graph/Subgraph.swift",
+      "Graph/TreeElement.swift",
+      "Runtime/CompareValues.swift",
+      "Runtime/Enum.swift",
+      "Runtime/Metadata.swift",
+      "Runtime/Signature.swift",
+      "Runtime/Tuple.swift",
+      "Utility/FoundationExtensions/Data+CFData.swift",
+      "Utility/FoundationExtensions/String+CFString.swift"
+    ],
+    "Compute_platform_patch": "third_party/patches/swiftui-compute-platform.patch",
+    "Compute_C_source_count": 53,
+    "Compute_excluded_source": "Sources/Platform/MachOFile.cpp",
+    "Mbed_TLS_sha1_source_lock": "third_party/sources.lock.json#mbedtls",
+    "Mbed_TLS_sha1_inputs": [
+      {
+        "path": "LICENSE",
+        "sha256": "9b405ef4c89342f5eae1dd828882f931747f71001cfba7d114801039b52ad09b"
+      },
+      {
+        "path": "library/sha1.c",
+        "sha256": "277b7499fe8315a46442c39c762e8768056114e3694215e4e2cadbd1ebfbce12"
+      },
+      {
+        "path": "library/platform_util.c",
+        "sha256": "83051fddcd37171831ff5706613dc3d336b2e53c42e6515f2f14ac0f8aa649f1"
+      },
+      {
+        "path": "include/mbedtls/sha1.h",
+        "sha256": "e644d96d46d44da66e160eb69ad637f13caef1d192e3361616833b342c6a859b"
+      }
+    ],
+    "source_files": [
+      {
+        "path": "src/frameworks/SwiftUI/GraphSupport/ComputeCxx.modulemap",
+        "sha256": "aa56197c22de00eb027903b5793d2655bba24adf41a8c5f4e69b8e1f0ca52875"
+      },
+      {
+        "path": "src/frameworks/SwiftUI/GraphSupport/ComputeLogging.c",
+        "sha256": "d8259623ad7c9377019fc1ad7b960b2a8220816e560dcef4f241c128282371c2"
+      },
+      {
+        "path": "src/frameworks/SwiftUI/GraphSupport/ComputePlatformImage.cpp",
+        "sha256": "23f5c1abcfe179e6be9fab1061e49778dfe21134eb494354dbb36df1e4541508"
+      },
+      {
+        "path": "src/frameworks/SwiftUI/GraphSupport/ComputeSDKSupport.h",
+        "sha256": "eb23f9a5569e0c12664cd4a52b1c1b5525b9e0f5ff39497cbbd851fb629f3eb1"
+      },
+      {
+        "path": "src/frameworks/SwiftUI/GraphSupport/ComputeUUID.c",
+        "sha256": "9745c772d7f724eedac6dea731e1235c4c48bb09158f2aa898666c53de59e738"
+      },
+      {
+        "path": "src/frameworks/SwiftUI/GraphSupport/ComputeZlib.m",
+        "sha256": "44249f12ba3c2366b7f37430c2843c1293104bd03468de4e2b76319b929d46be"
+      },
+      {
+        "path": "src/frameworks/SwiftUI/GraphSupport/MbedComputeConfig.h",
+        "sha256": "97854b55ba18fdd331d729f28b0fc419c87fe9a9b6800150e4dc1988bbc303d5"
+      },
+      {
+        "path": "src/frameworks/SwiftUI/GraphSupport/OpenAttributeGraphShims/Compute.swift",
+        "sha256": "4182554eeef6e630dd7122092b122fdd75698ea7b5ac0c3221b8007194bbf2f2"
+      },
+      {
+        "path": "src/frameworks/SwiftUI/GraphSupport/OpenAttributeGraphShims/OAGShims.swift",
+        "sha256": "a51f864143827ad1aeebb6379a93fd1c9d93560470acc1015c0aa67df32bb093"
+      },
+      {
+        "path": "src/frameworks/SwiftUI/GraphSupport/OpenSwiftUI_SPI/Util/MovableLock.c",
+        "sha256": "681fbe6e9232ec1004df5046d6f4805ca996309908ae8172de34e703f1947d61"
+      },
+      {
+        "path": "src/frameworks/SwiftUI/GraphSupport/OpenSwiftUI_SPI/Util/TLS.c",
+        "sha256": "e92c35c5b370fee9f1226f51af71dd3ca78f3b32e4a2a2b518ef71466153ca2f"
+      },
+      {
+        "path": "src/frameworks/SwiftUI/GraphSupport/OpenSwiftUI_SPI/module.modulemap",
+        "sha256": "8b79d0e023ef9df37259f60ba880fcd9fd2e03e7ddfe599f15868c3c7b1d6039"
+      },
+      {
+        "path": "src/frameworks/SwiftUI/GraphSupport/include/ComputeBacktrace.h",
+        "sha256": "90125fb9c56b810336e5dc579e2338c10ab9860398fe8317d8b96568a971ea10"
+      },
+      {
+        "path": "src/frameworks/SwiftUI/GraphSupport/include/ComputeZlib.h",
+        "sha256": "41ad2124c616b373462e6a34b45522782050123cbf451fecf252f3321955241b"
+      },
+      {
+        "path": "src/frameworks/SwiftUI/GraphSupport/include/platform/log.h",
+        "sha256": "105c45736a6ba3734c7d318b2666c96e8a6a72dda325363578426d376062090c"
+      },
+      {
+        "path": "src/frameworks/SwiftUI/GraphSupport/include/platform/sha.h",
+        "sha256": "90b71d16e6e74d2bf9db4d8f03a8983b46797e2bdbcacd2d4a0cf2b919984ca8"
+      },
+      {
+        "path": "src/frameworks/SwiftUI/GraphSupport/include/uuid/uuid.h",
+        "sha256": "cb2910f673f91f367c31f3d4e3a2bcd8087ed53be164968ea5782df5545d972c"
+      },
+      {
+        "path": "sdk/include/OpenSwiftUI_SPI/OpenSwiftUIBase.h",
+        "sha256": "e47600cd2eb55c397b0c6ed71cc7607b9fcff98236d74648a03149aad3cda77c"
+      },
+      {
+        "path": "sdk/include/OpenSwiftUI_SPI/OpenSwiftUITargetConditionals.h",
+        "sha256": "b6536b8577bf64d47b92d5528a8b3a37688bb0fee0a0fec8c4618c3df3b5bd51"
+      },
+      {
+        "path": "sdk/include/OpenSwiftUI_SPI/Util/MovableLock.h",
+        "sha256": "8055fc157ab2ea8c230d2c8df2c1cb557f1e9a16393ec2a8ecd402b561830642"
+      },
+      {
+        "path": "sdk/include/OpenSwiftUI_SPI/Util/TLS.h",
+        "sha256": "d6fac1d8b8cbf8e029cb2826b3ed0ca07ba6b5752db631513a0f016dfa19459a"
+      },
+      {
+        "path": "sdk/include/OpenSwiftUI_SPI/module.modulemap",
+        "sha256": "8b79d0e023ef9df37259f60ba880fcd9fd2e03e7ddfe599f15868c3c7b1d6039"
+      }
+    ],
+    "Compute_platform_patch_sha256": "3ada958f02c2319c70be7234a16dc41fbfe66adfb0f1fb8701fa12132b39b560"
+  },
+  "compiled_sources": [
+    {
+      "path": "src/frameworks/SwiftUI/Swift/00-AttributeGraphValueSupport.swift",
+      "sha256": "cc94becefb697afefffec7ca2b312707537e2841effdafda774af60ed6027a82"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/00-CocoaBoolean.swift",
+      "sha256": "41212cf43b75d560e8d2c88213c54124586b841ae5ab05046056192bb1f37f42",
+      "license": "MIT",
+      "purpose": "Architecture-independent conversion of the actual imported Bool/Int8 Cocoa ABI; public declarations unchanged"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/01-GraphValue.swift",
+      "sha256": "64728aabc5d98e8a7f40f6f428d662f90ad09a61411c6eb4ddbef4fcdac71094"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/02-Graph.swift",
+      "sha256": "7cc017fa4a71f14defe0ad0e8f521a6d422147aa13f30c5c24e44e6dd3d8c388"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/03-EdgeInsets.swift",
+      "sha256": "1d23a45971096b77b3ead431439ca55b5ea892cb94a36144b1334600ad7f3396"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/04-Box.swift",
+      "sha256": "ff50e5afa41be6586115a31fe678770ec147c9d98b39a2bb027c97e403c07554"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/05-UniqueID.swift",
+      "sha256": "8721ba769c75a9024a4768e794719275afb8c846436fdab48273d3b8292ecd0e"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/06-ObjectAddress.swift",
+      "sha256": "0949c6eb7d65a2326321c9dce13e1a02f9acde035bfd75035d7654e1a2157126"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/07-BloomFilter.swift",
+      "sha256": "3fc8b0b00ce8da92bad75eddd955385787a7f3bc399864cecbef43403fc389f2"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/08-AtomicBox.swift",
+      "sha256": "c61cd094b4355ee0baf07c7aa5dab9f75693348949b72ba83a6da8a081842c65"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/09-PropertyList.swift",
+      "sha256": "060c58f72b3b8af0bef70e78e2790413e06f1ba5c3112a6c86e98d75f413d2db"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/10-AbstractBaseFailure.swift",
+      "sha256": "01f146eba423a44923440d312605ec1a6fec0ed19a93251aaf2ad7ee9aebbc74"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/100-FetchRequest.swift",
+      "sha256": "77f770b2f4eef9cac31c990a171a40b3741f0d1e5948d852357e1b74b7c476d1"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/11-CollectionPartition.swift",
+      "sha256": "30ae4bc503f7a7288ca32d5cf9ca8563ab0b68476dc3c6eb336ef363b8418c8f"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/12-EnvironmentKey.swift",
+      "sha256": "ffce8e28bd457b8c70e1fdbe37812f6f54a9e8775a16a3a3f0cc766beb9d9d5b"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/13-EnvironmentValues.swift",
+      "sha256": "276d32ae90565dde6f86866e96c2b7d7c939f24cec9c04ab2bd2d0ee8c7a5024"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/14-LayoutDirection.swift",
+      "sha256": "8b826def6cebdbb1326e9100f0fa945ea22cf7e062f5c6e54c1ce09d311674a4"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/15-PreferenceKey.swift",
+      "sha256": "8bd6555d5ac9b51558dcf5661b735a7563ed939ced22c5248ca818d26cda0bd9"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/16-PreferenceValues.swift",
+      "sha256": "d98aa387ba4a5dd22a0647eb5a2e629547904bb03f79c2b0a79cdd78828486ec"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/17-Semantics.swift",
+      "sha256": "06f339e9ba7a16de4cab08398df1969ee3ca6d58d32de01709945b102087ec03"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/18-Transaction.swift",
+      "sha256": "3c3b312152360db27076fcaa29eaa81d3cf803e5159892f3a13c4b104e9fcd10"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/19-VersionSeed.swift",
+      "sha256": "af0b95227d0bdc4471cc17ee749279d4ca6b49cc116b51bb9d2ef2b4ba27a8e9"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/20-PlatformEnvironment.swift",
+      "sha256": "dbef97a5482e858c73d86f0d7fd1eb4cf40f09d48a5c359da0a05e1ab8b03743"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/30-View.swift",
+      "sha256": "3211395c97c63c078b86395f093e34539c96eb99ba996845a255bbbcf2ed8c28"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/31-ViewBuilder.swift",
+      "sha256": "f4b4f0456773eb72f0572fef7732806618ba8d1da63ce5404058788ec9fb1016"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/40-HostingGraph.swift",
+      "sha256": "9e9bbb1cec79eca6bdd908aba79f06b7d25893666efb1c073f5957315d5ac50a"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/41-PlatformViews.swift",
+      "sha256": "99d0d0e51906ce3823dd136a079b2b5777f27359d8aa67c89896700221ffbf2c"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/42-StackLayouts.swift",
+      "sha256": "f289c259078b66e7d2319c2158ac228ac6eb99d9f263e93c29440ae6bbc5b7a9"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/43-ForEach.swift",
+      "sha256": "30d07b99adff8ea1a9b073f05da806a1426bd71c62c79427836d1adf11e839ac"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/44-Controls.swift",
+      "sha256": "1ce40b4b09e40d88f35114357e1ea0c8f06b39465b7191d735c34d126de561b2"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/45-StorageAndText.swift",
+      "sha256": "9c5fc6001adb381f4d25e99ad0796d67fbc7c66badb3825835d0e90b66877323"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/46-GeometryAndShape.swift",
+      "sha256": "6a4d464e50b6b9b7850f3a9ef3ff13885d5a4888ab5537e4f5f495903eddf9f1"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/47-LayoutProposal.swift",
+      "sha256": "3803cbab5a3162756ec6cf39e6026f190a169ff80b3bb41859ce88fb1a7ad48d"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/48-Previews.swift",
+      "sha256": "42793e4614ed2ec93753d62bc412133f94cf244bd8aed610987280158365e15b"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/49-NSViewRepresentable.swift",
+      "sha256": "341208d794d0bd33c3ca4a58c8e4b079efb127100b103f9d743eb56c676b52a2"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/50-AppKitHosting.swift",
+      "sha256": "0d6c373930e273f72a4f748d921b73eb70bfb2d063e40a96dbe164b1272f0791"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/51-Typography.swift",
+      "sha256": "005eff7662924927adad23cc52ee3c0640ef66e46ba42798cb2cb3b634eac75c"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/52-Path.swift",
+      "sha256": "8ae85944b58e23f044429ce413f9f1f872dc5891d35275586449214a35bf21b9"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/53-ShapeViews.swift",
+      "sha256": "2ec9c0b5f75d0ac4dfad7602cea178df057f7787d1c679b9c52d70fbe0b06dc0"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/54-ViewModifier.swift",
+      "sha256": "325dbb1d2c407a4de1dfa93ff60054848c3e009a872a71884f40a1ca3f4d8867"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/55-ControlStyles.swift",
+      "sha256": "6eed126562db90d07135c5d037e8119a46762faa8a7ff79f7c9aa66330c3e190"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/56-Gesture.swift",
+      "sha256": "4425dd54d50c5aede8740093f366f51632c03aeb3ee41fc50c51e6176bd4cf51"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/57-Focus.swift",
+      "sha256": "61d475127ff118d4258687bfef31d033529dacd67a4c9bfde235a4e2256ab881"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/58-EnvironmentObject.swift",
+      "sha256": "67af2a2c97769213a81f3590c94fa9c4581fef4284f9ee9c3073960e6e3f4c89"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/59-Grid.swift",
+      "sha256": "44ea36fdea3352069a210539b09c81f8ee73c974adc954a4c8c7c90eeb98670a"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/60-ViewEffects.swift",
+      "sha256": "f4695818415809501e34bd0a6ba6a157588f65cd396fced0c61414a99c6d4d05"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/61-ResponsiveViews.swift",
+      "sha256": "062d3ca0f3e5f86742db5f67d0dad9798317ada8885363829f719c340ce1bd06"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/62-Toolbar.swift",
+      "sha256": "d2ad9c0cf415b4556bf30ce82e6582ec74a02baed43e8b021c22f18f596db347"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/63-LayoutModifiers.swift",
+      "sha256": "3bb8f1c1be579a851f10e5350440f8c646138c3574cf78d56f1f5d0c7573ba6c"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/64-Gradients.swift",
+      "sha256": "0aff91a829a1497f4cd8d7b021949c809ca9b127de6922ebf81b95c9f368b82d"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/65-TextSubmission.swift",
+      "sha256": "019ffe4ed99497b9d1d28f073ee36294202e2caf3f3c5b008df9c94929dd1f33"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/66-Canvas.swift",
+      "sha256": "7e314b21560aa883d7e91f4ba254589d68a85be5947dbf98bd786c335ca0bcb6"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/67-Pickers.swift",
+      "sha256": "7ab6a938ecf08c694d02fcdc1a1bffd7e7233aa576858f29c69984816e32b397"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/68-Accessibility.swift",
+      "sha256": "035de40ba779029344e8863d73b2d83357c8e68108803ad5913f5d9f25c1e669"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/69-Subscription.swift",
+      "sha256": "82b99301c8c70cb242748964520044b108d50b438d9789f92d78b64eba5a036d"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/70-ImageRendering.swift",
+      "sha256": "6cf46f50565bf6935151c8e89a2bc66850fde7254d93a6bff245d95d071007c8"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/71-AnimationModifier.swift",
+      "sha256": "9b4ae166b29fd918598927328311e252e9c6ae72c413a6ffc99b13bd54ea1b4c"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/72-Hover.swift",
+      "sha256": "999961624dcdfae7018dc8f65d5e392a614bf7da5721d2d861c082d062514c3e"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/73-MatchedGeometry.swift",
+      "sha256": "585f8eae8c770e5a49b3d5955470299be91f4665321723ef4a45c7a2ee3ae248"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/74-Appearance.swift",
+      "sha256": "16de4eb4c94aaaabfcef1c568df9e08f27dacb53f80671391311dd22255d86b4"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/75-ViewPreferences.swift",
+      "sha256": "b99b7f52f491e4270a3ad8297898f0569e6c18be373504047c1df457a00892b0"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/76-Logging.swift",
+      "sha256": "d75da6b0c46ed3e008cf1304d90e80b2186e39326d26d6eff1eb1990e2c5f512"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/77-ScrollViews.swift",
+      "sha256": "7004a6e0c04c9c8978a9972d884e8d13fea6619656d9f88efe3d3a82c5d64b57"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/78-ValueChange.swift",
+      "sha256": "046ac570c5a0b35ced955a1cdac8941156818048f7f3691b80e217d4e569a029"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/79-Navigation.swift",
+      "sha256": "34f4c091a6d6fa4f68b349d4e4e6062aac71a8f1cb0d06efd22e6f831686822f"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/80-BackgroundStyle.swift",
+      "sha256": "8626672e01f958e134185c543f1f92d6790bf37f300dbc777fd2f341d0ff1902"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/81-LazyVStack.swift",
+      "sha256": "7a695f01d3de69fc1c785894d735fd0cdd0ebfd74e7ab91d4d8064ce568d7810"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/82-Drop.swift",
+      "sha256": "a414c72758a3748a604b2ea5dc347d09d8501fb595a0d22ee4198ab1c1c48fbc"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/83-Transitions.swift",
+      "sha256": "c75f8aa1b5737e2eb960da18c791142921ea5c3e96542724b0adbc572ac8ce97"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/84-AnchorPreferences.swift",
+      "sha256": "e2483f5c1388e77430a820c21e53918ec23ba36ea40b296c0f6d638615116093"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/85-Shaders.swift",
+      "sha256": "9783e962d02eed64c359682dd58c938b3cd048fdcde3a592e2b6912152077768"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/86-ViewTasks.swift",
+      "sha256": "e280b9cb18eddac140266de68b4615bf2775be777ddf0cc82cea7cf959ce6d5f"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/87-ScrollViewReader.swift",
+      "sha256": "4a2199c94456d25a22ab0d3183ed9b6bd22e78ff6eb3d507e5985a83eca2e70c"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/88-KeyboardShortcuts.swift",
+      "sha256": "83c586d37ec6e6401692a5249446799c3ff90a7f6a9e169e45bb4be4854a1fc4"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/89-ControlEnvironment.swift",
+      "sha256": "050f0a7eda2742cf9d4f8c997b615f59e2ec5bfb0dc32c492663b7bdbc7f5e1c"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/90-Rotation3DEffect.swift",
+      "sha256": "06c082a2785fb031f17adbbea9a2b000b2bdd8ad312bf35be3d2d0ff0eb96ac0"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/91-ScrollingAndTransactions.swift",
+      "sha256": "5dd78901bdf9da1b358cd5aeefa6a518ea5606029984220c3a677accbe7c2090"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/92-AccessibilityFocus.swift",
+      "sha256": "b1a14e758f6b34a9150c0068df95d6e3ae8ceb8439b0b32d20f1a2669648f8b8"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/93-GeometryActions.swift",
+      "sha256": "1b1120e31f1b806bd19ce4f6a05795be7c86887b399ff5cbd4ef687fea9bf38a"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/94-ContextMenus.swift",
+      "sha256": "fd33e79118499ad7ab71a3cc836da7a094bcf45451d6ac97e76d6cac44a588a3"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/95-CollectionBindings.swift",
+      "sha256": "279a2b1a3eae791fcb74c9392b89a47534cbd360065e1246bc01f2c91af23bb3"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/96-Popovers.swift",
+      "sha256": "4e8a9096a45580c2b15b8f55d38287a0f7b81cc62f1445616a8fd76ebbacf2a5"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/97-ResolvedColors.swift",
+      "sha256": "864dee49e807424e45ba29d5c49351b5fa0c7f58e90ab76157dbbe0dae940d60"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/98-Alerts.swift",
+      "sha256": "350f78b4b942e70357e9cae1fd29ee6e89680e04c73b8d306fa8aa897d5046de"
+    },
+    {
+      "path": "src/frameworks/SwiftUI/Swift/99-NSViewControllerRepresentable.swift",
+      "sha256": "087ada4ea4eb10189ffe6f46032e881a7ac4a860b14c138fee092102488bdd47"
+    }
+  ],
+  "availability_macros": [
+    "AvailabilityMacro=OpenSwiftUI_v1_0:iOS 13.0, macOS 10.15, tvOS 13.0, watchOS 6.0",
+    "AvailabilityMacro=OpenSwiftUI_v1_4:iOS 13.4, macOS 10.15.4, tvOS 13.4, watchOS 6.2",
+    "AvailabilityMacro=OpenSwiftUI_v2_0:iOS 14.0, macOS 11.0, tvOS 14.0, watchOS 7.0",
+    "AvailabilityMacro=OpenSwiftUI_macOS_v2_0:macOS 11.0",
+    "AvailabilityMacro=OpenSwiftUI_v2_1:iOS 14.2, macOS 11.0, tvOS 14.1, watchOS 7.1",
+    "AvailabilityMacro=OpenSwiftUI_v2_3:iOS 14.5, macOS 11.3, tvOS 14.5, watchOS 7.4",
+    "AvailabilityMacro=OpenSwiftUI_v3_0:iOS 15.0, macOS 12.0, tvOS 15.0, watchOS 8.0",
+    "AvailabilityMacro=OpenSwiftUI_iOS_v3_0:iOS 15.0",
+    "AvailabilityMacro=OpenSwiftUI_macOS_v3_0:macOS 12.0",
+    "AvailabilityMacro=OpenSwiftUI_v3_2:iOS 15.2, macOS 12.1, tvOS 15.2, watchOS 8.3",
+    "AvailabilityMacro=OpenSwiftUI_v3_4:iOS 15.4, macOS 12.3, tvOS 15.4, watchOS 8.5",
+    "AvailabilityMacro=OpenSwiftUI_v4_0:iOS 16.0, macOS 13.0, tvOS 16.0, watchOS 9.0",
+    "AvailabilityMacro=OpenSwiftUI_iOS_v4_0:iOS 16.0",
+    "AvailabilityMacro=OpenSwiftUI_watchOS_v4_0:watchOS 9.0",
+    "AvailabilityMacro=OpenSwiftUI_v4_1:iOS 16.1, macOS 13.0, tvOS 16.1, watchOS 9.1",
+    "AvailabilityMacro=OpenSwiftUI_v4_4:iOS 16.4, macOS 13.3, tvOS 16.4, watchOS 9.4",
+    "AvailabilityMacro=OpenSwiftUI_v5_0:iOS 17.0, macOS 14.0, tvOS 17.0, watchOS 10.0",
+    "AvailabilityMacro=OpenSwiftUI_watchOS_v5_0:watchOS 10.0",
+    "AvailabilityMacro=OpenSwiftUI_v5_1:iOS 17.1, macOS 14.1, tvOS 17.1, watchOS 10.1, visionOS 1.0",
+    "AvailabilityMacro=OpenSwiftUI_v5_2:iOS 17.2, macOS 14.2, tvOS 17.2, watchOS 10.2, visionOS 1.0",
+    "AvailabilityMacro=OpenSwiftUI_v5_4:iOS 17.4, macOS 14.4, tvOS 17.4, watchOS 10.4, visionOS 1.1",
+    "AvailabilityMacro=OpenSwiftUI_v5_5:iOS 17.5, macOS 14.5, tvOS 17.5, watchOS 10.5, visionOS 1.2",
+    "AvailabilityMacro=OpenSwiftUI_v6_0:iOS 18.0, macOS 15.0, tvOS 18.0, watchOS 11.0, visionOS 2.0",
+    "AvailabilityMacro=OpenSwiftUI_v7_0:iOS 26.0, macOS 26.0, tvOS 26.0, watchOS 26.0, visionOS 26.0",
+    "AvailabilityMacro=OpenSwiftUI_v8_0:iOS 27.0, macOS 27.0, tvOS 27.0, watchOS 27.0, visionOS 27.0"
+  ],
+  "private_ABI_limits": [
+    "View inputs/outputs/graph-input stored fields are Mine platform backend shapes, not full upstream stored field definitions.",
+    "Text has upstream storage/modifiers outer shape but Mine pointSize modifier enum, no Font/Color/localization contract.",
+    "No Apple frozen layout/witness ordering/private metadata equivalence or original FCP execution is certified."
+  ],
+  "licenses": [
+    {
+      "path": "third_party/licenses/Compute-MIT.txt",
+      "sha256": "2fcdf9ae73d2e97e853fab8619d7eea45939bda4e2b67b16416eeee012f2faa2"
+    },
+    {
+      "path": "third_party/licenses/OpenAttributeGraph-MIT.txt",
+      "sha256": "f5e7eb21e0b69112f9095071d580eb72482665e132df3ccbda7f926c16da4f8e"
+    },
+    {
+      "path": "third_party/licenses/OpenSwiftUI-MIT.txt",
+      "sha256": "e3976a926431bd88d2ababcf89764f4ae5b6e7da9be4cda979dc1e50d05f2586"
+    }
+  ],
+  "concurrency": {
+    "swift_lock": "third_party/swift-runtime.lock.json",
+    "actor_patch": "third_party/patches/swift-concurrency-actor.patch",
+    "C_source_count": 21,
+    "Swift_source_count": 61,
+    "actor_patch_sha256": "05bdc197446042679e62ac220c8e770f9c3cc46f5424413e0703391be2383a16",
+    "dispatch_executor": {
+      "path": "src/runtime/swift/DispatchExecutor.cpp",
+      "sha256": "d5727a8a43ba6095921bae597c35973d249fb876fd61d588ad09f9afc1b08e03"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "scope": "AVFoundation Swift async properties and batched loading for real local asset duration and tracks.",
+  "license": "MIT",
+  "implementation": "Independent Swift and ObjC implementation from public API facts, reusing Mine BMFF timing and source-built Foundation/CoreMedia/Concurrency.",
+  "public_api_references": [
+    "https://developer.apple.com/documentation/avfoundation/avasynchronouskeyvalueloading",
+    "https://developer.apple.com/documentation/avfoundation/avasyncproperty",
+    "https://developer.apple.com/documentation/avfoundation/avasynchronouskeyvalueloading/load(_:isolation:)",
+    "https://developer.apple.com/documentation/avfoundation/loading-media-data-asynchronously",
+    "https://developer.apple.com/documentation/avfoundation/avasynchronouskeyvalueloading/load(_:_:_:isolation:)"
+  ],
+  "sources": [
+    {
+      "path": "src/frameworks/AVFoundation/Swift/AsyncProperty.swift",
+      "sha256": "d4377be11f3ab2790ed61b7e49e1c81c93428287c530799279edf5d5b242bc6f"
+    },
+    {
+      "path": "src/frameworks/AVFoundation/AVAsset.m",
+      "sha256": "832150d24a18433a27f7a71efd16d9989a6cc743997fda20e466d43c5d1c3429"
+    },
+    {
+      "path": "sdk/include/AVFoundation/AVAsset.h",
+      "sha256": "3af668f1c52896224339938e1a1e732d1e1fbffd2801f523cbbd9b08bcb6a206"
+    }
+  ]
+}

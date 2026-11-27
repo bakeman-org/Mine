@@ -1,0 +1,10 @@
+{
+  "freeze_sha256": "8318910ae822ce24e523b3c2e2a9d16872a93244a2a5173b39525403c5078ebc",
+  "files": {
+    "src/metallib.cpp": "1b479b896aae98aec2ccb629f038ce6678fbfb8b34e2f218fa4190b3c8158727",
+    "include/mine_metallib.h": "8034f2b69b806b6c1eaaaa809b803a7ee93e5199b67adb40cdf9bee0e79c1b43",
+    "tests/check_container.py": "19ce19191b40381305ce1bb1f3fb42f3573a89e41f644dc8d2b959d7c5a0db3d",
+    "tests/fixture_builder.py": "9827ed9bbe0e99c0f9f28598b67a070084a2b9c29c899afc8593956f4a6c6e60",
+    "FORMAT-OBSERVATIONS.md": "be322bb71843297a0c32da3dfc3a52dfdcef97ec22ed1810c8c8409c85ba9c35"
+  }
+}

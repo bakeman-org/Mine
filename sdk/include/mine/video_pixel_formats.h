@@ -1,0 +1,14 @@
+/* SPDX-License-Identifier: MIT -- host/guest pixel types stored in media buffers. */
+#pragma once
+
+enum {
+    MINE_VIDEO_NV12_VIDEO_RANGE = 0x34323076, /* 420v */
+    MINE_VIDEO_NV12_FULL_RANGE = 0x34323066,  /* 420f */
+    MINE_VIDEO_UYVY = 0x32767579, /* 2vuy */
+    MINE_VIDEO_P010_VIDEO_RANGE = 0x78343230, /* x420 */
+    MINE_VIDEO_P010_FULL_RANGE = 0x78663230,  /* xf20 */
+    MINE_VIDEO_P210_VIDEO_RANGE = 0x78343232, /* x422 */
+    MINE_VIDEO_V216_VIDEO_RANGE = 0x76323136, /* v216 */
+    MINE_VIDEO_AYUV16_VIDEO_RANGE = 0x79343136, /* y416 */
+    MINE_VIDEO_BGRA = 0x42475241
+};

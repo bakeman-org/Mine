@@ -1,0 +1,20 @@
+/* SPDX-License-Identifier: MIT */
+#pragma once
+#import <QuartzCore/CAMediaTiming.h>
+#import <QuartzCore/CAMediaTimingFunction.h>
+#import <QuartzCore/CATransform3D.h>
+#import <QuartzCore/CAAnimation.h>
+#import <QuartzCore/CALayer.h>
+#import <QuartzCore/CAFilter.h>
+#import <QuartzCore/CAOpenGLLayer.h>
+#import <QuartzCore/CAEDRMetadata.h>
+#import <QuartzCore/CARenderer.h>
+#import <QuartzCore/CAGradientLayer.h>
+#import <QuartzCore/CAShapeLayer.h>
+#import <QuartzCore/CATextLayer.h>
+#import <QuartzCore/CAConstraint.h>
+#import <QuartzCore/CAScrollLayer.h>
+#import <QuartzCore/CAReplicatorLayer.h>
+#import <QuartzCore/CAEmitterLayer.h>
+#import <QuartzCore/CATiledLayer.h>
+#import <QuartzCore/CATransformLayer.h>

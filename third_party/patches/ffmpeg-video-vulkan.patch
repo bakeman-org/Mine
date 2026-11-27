@@ -1,0 +1,1091 @@
+diff -ruN a/libavcodec/vulkan_decode.c b/libavcodec/vulkan_decode.c
+--- a/libavcodec/vulkan_decode.c
++++ b/libavcodec/vulkan_decode.c
+@@ -130,6 +130,7 @@
+         return err;
+ 
+     dst_ctx->dedicated_dpb = src_ctx->dedicated_dpb;
++    dst_ctx->coincident_layered = src_ctx->coincident_layered;
+     dst_ctx->external_fg = src_ctx->external_fg;
+ 
+     return 0;
+@@ -193,12 +194,23 @@
+         vkpic->view.ref[0] = ctx->common.layered_view;
+         vkpic->view.aspect_ref[0] = ctx->common.layered_aspect;
+     } else if (alloc_dpb) {
+-        AVHWFramesContext *dpb_frames = (AVHWFramesContext *)ctx->common.dpb_hwfc_ref->data;
+-        AVVulkanFramesContext *dpb_hwfc = dpb_frames->hwctx;
+-
+-        vkpic->dpb_frame = vk_get_dpb_pool(ctx);
+-        if (!vkpic->dpb_frame)
+-            return AVERROR(ENOMEM);
++        AVVulkanFramesContext *dpb_hwfc;
++
++        if (dec->coincident_layered) {
++            /* AV1 film grain needs a distinct reconstructed picture. It is
++             * another independently leased layer in the same DPB image. */
++            vkpic->dpb_frame = av_frame_alloc();
++            if (!vkpic->dpb_frame)
++                return AVERROR(ENOMEM);
++            err = av_hwframe_get_buffer(pic->hw_frames_ctx, vkpic->dpb_frame, 0);
++            if (err < 0)
++                return err;
++        } else {
++            vkpic->dpb_frame = vk_get_dpb_pool(ctx);
++            if (!vkpic->dpb_frame)
++                return AVERROR(ENOMEM);
++        }
++        dpb_hwfc = ((AVHWFramesContext *)vkpic->dpb_frame->hw_frames_ctx->data)->hwctx;
+ 
+         err = ff_vk_create_view(&ctx->s, &ctx->common,
+                                 &vkpic->view.ref[0], &vkpic->view.aspect_ref[0],
+@@ -509,6 +521,7 @@
+         .image = vkf->img[0],
+         .subresourceRange = (VkImageSubresourceRange) {
+             .aspectMask = vp->view.aspect[0],
++            .baseArrayLayer = vkf->base_array_layer,
+             .layerCount = 1,
+             .levelCount = 1,
+         },
+@@ -523,6 +536,30 @@
+                                        VK_PIPELINE_STAGE_2_VIDEO_DECODE_BIT_KHR);
+         if (err < 0)
+             return err;
++
++        if (dec->coincident_layered) {
++            AVVkFrame *reconstructed = (AVVkFrame *)vp->dpb_frame->data[0];
++            img_bar[nb_img_bar] = (VkImageMemoryBarrier2) {
++                .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2,
++                .srcStageMask = VK_PIPELINE_STAGE_2_VIDEO_DECODE_BIT_KHR,
++                .dstStageMask = VK_PIPELINE_STAGE_2_VIDEO_DECODE_BIT_KHR,
++                .srcAccessMask = VK_ACCESS_2_NONE,
++                .dstAccessMask = VK_ACCESS_2_VIDEO_DECODE_WRITE_BIT_KHR,
++                .oldLayout = reconstructed->layout[0],
++                .newLayout = VK_IMAGE_LAYOUT_VIDEO_DECODE_DPB_KHR,
++                .srcQueueFamilyIndex = reconstructed->queue_family[0],
++                .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
++                .image = reconstructed->img[0],
++                .subresourceRange = (VkImageSubresourceRange) {
++                    .aspectMask = vp->view.aspect_ref[0],
++                    .baseArrayLayer = reconstructed->base_array_layer,
++                    .layerCount = 1,
++                    .levelCount = 1,
++                },
++            };
++            ff_vk_exec_update_frame(&ctx->s, exec, vp->dpb_frame,
++                                    &img_bar[nb_img_bar], &nb_img_bar);
++        }
+     }
+ 
+     if (!layered_dpb) {
+@@ -565,6 +602,7 @@
+                     .image = rvkf->img[0],
+                     .subresourceRange = (VkImageSubresourceRange) {
+                         .aspectMask = rvp->view.aspect_ref[0],
++                        .baseArrayLayer = rvkf->base_array_layer,
+                         .layerCount = 1,
+                         .levelCount = 1,
+                     },
+@@ -959,24 +997,39 @@
+         avctx->level > max_level)
+         return AVERROR(EINVAL);
+ 
+-    /* Some basic sanity checking */
++    /* Select a backing model from the actual video profile capabilities. */
++    dec->coincident_layered = 0;
+     if (!(dec_caps->flags & (VK_VIDEO_DECODE_CAPABILITY_DPB_AND_OUTPUT_COINCIDE_BIT_KHR |
+                              VK_VIDEO_DECODE_CAPABILITY_DPB_AND_OUTPUT_DISTINCT_BIT_KHR))) {
+         av_log(avctx, AV_LOG_ERROR, "Buggy driver signals invalid decoding mode: neither "
+                "VK_VIDEO_DECODE_CAPABILITY_DPB_AND_OUTPUT_COINCIDE_BIT_KHR nor "
+                "VK_VIDEO_DECODE_CAPABILITY_DPB_AND_OUTPUT_DISTINCT_BIT_KHR are set!\n");
+         return AVERROR_EXTERNAL;
+-    } else if ((dec_caps->flags & (VK_VIDEO_DECODE_CAPABILITY_DPB_AND_OUTPUT_COINCIDE_BIT_KHR |
+-                                   VK_VIDEO_DECODE_CAPABILITY_DPB_AND_OUTPUT_DISTINCT_BIT_KHR) ==
+-                                   VK_VIDEO_DECODE_CAPABILITY_DPB_AND_OUTPUT_COINCIDE_BIT_KHR) &&
++    }
++
++    if (hwctx->prefer_distinct_output &&
++        (dec_caps->flags & VK_VIDEO_DECODE_CAPABILITY_DPB_AND_OUTPUT_DISTINCT_BIT_KHR)) {
++        dec->dedicated_dpb = 1;
++    } else if ((dec_caps->flags & VK_VIDEO_DECODE_CAPABILITY_DPB_AND_OUTPUT_COINCIDE_BIT_KHR) &&
+                !(caps->flags & VK_VIDEO_CAPABILITY_SEPARATE_REFERENCE_IMAGES_BIT_KHR)) {
+-        av_log(avctx, AV_LOG_ERROR, "Cannot initialize Vulkan decoding session, buggy driver: "
+-               "VK_VIDEO_DECODE_CAPABILITY_DPB_AND_OUTPUT_COINCIDE_BIT_KHR set "
+-               "but VK_VIDEO_CAPABILITY_SEPARATE_REFERENCE_IMAGES_BIT_KHR is unset!\n");
+-        return AVERROR_EXTERNAL;
+-    }
+-
+-    dec->dedicated_dpb = !(dec_caps->flags & VK_VIDEO_DECODE_CAPABILITY_DPB_AND_OUTPUT_COINCIDE_BIT_KHR);
++        const VkVideoComponentBitDepthFlagsKHR depth = prof->profile.lumaBitDepth;
++        if ((avctx->codec_id != AV_CODEC_ID_H264 && avctx->codec_id != AV_CODEC_ID_HEVC &&
++             avctx->codec_id != AV_CODEC_ID_AV1) ||
++            (avctx->codec_id == AV_CODEC_ID_H264 &&
++             prof->h264_profile.pictureLayout != VK_VIDEO_DECODE_H264_PICTURE_LAYOUT_PROGRESSIVE_KHR) ||
++            prof->profile.chromaSubsampling != VK_VIDEO_CHROMA_SUBSAMPLING_420_BIT_KHR ||
++            prof->profile.chromaBitDepth != depth ||
++            (depth != VK_VIDEO_COMPONENT_BIT_DEPTH_8_BIT_KHR &&
++             (avctx->codec_id == AV_CODEC_ID_H264 || depth != VK_VIDEO_COMPONENT_BIT_DEPTH_10_BIT_KHR))) {
++            av_log(avctx, AV_LOG_ERROR, "Coincident layered output requires progressive 4:2:0 AVC, HEVC or AV1\n");
++            return AVERROR(ENOSYS);
++        }
++        dec->coincident_layered = 1;
++        dec->dedicated_dpb = 0;
++    } else {
++        dec->dedicated_dpb = !(dec_caps->flags & VK_VIDEO_DECODE_CAPABILITY_DPB_AND_OUTPUT_COINCIDE_BIT_KHR) ||
++                             (!(caps->flags & VK_VIDEO_CAPABILITY_SEPARATE_REFERENCE_IMAGES_BIT_KHR) && !dec->coincident_layered);
++    }
+     ctx->common.layered_dpb = !dec->dedicated_dpb ? 0 :
+                               !(caps->flags & VK_VIDEO_CAPABILITY_SEPARATE_REFERENCE_IMAGES_BIT_KHR);
+ 
+@@ -988,8 +1041,8 @@
+                               VK_IMAGE_USAGE_TRANSFER_SRC_BIT         |
+                               VK_IMAGE_USAGE_SAMPLED_BIT;
+ 
+-        if (ctx->s.extensions & (FF_VK_EXT_VIDEO_ENCODE_QUEUE |
+-                                 FF_VK_EXT_VIDEO_MAINTENANCE_1))
++        if (!dec->coincident_layered && (ctx->s.extensions & (FF_VK_EXT_VIDEO_ENCODE_QUEUE |
++                                                              FF_VK_EXT_VIDEO_MAINTENANCE_1)))
+             fmt_info.imageUsage |= VK_IMAGE_USAGE_VIDEO_ENCODE_SRC_BIT_KHR;
+     }
+ 
+@@ -1146,6 +1199,39 @@
+             hwfc->usage |= VK_IMAGE_USAGE_VIDEO_ENCODE_SRC_BIT_KHR;
+     }
+ 
++    if (dec->coincident_layered) {
++        const int nv12 = vkfmt == VK_FORMAT_G8_B8R8_2PLANE_420_UNORM && frames_ctx->sw_format == AV_PIX_FMT_NV12;
++        const int p010 = (avctx->codec_id == AV_CODEC_ID_HEVC || avctx->codec_id == AV_CODEC_ID_AV1) &&
++                         vkfmt == VK_FORMAT_G10X6_B10X6R10X6_2PLANE_420_UNORM_3PACK16 &&
++                         frames_ctx->sw_format == AV_PIX_FMT_P010LE;
++        if ((!nv12 && !p010) || !dec->shared_ctx->caps.maxDpbSlots || dec->shared_ctx->caps.maxDpbSlots > 24)
++            return AVERROR(ENOSYS);
++        /* Bound the allocation. A layer remains occupied as long as any
++         * codec reference, displayed frame or asynchronous consumer pins it. */
++        hwfc->nb_layers = dec->shared_ctx->caps.maxDpbSlots + 8;
++        /* AV1 can pin an ungrained layer and a display layer per reference. */
++        if (avctx->codec_id == AV_CODEC_ID_AV1)
++            hwfc->nb_layers = FFMAX(hwfc->nb_layers, 20);
++        hwfc->layered_output = 1;
++        hwfc->usage = VK_IMAGE_USAGE_VIDEO_DECODE_DST_BIT_KHR | VK_IMAGE_USAGE_VIDEO_DECODE_DPB_BIT_KHR |
++                      VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
++        hwfc->img_flags = VK_IMAGE_CREATE_MUTABLE_FORMAT_BIT | VK_IMAGE_CREATE_EXTENDED_USAGE_BIT;
++        av_log(avctx, AV_LOG_VERBOSE, "Using coincident %s output pool with %d leased layers\n",
++               p010 ? "P010" : "NV12", hwfc->nb_layers);
++    } else if (dec->dedicated_dpb && frames_ctx->device_ctx &&
++               ((AVVulkanDeviceContext *)frames_ctx->device_ctx->hwctx)->prefer_distinct_output) {
++        /* DISTINCT output is a separate picture. Dedicated DPB allocation
++         * keeps OPTIMAL tiling. Do not attach a DRM modifier: video images
++         * include VkVideoProfileListInfoKHR
++         * (VUID-VkImageCreateInfo-pNext-06811). */
++        hwfc->tiling = VK_IMAGE_TILING_LINEAR;
++        hwfc->usage = VK_IMAGE_USAGE_VIDEO_DECODE_DST_BIT_KHR |
++                      VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
++        hwfc->img_flags = VK_IMAGE_CREATE_MUTABLE_FORMAT_BIT | VK_IMAGE_CREATE_EXTENDED_USAGE_BIT;
++        hwfc->layered_output = 0;
++        av_log(avctx, AV_LOG_VERBOSE, "Using distinct LINEAR NV12 decode output; DPB remains OPTIMAL\n");
++    }
++
+     return err;
+ }
+ 
+@@ -1318,7 +1404,7 @@
+     }
+ 
+     /* If doing an out-of-place decoding, create a DPB pool */
+-    if (dec->dedicated_dpb || avctx->codec_id == AV_CODEC_ID_AV1) {
++    if (dec->dedicated_dpb || (avctx->codec_id == AV_CODEC_ID_AV1 && !dec->coincident_layered)) {
+         AVHWFramesContext *dpb_frames;
+         AVVulkanFramesContext *dpb_hwfc;
+ 
+diff -ruN a/libavcodec/vulkan_decode.h b/libavcodec/vulkan_decode.h
+--- a/libavcodec/vulkan_decode.h
++++ b/libavcodec/vulkan_decode.h
+@@ -58,6 +58,7 @@
+     AVBufferRef *session_params;
+ 
+     int dedicated_dpb; /* Oddity  #1 - separate DPB images */
++    int coincident_layered; /* One shared image, separately leased output layers. */
+     int external_fg;   /* Oddity  #2 - hardware can't apply film grain */
+ 
+     /* Workaround for NVIDIA drivers tested with CTS version 1.3.8 for AV1.
+diff -ruN a/libavcodec/vulkan_video.c b/libavcodec/vulkan_video.c
+--- a/libavcodec/vulkan_video.c
++++ b/libavcodec/vulkan_video.c
+@@ -315,13 +315,24 @@
+         },
+         .subresourceRange = (VkImageSubresourceRange) {
+             .aspectMask     = VK_IMAGE_ASPECT_COLOR_BIT,
+-            .baseArrayLayer = 0,
++            .baseArrayLayer = src->base_array_layer,
+             .layerCount     = common->layered_dpb && is_dpb ?
+                               VK_REMAINING_ARRAY_LAYERS : 1,
+             .levelCount     = 1,
+         },
+     };
+ 
++    /* The coincident output view is also the reconstruction/reference view.
++     * Graphics uses separate plane views with sampled-only usage. */
++    VkImageViewUsageCreateInfo decode_usage = {
++        .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_USAGE_CREATE_INFO,
++        .pNext = &yuv_sampler_info,
++        .usage = VK_IMAGE_USAGE_VIDEO_DECODE_DST_BIT_KHR |
++                 VK_IMAGE_USAGE_VIDEO_DECODE_DPB_BIT_KHR,
++    };
++    if (s->hwfc && s->hwfc->layered_output)
++        img_view_create_info.pNext = &decode_usage;
++
+     ret = vk->CreateImageView(s->hwctx->act_dev, &img_view_create_info,
+                               s->hwctx->alloc, view);
+     if (ret != VK_SUCCESS)
+diff -ruN a/libavutil/hwcontext_vulkan.c b/libavutil/hwcontext_vulkan.c
+--- a/libavutil/hwcontext_vulkan.c
++++ b/libavutil/hwcontext_vulkan.c
+@@ -176,6 +176,9 @@
+     /* Temporary buffer pools */
+     AVBufferPool *tmp;
+ 
++    AVBufferRef *layer_backing;
++    unsigned next_output_layer;
++
+     /* Modifier info list to free at uninit */
+     VkImageDrmFormatModifierListCreateInfoEXT *modifier_info;
+ 
+@@ -185,6 +188,7 @@
+ 
+ typedef struct AVVkFrameInternal {
+     pthread_mutex_t update_mutex;
++    AVBufferRef *layer_backing;
+ 
+ #if CONFIG_CUDA
+     /* Importing external memory into cuda is really expensive so we keep the
+@@ -2362,14 +2366,18 @@
+         vk->WaitSemaphores(hwctx->act_dev, &sem_wait, UINT64_MAX);
+     }
+ 
++    AVBufferRef *backing = f->internal ? f->internal->layer_backing : NULL;
+     vulkan_free_internal(f);
+ 
+     for (int i = 0; i < nb_images; i++) {
+-        vk->DestroyImage(hwctx->act_dev,     f->img[i], hwctx->alloc);
+-        vk->FreeMemory(hwctx->act_dev,       f->mem[i], hwctx->alloc);
++        if (!backing) {
++            vk->DestroyImage(hwctx->act_dev, f->img[i], hwctx->alloc);
++            vk->FreeMemory(hwctx->act_dev, f->mem[i], hwctx->alloc);
++        }
+         vk->DestroySemaphore(hwctx->act_dev, f->sem[i], hwctx->alloc);
+     }
+ 
++    av_buffer_unref(&backing);
+     av_free(f);
+ }
+ 
+@@ -2378,6 +2386,77 @@
+     vulkan_frame_free(opaque, (AVVkFrame*)data);
+ }
+ 
++static void layered_backing_free(void *opaque, uint8_t *data)
++{
++    AVBufferRef *device_ref = opaque;
++    AVHWDeviceContext *ctx = (AVHWDeviceContext *)device_ref->data;
++    VulkanDevicePriv *p = ctx->hwctx;
++    AVVkFrame *f = (AVVkFrame *)data;
++    AVVulkanDeviceContext *device = &p->p;
++    FFVulkanFunctions *vk = &p->vkctx.vkfn;
++
++    /* The backing itself is never submitted. Each layer lease waits on its
++     * own timeline before releasing the allocation reference. */
++    vk->DestroyImage(device->act_dev, f->img[0], device->alloc);
++    vk->FreeMemory(device->act_dev, f->mem[0], device->alloc);
++    vk->DestroySemaphore(device->act_dev, f->sem[0], device->alloc);
++    vulkan_free_internal(f);
++    av_free(f);
++    av_buffer_unref(&device_ref);
++}
++
++static AVBufferRef *layered_output_alloc(AVHWFramesContext *hwfc)
++{
++    VulkanFramesPriv *fp = hwfc->hwctx;
++    VulkanDevicePriv *p = hwfc->device_ctx->hwctx;
++    AVVulkanDeviceContext *device = &p->p;
++    FFVulkanFunctions *vk = &p->vkctx.vkfn;
++    const AVVkFrame *backing = (const AVVkFrame *)fp->layer_backing->data;
++    VkSemaphoreTypeCreateInfo timeline = {
++        .sType = VK_STRUCTURE_TYPE_SEMAPHORE_TYPE_CREATE_INFO,
++        .semaphoreType = VK_SEMAPHORE_TYPE_TIMELINE,
++    };
++    VkSemaphoreCreateInfo semaphore = {
++        .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
++        .pNext = &timeline,
++    };
++    AVBufferRef *result;
++    AVVkFrame *frame;
++
++    /* AVBufferPool serializes allocator callbacks and only recycles frames
++     * after all codec and external references have dropped. */
++    if (fp->next_output_layer >= fp->p.nb_layers) {
++        av_log(hwfc, AV_LOG_ERROR, "All coincident decode layers are retained\n");
++        return NULL;
++    }
++    frame = av_vk_frame_alloc();
++    if (!frame)
++        return NULL;
++    frame->internal->layer_backing = av_buffer_ref(fp->layer_backing);
++    if (!frame->internal->layer_backing)
++        goto fail;
++    if (vk->CreateSemaphore(device->act_dev, &semaphore, device->alloc, &frame->sem[0]) != VK_SUCCESS)
++        goto fail;
++
++    frame->img[0] = backing->img[0];
++    frame->mem[0] = backing->mem[0];
++    frame->size[0] = backing->size[0];
++    frame->flags = backing->flags;
++    frame->tiling = backing->tiling;
++    frame->queue_family[0] = backing->queue_family[0];
++    frame->layout[0] = VK_IMAGE_LAYOUT_UNDEFINED;
++    frame->base_array_layer = fp->next_output_layer;
++    result = av_buffer_create((uint8_t *)frame, sizeof(*frame), vulkan_frame_free_cb, hwfc, 0);
++    if (!result)
++        goto fail;
++    fp->next_output_layer++;
++    return result;
++
++fail:
++    vulkan_frame_free(hwfc, frame);
++    return NULL;
++}
++
+ static int alloc_bind_mem(AVHWFramesContext *hwfc, AVVkFrame *f,
+                           void *alloc_pnext, size_t alloc_pnext_stride)
+ {
+@@ -2397,7 +2476,7 @@
+         };
+         VkMemoryDedicatedAllocateInfo ded_alloc = {
+             .sType = VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO,
+-            .pNext = (void *)(((uint8_t *)alloc_pnext) + img_cnt*alloc_pnext_stride),
++            .pNext = alloc_pnext ? (uint8_t *)alloc_pnext + img_cnt*alloc_pnext_stride : NULL,
+         };
+         VkMemoryDedicatedRequirements ded_req = {
+             .sType = VK_STRUCTURE_TYPE_MEMORY_DEDICATED_REQUIREMENTS,
+@@ -2748,6 +2827,9 @@
+     VkExternalMemoryHandleTypeFlags e = 0x0;
+     VkExportMemoryAllocateInfo eminfo[AV_NUM_DATA_POINTERS];
+ 
++    if (fp->layer_backing)
++        return layered_output_alloc(hwfc);
++
+     VkExternalMemoryImageCreateInfo eiinfo = {
+         .sType       = VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_IMAGE_CREATE_INFO,
+         .pNext       = hwctx->create_pnext,
+@@ -2764,9 +2846,18 @@
+                          VK_EXTERNAL_MEMORY_HANDLE_TYPE_OPAQUE_FD_BIT);
+ 
+     if (p->vkctx.extensions & FF_VK_EXT_EXTERNAL_DMABUF_MEMORY &&
+-        hwctx->tiling == VK_IMAGE_TILING_DRM_FORMAT_MODIFIER_EXT)
++        (hwctx->tiling == VK_IMAGE_TILING_DRM_FORMAT_MODIFIER_EXT ||
++         hwctx->tiling == VK_IMAGE_TILING_LINEAR ||
++         ((hwctx->usage & VK_IMAGE_USAGE_VIDEO_DECODE_DST_BIT_KHR) &&
++          hwctx->tiling == VK_IMAGE_TILING_OPTIMAL)))
+         try_export_flags(hwfc, &eiinfo.handleTypes, &e,
+                          VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT);
++    if (hwctx->tiling == VK_IMAGE_TILING_LINEAR &&
++        (hwctx->usage & VK_IMAGE_USAGE_VIDEO_DECODE_DST_BIT_KHR) &&
++        (p->vkctx.extensions & FF_VK_EXT_EXTERNAL_DMABUF_MEMORY)) {
++        eiinfo.handleTypes |= VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT;
++        e |= VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT;
++    }
+ #endif
+ 
+     for (int i = 0; i < av_pix_fmt_count_planes(hwfc->sw_format); i++) {
+@@ -2837,6 +2928,7 @@
+     ff_vk_exec_pool_free(&p->vkctx, &fp->download_exec);
+ 
+     av_buffer_pool_uninit(&fp->tmp);
++    av_buffer_unref(&fp->layer_backing);
+ }
+ 
+ static int vulkan_frames_init(AVHWFramesContext *hwfc)
+@@ -2856,11 +2948,22 @@
+     /* Defaults */
+     if (!hwctx->nb_layers)
+         hwctx->nb_layers = 1;
++    if (hwctx->layered_output) {
++        const int nv12 = hwfc->sw_format == AV_PIX_FMT_NV12 &&
++                         hwctx->format[0] == VK_FORMAT_G8_B8R8_2PLANE_420_UNORM;
++        const int p010 = hwfc->sw_format == AV_PIX_FMT_P010LE &&
++                         hwctx->format[0] == VK_FORMAT_G10X6_B10X6R10X6_2PLANE_420_UNORM_3PACK16;
++        if (hwfc->pool || hwctx->nb_layers < 2 || (!nv12 && !p010) ||
++            hwctx->tiling != VK_IMAGE_TILING_OPTIMAL || hwctx->format[1] != VK_FORMAT_UNDEFINED)
++            return AVERROR(EINVAL);
++    }
+ 
+     /* VK_IMAGE_TILING_OPTIMAL == 0, can't check for it really */
+     if (p->use_linear_images &&
+         (hwctx->tiling != VK_IMAGE_TILING_DRM_FORMAT_MODIFIER_EXT))
+         hwctx->tiling = VK_IMAGE_TILING_LINEAR;
++    if (hwctx->layered_output && hwctx->tiling != VK_IMAGE_TILING_OPTIMAL)
++        return AVERROR(EINVAL);
+ 
+ 
+     fmt = vk_find_format_entry(hwfc->sw_format);
+@@ -3051,7 +3154,27 @@
+         }
+     }
+ 
+-    vulkan_frame_free(hwfc, f);
++    if (hwctx->layered_output) {
++        AVBufferRef *device_ref = av_buffer_ref(hwfc->device_ref);
++        if (!device_ref) {
++            vulkan_frame_free(hwfc, f);
++            return AVERROR(ENOMEM);
++        }
++        err = alloc_bind_mem(hwfc, f, NULL, 0);
++        if (err < 0) {
++            av_buffer_unref(&device_ref);
++            vulkan_frame_free(hwfc, f);
++            return err;
++        }
++        fp->layer_backing = av_buffer_create((uint8_t *)f, sizeof(*f), layered_backing_free, device_ref, 0);
++        if (!fp->layer_backing) {
++            av_buffer_unref(&device_ref);
++            vulkan_frame_free(hwfc, f);
++            return AVERROR(ENOMEM);
++        }
++    } else {
++        vulkan_frame_free(hwfc, f);
++    }
+ 
+     /* If user did not specify a pool, hwfc->pool will be set to the internal one
+      * in hwcontext.c just after this gets called */
+@@ -3084,6 +3207,8 @@
+                                        enum AVHWFrameTransferDirection dir,
+                                        enum AVPixelFormat **formats)
+ {
++    if (((AVVulkanFramesContext *)hwfc->hwctx)->layered_output)
++        return AVERROR(ENOSYS);
+     enum AVPixelFormat *fmts;
+     int n = 2;
+ 
+@@ -3936,6 +4061,8 @@
+                          const AVFrame *src, int flags)
+ {
+     av_unused VulkanDevicePriv *p = hwfc->device_ctx->hwctx;
++    if (((AVVulkanFramesContext *)hwfc->hwctx)->layered_output)
++        return AVERROR(ENOSYS);
+ 
+     switch (src->format) {
+ #if CONFIG_LIBDRM
+@@ -4141,6 +4268,8 @@
+                            const AVFrame *src, int flags)
+ {
+     av_unused VulkanDevicePriv *p = hwfc->device_ctx->hwctx;
++    if (((AVVulkanFramesContext *)hwfc->hwctx)->layered_output)
++        return AVERROR(ENOSYS);
+ 
+     switch (dst->format) {
+ #if CONFIG_LIBDRM
+@@ -4599,6 +4728,8 @@
+                                    const AVFrame *src)
+ {
+     av_unused VulkanDevicePriv *p = hwfc->device_ctx->hwctx;
++    if (((AVVulkanFramesContext *)hwfc->hwctx)->layered_output)
++        return AVERROR(ENOSYS);
+ 
+     switch (src->format) {
+ #if CONFIG_CUDA
+@@ -4718,6 +4849,8 @@
+                                      const AVFrame *src)
+ {
+     av_unused VulkanDevicePriv *p = hwfc->device_ctx->hwctx;
++    if (((AVVulkanFramesContext *)hwfc->hwctx)->layered_output)
++        return AVERROR(ENOSYS);
+ 
+     switch (dst->format) {
+ #if CONFIG_CUDA
+diff -ruN a/libavutil/hwcontext_vulkan.h b/libavutil/hwcontext_vulkan.h
+--- a/libavutil/hwcontext_vulkan.h
++++ b/libavutil/hwcontext_vulkan.h
+@@ -187,6 +187,15 @@
+      */
+     AVVulkanDeviceQueueFamily qf[64];
+     int nb_qf;
++
++    /**
++     * Prefer DPB_AND_OUTPUT_DISTINCT when the decoder reports it: DPB stays
++     * OPTIMAL and output may be LINEAR so dma-buf export has a defined layout.
++     * Zero keeps coincident same-image sampling whenever COINCIDE is present.
++     * DRM-modifier tiling is never used for video images
++     * (VUID-VkImageCreateInfo-pNext-06811).
++     */
++    int prefer_distinct_output;
+ } AVVulkanDeviceContext;
+ 
+ /**
+@@ -286,6 +295,12 @@
+      * Similar to lock_frame(), unlocks a frame. Must only be called after locking.
+      */
+     void (*unlock_frame)(struct AVHWFramesContext *fc, AVVkFrame *vkf);
++
++    /**
++     * For a coincident layered video decode pool, lease one array layer of a
++     * single image per frame. nb_layers sets the bounded pool capacity.
++     */
++    int layered_output;
+ } AVVulkanFramesContext;
+ 
+ /*
+@@ -359,6 +374,9 @@
+      * One per VkImage.
+      */
+     uint32_t queue_family[AV_NUM_DATA_POINTERS];
++
++    /** The layer leased by this frame in a layered output pool. */
++    uint32_t base_array_layer;
+ };
+ 
+ /**
+diff -ruN a/libavcodec/hevc/hevcdec.h b/libavcodec/hevc/hevcdec.h
+--- a/libavcodec/hevc/hevcdec.h
++++ b/libavcodec/hevc/hevcdec.h
+@@ -563,6 +563,7 @@
+     int is_nalff;           ///< this flag is != 0 if bitstream is encapsulated
+                             ///< as a format defined in 14496-15
+     int apply_defdispwin;
++    int mine_output_pending;
+ 
+     // multi-layer AVOptions
+     int         *view_ids;
+diff -ruN a/libavcodec/hevc/hevcdec.c b/libavcodec/hevc/hevcdec.c
+--- a/libavcodec/hevc/hevcdec.c
++++ b/libavcodec/hevc/hevcdec.c
+@@ -3839,6 +3839,16 @@
+ 
+     s->pkt_dts = AV_NOPTS_VALUE;
+ 
++    /* Output-only drain for a VideoToolbox wait. Retain the decoded picture
++     * references and keep the decoder open for subsequent input. */
++    if (s->mine_output_pending) {
++        s->mine_output_pending = 0;
++        ret = ff_hevc_output_frames(s, s->layers_active_decode,
++                                    s->layers_active_output, 0, 0, 0);
++        if (ret < 0)
++            return ret;
++    }
++
+     if (av_container_fifo_can_read(s->output_fifo))
+         goto do_output;
+ 
+@@ -4204,6 +4214,8 @@
+ #define PAR (AV_OPT_FLAG_DECODING_PARAM | AV_OPT_FLAG_VIDEO_PARAM)
+ 
+ static const AVOption options[] = {
++    { "mine_output_pending", "Output queued pictures without flushing decode references",
++        OFFSET(mine_output_pending), AV_OPT_TYPE_BOOL, {.i64 = 0}, 0, 1, PAR },
+     { "apply_defdispwin", "Apply default display window from VUI", OFFSET(apply_defdispwin),
+         AV_OPT_TYPE_BOOL, {.i64 = 0}, 0, 1, PAR },
+     { "strict-displaywin", "strictly apply default display window size", OFFSET(apply_defdispwin),
+--- a/libavformat/movenc.c
++++ b/libavformat/movenc.c
+@@ -3040,6 +3040,21 @@
+     return update_size(pb, pos);
+ }
+ 
++/* Boxed QuickTime metadata. extradata contains the sample entry's child
++ * atoms, including its local metadata key table. */
++static int mov_write_mebx_tag(AVIOContext *pb, const MOVTrack *track)
++{
++    int64_t pos = avio_tell(pb);
++    avio_wb32(pb, 0);
++    ffio_wfourcc(pb, "mebx");
++    avio_wb32(pb, 0);
++    avio_wb16(pb, 0);
++    avio_wb16(pb, 1);
++    if (track->par->extradata_size)
++        avio_write(pb, track->par->extradata, track->par->extradata_size);
++    return update_size(pb, pos);
++}
++
+ static int mov_write_gpmd_tag(AVIOContext *pb, const MOVTrack *track)
+ {
+     int64_t pos = avio_tell(pb);
+@@ -3077,6 +3092,8 @@
+         ret = mov_write_tmcd_tag(pb, track);
+     else if (track->par->codec_tag == MKTAG('g','p','m','d'))
+         ret = mov_write_gpmd_tag(pb, track);
++    else if (track->par->codec_tag == MKTAG('m','e','b','x'))
++        ret = mov_write_mebx_tag(pb, track);
+ 
+     if (ret < 0)
+         return ret;
+@@ -3499,6 +3516,9 @@
+         } else if (track->par->codec_tag == MKTAG('g','p','m','d')) {
+             hdlr_type = "meta";
+             descr = "GoPro MET"; // GoPro Metadata
++        } else if (track->par->codec_tag == MKTAG('m','e','b','x')) {
++            hdlr_type = "meta";
++            descr = "MetadataHandler";
+         } else {
+             av_log(s, AV_LOG_WARNING,
+                    "Unknown hdlr_type for %s, writing dummy values\n",
+@@ -3734,6 +3754,8 @@
+             mov_write_gmhd_tag(pb, track);
+     } else if (track->tag == MKTAG('g','p','m','d')) {
+         mov_write_gmhd_tag(pb, track);
++    } else if (track->tag == MKTAG('m','e','b','x')) {
++        mov_write_nmhd_tag(pb);
+     }
+     if (track->mode == MODE_MOV) /* ISO 14496-12 8.4.3.1 specifies hdlr only within mdia or meta boxes */
+         mov_write_hdlr_tag(s, pb, NULL);
+@@ -8805,6 +8827,7 @@
+     { AV_CODEC_ID_DVD_SUBTITLE,    MKTAG('m', 'p', '4', 's') },
+     { AV_CODEC_ID_MOV_TEXT,        MKTAG('t', 'x', '3', 'g') },
+     { AV_CODEC_ID_BIN_DATA,        MKTAG('g', 'p', 'm', 'd') },
++    { AV_CODEC_ID_BIN_DATA,        MKTAG('m', 'e', 'b', 'x') },
+     { AV_CODEC_ID_MPEGH_3D_AUDIO,  MKTAG('m', 'h', 'm', '1') },
+     { AV_CODEC_ID_TTML,            MOV_MP4_TTML_TAG          },
+     { AV_CODEC_ID_TTML,            MOV_ISMV_TTML_TAG         },
+--- a/libavformat/isom.c
++++ b/libavformat/isom.c
+@@ -81,6 +81,7 @@
+ 
+ const AVCodecTag ff_codec_movdata_tags[] = {
+     { AV_CODEC_ID_BIN_DATA, MKTAG('g', 'p', 'm', 'd') },
++    { AV_CODEC_ID_BIN_DATA, MKTAG('m', 'e', 'b', 'x') },
+     { AV_CODEC_ID_NONE, 0 },
+ };
+ 
+diff --git a/libavcodec/av1dec.c b/libavcodec/av1dec.c
+--- a/libavcodec/av1dec.c
++++ b/libavcodec/av1dec.c
+@@ -1186,6 +1186,17 @@
+         }
+     }
+ 
++    /* Showing a stored reference repeats its pixels, not the packet identity
++     * it originally inherited when decoded. Associate each output with the
++     * temporal unit requesting it. */
++    if (avctx->flags & AV_CODEC_FLAG_COPY_OPAQUE) {
++        ret = av_buffer_replace(&frame->opaque_ref, pkt->opaque_ref);
++        if (ret < 0) {
++            av_frame_unref(frame);
++            return ret;
++        }
++        frame->opaque = pkt->opaque;
++    }
+     frame->pts = pkt->pts;
+     frame->pkt_dts = pkt->dts;
+ 
+diff --git a/libavcodec/proresenc_kostya.c b/libavcodec/proresenc_kostya.c
+--- a/libavcodec/proresenc_kostya.c
++++ b/libavcodec/proresenc_kostya.c
+@@ -255,6 +255,8 @@
+     int bits_per_mb;
+     int force_quant;
+     int alpha_bits;
++    int sample_depth;
++    int mine_alpha16;
+     int warn;
+ 
+     char *vendor;
+@@ -352,12 +354,17 @@
+     copy_h = FFMIN(h - y, 16);
+     for (i = 0; i < copy_h; i++) {
+         memcpy(blocks, src, copy_w * sizeof(*src));
+-        if (abits == 8)
+-            for (j = 0; j < copy_w; j++)
+-                blocks[j] >>= 2;
+-        else
+-            for (j = 0; j < copy_w; j++)
+-                blocks[j] = (blocks[j] << 6) | (blocks[j] >> 4);
++        /* Mine supplies a full 16-bit alpha plane alongside YUV.
++         * Other callers use the public pixel format's alpha depth. */
++        if (!ctx->mine_alpha16) {
++            if (abits == 8)
++                for (j = 0; j < copy_w; j++)
++                    blocks[j] >>= ctx->sample_depth - 8;
++            else
++                for (j = 0; j < copy_w; j++)
++                    blocks[j] = (blocks[j] << (16 - ctx->sample_depth)) |
++                                (blocks[j] >> (2 * ctx->sample_depth - 16));
++        }
+         for (j = copy_w; j < slice_width; j++)
+             blocks[j] = blocks[copy_w - 1];
+         blocks += slice_width;
+@@ -1146,6 +1153,19 @@
+     fdsp->fdct(block);
+ }
+ 
++static void prores_fdct_12(FDCTDSPContext *fdsp, const uint16_t *src,
++                           ptrdiff_t linesize, int16_t *block)
++{
++    for (int y = 0; y < 8; y++) {
++        for (int x = 0; x < 8; x++)
++            block[y * 8 + x] = (int)src[x] - 2048;
++        src += linesize >> 1;
++    }
++    ff_prores_fdct_12(block);
++    /* The existing entropy writer subtracts this pedestal from the DC. */
++    block[0] += 0x4000;
++}
++
+ static av_cold int encode_init(AVCodecContext *avctx)
+ {
+     ProresContext *ctx = avctx->priv_data;
+@@ -1154,12 +1174,14 @@
+     int min_quant, max_quant;
+     int interlaced = !!(avctx->flags & AV_CODEC_FLAG_INTERLACED_DCT);
+ 
+-    avctx->bits_per_raw_sample = 10;
+-
+-    ctx->fdct      = prores_fdct;
++    ctx->sample_depth = avctx->pix_fmt == AV_PIX_FMT_YUVA444P12 ? 12 : 10;
++    avctx->bits_per_raw_sample = ctx->sample_depth;
++
++    ctx->fdct      = ctx->sample_depth == 12 ? prores_fdct_12 : prores_fdct;
+     ctx->scantable = interlaced ? ff_prores_interlaced_scan
+                                 : ff_prores_progressive_scan;
+-    ff_fdctdsp_init(&ctx->fdsp, avctx);
++    if (ctx->sample_depth == 10)
++        ff_fdctdsp_init(&ctx->fdsp, avctx);
+ 
+     mps = ctx->mbs_per_slice;
+     if (mps & (mps - 1)) {
+@@ -1177,6 +1199,11 @@
+                ? "4:4:4:4 profile because of the used input colorspace"
+                : "HQ profile to keep best quality");
+     }
++    if (ctx->sample_depth == 12 && ctx->profile != PRORES_PROFILE_4444 &&
++        ctx->profile != PRORES_PROFILE_4444XQ) {
++        av_log(avctx, AV_LOG_ERROR, "12-bit input requires a 4444 ProRes profile\n");
++        return AVERROR(EINVAL);
++    }
+     if (av_pix_fmt_desc_get(avctx->pix_fmt)->flags & AV_PIX_FMT_FLAG_ALPHA) {
+         if (ctx->profile != PRORES_PROFILE_4444 &&
+             ctx->profile != PRORES_PROFILE_4444XQ) {
+@@ -1193,6 +1220,9 @@
+     } else {
+         ctx->alpha_bits = 0;
+     }
++
++    if (ctx->mine_alpha16 && ctx->alpha_bits != 16)
++        return AVERROR(EINVAL);
+ 
+     ctx->chroma_factor = avctx->pix_fmt == AV_PIX_FMT_YUV422P10
+                          ? CFACTOR_Y422
+@@ -1360,6 +1390,8 @@
+         0, 0, VE, .unit = "quant_mat" },
+     { "alpha_bits", "bits for alpha plane", OFFSET(alpha_bits), AV_OPT_TYPE_INT,
+         { .i64 = 16 }, 0, 16, VE },
++    { "mine_alpha16", "read full 16-bit alpha samples alongside YUV", OFFSET(mine_alpha16),
++        AV_OPT_TYPE_BOOL, { .i64 = 0 }, 0, 1, VE },
+     { NULL }
+ };
+ 
+@@ -1381,7 +1413,8 @@
+     FF_CODEC_ENCODE_CB(encode_frame),
+     .p.capabilities = AV_CODEC_CAP_SLICE_THREADS | AV_CODEC_CAP_FRAME_THREADS |
+                       AV_CODEC_CAP_ENCODER_REORDERED_OPAQUE,
+-    CODEC_PIXFMTS(AV_PIX_FMT_YUV422P10, AV_PIX_FMT_YUV444P10, AV_PIX_FMT_YUVA444P10),
++    CODEC_PIXFMTS(AV_PIX_FMT_YUV422P10, AV_PIX_FMT_YUV444P10, AV_PIX_FMT_YUVA444P10,
++                  AV_PIX_FMT_YUVA444P12),
+     .color_ranges   = AVCOL_RANGE_MPEG,
+     .p.priv_class   = &proresenc_class,
+     .p.profiles     = NULL_IF_CONFIG_SMALL(ff_prores_profiles),
+diff --git a/libavcodec/proresdec.h b/libavcodec/proresdec.h
+--- a/libavcodec/proresdec.h
++++ b/libavcodec/proresdec.h
+@@ -29,6 +29,7 @@
+ #include "proresdsp.h"
+ 
+ #include "libavutil/frame.h"
++#include "libavutil/log.h"
+ #include "libavutil/pixfmt.h"
+ 
+ typedef struct {
+@@ -41,6 +42,8 @@
+ } SliceContext;
+ 
+ typedef struct {
++    const AVClass *class;
++    int mine_high_depth;
+     BlockDSPContext bdsp;
+     ProresDSPContext prodsp;
+     AVFrame *frame;
+diff --git a/libavcodec/proresdec.c b/libavcodec/proresdec.c
+--- a/libavcodec/proresdec.c
++++ b/libavcodec/proresdec.c
+@@ -31,6 +31,7 @@
+ #include "libavutil/internal.h"
+ #include "libavutil/mem.h"
+ #include "libavutil/mem_internal.h"
++#include "libavutil/opt.h"
+ 
+ #include "avcodec.h"
+ #include "codec_internal.h"
+@@ -48,6 +49,15 @@
+ #define ALPHA_SHIFT_8_TO_10(alpha_val)  ((alpha_val << 2) | (alpha_val >> 6))
+ #define ALPHA_SHIFT_16_TO_12(alpha_val) (alpha_val >> 4)
+ #define ALPHA_SHIFT_8_TO_12(alpha_val)  ((alpha_val << 4) | (alpha_val >> 4))
++
++static av_always_inline uint16_t scale_alpha(int value, int bits, int depth)
++{
++    if (depth == 16)
++        return bits == 16 ? value : value * 257;
++    if (bits == 16)
++        return depth == 10 ? ALPHA_SHIFT_16_TO_10(value) : ALPHA_SHIFT_16_TO_12(value);
++    return depth == 10 ? ALPHA_SHIFT_8_TO_10(value) : ALPHA_SHIFT_8_TO_12(value);
++}
+ 
+ static void inline unpack_alpha(GetBitContext *gb, uint16_t *dst, int num_coeffs,
+                                 const int num_bits, const int decode_precision) {
+@@ -69,19 +79,7 @@
+                     val = -val;
+             }
+             alpha_val = (alpha_val + val) & mask;
+-            if (num_bits == 16) {
+-                if (decode_precision == 10) {
+-                    dst[idx++] = ALPHA_SHIFT_16_TO_10(alpha_val);
+-                } else { /* 12b */
+-                    dst[idx++] = ALPHA_SHIFT_16_TO_12(alpha_val);
+-                }
+-            } else {
+-                if (decode_precision == 10) {
+-                    dst[idx++] = ALPHA_SHIFT_8_TO_10(alpha_val);
+-                } else { /* 12b */
+-                    dst[idx++] = ALPHA_SHIFT_8_TO_12(alpha_val);
+-                }
+-            }
++            dst[idx++] = scale_alpha(alpha_val, num_bits, decode_precision);
+             if (idx >= num_coeffs)
+                 break;
+         } while (get_bits_left(gb)>0 && get_bits1(gb));
+@@ -90,23 +88,8 @@
+             val = get_bits(gb, 11);
+         if (idx + val > num_coeffs)
+             val = num_coeffs - idx;
+-        if (num_bits == 16) {
+-            for (i = 0; i < val; i++) {
+-                if (decode_precision == 10) {
+-                    dst[idx++] = ALPHA_SHIFT_16_TO_10(alpha_val);
+-                } else { /* 12b */
+-                    dst[idx++] = ALPHA_SHIFT_16_TO_12(alpha_val);
+-                }
+-            }
+-        } else {
+-            for (i = 0; i < val; i++) {
+-                if (decode_precision == 10) {
+-                    dst[idx++] = ALPHA_SHIFT_8_TO_10(alpha_val);
+-                } else { /* 12b */
+-                    dst[idx++] = ALPHA_SHIFT_8_TO_12(alpha_val);
+-                }
+-            }
+-        }
++        for (i = 0; i < val; i++)
++            dst[idx++] = scale_alpha(alpha_val, num_bits, decode_precision);
+     } while (idx < num_coeffs);
+ }
+ 
+@@ -128,6 +111,15 @@
+     } else { /* 8 bits alpha */
+         unpack_alpha(gb, dst, num_coeffs, 8, 12);
+     }
++}
++
++static void unpack_alpha_16(GetBitContext *gb, uint16_t *dst, int num_coeffs,
++                            const int num_bits)
++{
++    if (num_bits == 16)
++        unpack_alpha(gb, dst, num_coeffs, 16, 16);
++    else
++        unpack_alpha(gb, dst, num_coeffs, 8, 16);
+ }
+ 
+ static av_cold int decode_init(AVCodecContext *avctx)
+@@ -162,8 +154,8 @@
+         av_log(avctx, AV_LOG_WARNING, "Unknown prores profile %d\n", avctx->codec_tag);
+     }
+ 
+-    ctx->unpack_alpha = avctx->bits_per_raw_sample == 10 ?
+-                            unpack_alpha_10 : unpack_alpha_12;
++    ctx->unpack_alpha = ctx->mine_high_depth ? unpack_alpha_16 :
++                            avctx->bits_per_raw_sample == 10 ? unpack_alpha_10 : unpack_alpha_12;
+ 
+     av_log(avctx, AV_LOG_DEBUG,
+            "Auto bitdepth precision. Use %db decoding based on codec tag.\n",
+@@ -236,7 +228,13 @@
+             ctx->frame->flags |= AV_FRAME_FLAG_TOP_FIELD_FIRST;
+     }
+ 
+-    if (ctx->alpha_info) {
++    if (ctx->mine_high_depth) {
++        const int is_444 = (buf[12] & 0xc0) == 0xc0;
++        if (ctx->alpha_info)
++            pix_fmt = is_444 ? AV_PIX_FMT_YUVA444P16 : AV_PIX_FMT_YUVA422P16;
++        else
++            pix_fmt = is_444 ? AV_PIX_FMT_YUV444P16 : AV_PIX_FMT_YUV422P16;
++    } else if (ctx->alpha_info) {
+         if (avctx->bits_per_raw_sample == 10) {
+             pix_fmt = (buf[12] & 0xC0) == 0xC0 ? AV_PIX_FMT_YUVA444P10 : AV_PIX_FMT_YUVA422P10;
+         } else { /* 12b */
+@@ -259,7 +257,8 @@
+         ctx->pix_fmt = pix_fmt;
+ 
+ #if CONFIG_PRORES_VIDEOTOOLBOX_HWACCEL
+-        *fmtp++ = AV_PIX_FMT_VIDEOTOOLBOX;
++        if (!ctx->mine_high_depth)
++            *fmtp++ = AV_PIX_FMT_VIDEOTOOLBOX;
+ #endif
+         *fmtp++ = ctx->pix_fmt;
+         *fmtp = AV_PIX_FMT_NONE;
+@@ -627,6 +626,15 @@
+     }
+ }
+ 
++static void promote_slice(uint8_t *plane, int stride, int width, int shift)
++{
++    for (int row = 0; row < 16; row++) {
++        uint16_t *samples = (uint16_t *)(plane + row * stride);
++        for (int x = 0; x < width; x++)
++            samples[x] <<= shift;
++    }
++}
++
+ static int decode_slice_thread(AVCodecContext *avctx, void *arg, int jobnr, int threadnr)
+ {
+     const ProresContext *ctx = avctx->priv_data;
+@@ -658,7 +666,8 @@
+                   v_data_size - hdr_size;
+ 
+     if (y_data_size < 0 || u_data_size < 0 || v_data_size < 0
+-        || hdr_size+y_data_size+u_data_size+v_data_size > slice->data_size){
++        || hdr_size+y_data_size+u_data_size+v_data_size > slice->data_size
++        || (ctx->mine_high_depth && ctx->alpha_info && !a_data_size)){
+         av_log(avctx, AV_LOG_ERROR, "invalid plane data size\n");
+         return AVERROR_INVALIDDATA;
+     }
+@@ -679,7 +688,8 @@
+     }
+ 
+     if (avctx->pix_fmt == AV_PIX_FMT_YUV444P10 || avctx->pix_fmt == AV_PIX_FMT_YUVA444P10 ||
+-        avctx->pix_fmt == AV_PIX_FMT_YUV444P12 || avctx->pix_fmt == AV_PIX_FMT_YUVA444P12) {
++        avctx->pix_fmt == AV_PIX_FMT_YUV444P12 || avctx->pix_fmt == AV_PIX_FMT_YUVA444P12 ||
++        avctx->pix_fmt == AV_PIX_FMT_YUV444P16 || avctx->pix_fmt == AV_PIX_FMT_YUVA444P16) {
+         mb_x_shift = 5;
+         log2_chroma_blocks_per_mb = 2;
+     } else {
+@@ -724,6 +734,16 @@
+         decode_slice_alpha(ctx, (uint16_t*)dest_a, luma_stride,
+                            buf + y_data_size + u_data_size + v_data_size,
+                            a_data_size, slice->mb_count);
++    }
++
++    if (ctx->mine_high_depth) {
++        const int shift = 16 - avctx->bits_per_raw_sample;
++        promote_slice(dest_y, luma_stride, slice->mb_count * 16, shift);
++        if (!(avctx->flags & AV_CODEC_FLAG_GRAY)) {
++            const int chroma_width = slice->mb_count << (mb_x_shift - 1);
++            promote_slice(dest_u, chroma_stride, chroma_width, shift);
++            promote_slice(dest_v, chroma_stride, chroma_width, shift);
++        }
+     }
+ 
+     slice->ret = 0;
+@@ -840,8 +860,23 @@
+ }
+ #endif
+ 
++static const AVOption prores_dec_options[] = {
++    { "mine_high_depth", "Output 16-bit planes with exact coded alpha",
++      offsetof(ProresContext, mine_high_depth), AV_OPT_TYPE_BOOL, { .i64 = 0 }, 0, 1,
++      AV_OPT_FLAG_VIDEO_PARAM | AV_OPT_FLAG_DECODING_PARAM },
++    { NULL }
++};
++
++static const AVClass prores_dec_class = {
++    .class_name = "ProRes decoder",
++    .item_name = av_default_item_name,
++    .option = prores_dec_options,
++    .version = LIBAVUTIL_VERSION_INT,
++};
++
+ const FFCodec ff_prores_decoder = {
+     .p.name         = "prores",
++    .p.priv_class   = &prores_dec_class,
+     CODEC_LONG_NAME("Apple ProRes (iCodec Pro)"),
+     .p.type         = AVMEDIA_TYPE_VIDEO,
+     .p.id           = AV_CODEC_ID_PRORES,
+diff --git a/libavcodec/jfdctint.c b/libavcodec/jfdctint.c
+--- a/libavcodec/jfdctint.c
++++ b/libavcodec/jfdctint.c
+@@ -23,3 +23,7 @@
+ #define BIT_DEPTH 10
+ #include "jfdctint_template.c"
+ #undef BIT_DEPTH
++
++#define BIT_DEPTH 12
++#include "jfdctint_template.c"
++#undef BIT_DEPTH
+diff --git a/libavcodec/jfdctint_template.c b/libavcodec/jfdctint_template.c
+--- a/libavcodec/jfdctint_template.c
++++ b/libavcodec/jfdctint_template.c
+@@ -123,6 +123,12 @@
+ #define CONST_BITS  13
+ #define PASS1_BITS  4   /* set this to 2 if 16x16 multiplies are faster */
+ #define OUT_SHIFT   PASS1_BITS
++#elif BITS_IN_JSAMPLE == 12
++#define CONST_BITS  13
++/* Centered input fits a signed 16-bit row with one extra precision bit.
++ * ProRes 12-bit quantizes an orthogonal DCT, so remove the full factor of 8. */
++#define PASS1_BITS  1
++#define OUT_SHIFT   (PASS1_BITS + 3)
+ #else
+ #define CONST_BITS  13
+ #define PASS1_BITS  1   /* lose a little precision to avoid overflow */
+@@ -257,7 +263,11 @@
+  */
+ 
+ GLOBAL(void)
++#if BITS_IN_JSAMPLE == 12
++ff_prores_fdct_12(int16_t *data)
++#else
+ FUNC(ff_jpeg_fdct_islow)(int16_t *data)
++#endif
+ {
+   int tmp0, tmp1, tmp2, tmp3, tmp4, tmp5, tmp6, tmp7;
+   int tmp10, tmp11, tmp12, tmp13;
+@@ -267,10 +277,7 @@
+ 
+   FUNC(row_fdct)(data);
+ 
+-  /* Pass 2: process columns.
+-   * We remove the PASS1_BITS scaling, but leave the results scaled up
+-   * by an overall factor of 8.
+-   */
++  /* Pass 2: process columns, applying the selected output scaling. */
+ 
+   dataptr = data;
+   for (ctr = DCTSIZE-1; ctr >= 0; ctr--) {
+@@ -333,6 +340,7 @@
+   }
+ }
+ 
++#if BITS_IN_JSAMPLE != 12
+ /*
+  * The secret of DCT2-4-8 is really simple -- you do the usual 1-DCT
+  * on the rows and then, instead of doing even and odd, part on the columns
+@@ -396,3 +404,4 @@
+      dataptr++;                 /* advance pointer to next column */
+   }
+ }
++#endif
+diff --git a/libavcodec/fdctdsp.h b/libavcodec/fdctdsp.h
+--- a/libavcodec/fdctdsp.h
++++ b/libavcodec/fdctdsp.h
+@@ -43,6 +43,8 @@
+ void ff_fdct_ifast248(int16_t *data);
+ void ff_jpeg_fdct_islow_8(int16_t *data);
+ void ff_jpeg_fdct_islow_10(int16_t *data);
++/** Orthogonal 8x8 transform of signed, centered 12-bit ProRes samples. */
++void ff_prores_fdct_12(int16_t *data);
+ void ff_fdct248_islow_8(int16_t *data);
+ void ff_fdct248_islow_10(int16_t *data);
+ FF_VISIBILITY_POP_HIDDEN

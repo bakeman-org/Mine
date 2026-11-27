@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "scope": "Darwin Swift Dispatch over source-built ObjC libdispatch, including Mach send/receive, process-exit, vnode and memory-pressure sources.",
+  "upstream": {
+    "repository": "https://github.com/swiftlang/swift",
+    "tag": "swift-5.0-RELEASE",
+    "license": "Apache-2.0 WITH Swift-exception",
+    "sources": {
+      "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Block.swift": "0ae5fa94c8853b42f7fed3d42d3740e7a0b195ee0c306bc20572e6572b6261cb",
+      "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Data.swift": "5d56a68102c78eb014c6b0d76237b8fe6808cd8482acd2aa153df02b2bcfd8d7",
+      "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Dispatch.mm": "51fde10617349083848fec0d292a397100fe26990bc4bfd3f49049ccfe2c3826",
+      "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Dispatch.swift": "595c3547d20998bf042576c936d694c578880a15b8e92d3d710a4e05c92d18d2",
+      "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/IO.swift": "c7269afdbbf7e63179752ed1e69bd53aab06d6febb76e8dde5f81d2ee190c809",
+      "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Private.swift": "2463413891d8d7d95223a3059100c2cadf99f3cb6e17b9f7c90c7f57ef4d2e86",
+      "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Queue.swift": "cab013ab6d2de89178c890e7101c1071015e0aa4ba5e22a278ab1306d5c66467",
+      "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Source.swift": "2d524d1c2e99e77e4e13d9961e9f21421e733125c0ca6a77a8cfa8d4902a2593",
+      "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Time.swift": "5303d9b4343245270adba76b92c1aafdf0d662156da4543071a292d91ba7e456"
+    },
+    "shim_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SwiftShims/DispatchOverlayShims.h",
+    "shim_original_sha256": "c19ff078b7ac3d2ec7186d3555d9dc95d76ed19c6bcb2a79eaa51e9320c869b0",
+    "apinotes_repository": "https://github.com/swiftlang/swift-corelibs-libdispatch",
+    "apinotes_commit": "886ca22f659c53dae66a40ee8266c7aae9bb97cd",
+    "apinotes_original_sha256": "a0a9962ce790264a57d960e42c750132bda609c375c09e776417638c5491738b"
+  },
+  "licenses": [
+    {
+      "path": "third_party/licenses/swift-LICENSE.txt",
+      "sha256": "770af8291f708538d8ff885a0bbc4e045cd700531741c4f99528d435c14d7f55"
+    },
+    {
+      "path": "third_party/licenses/Swift-Blocks.txt",
+      "sha256": "0ca84095d1de77cad1a866ebbad28f8db98a0826c6055d92b0608c5baa1643e2"
+    }
+  ],
+  "shared_inputs": [
+    {
+      "path": "sdk/include/MineDispatchOverlayShims.h",
+      "sha256": "ccf4c954bec5c19fc2922a1b6f522d4a8550fadc5bead44b0b4e9504f695d8ac"
+    },
+    {
+      "path": "sdk/include/dispatch/module.modulemap",
+      "sha256": "cd523a7f8750595fc87c03e5f7278139ba1209cbb368de806bb377a73ed0594c"
+    },
+    {
+      "path": "sdk/include/dispatch/Dispatch.apinotes",
+      "sha256": "d872fb16a3030846084b78242918ee5bb18f9a88f37a2afbbdf540697c6288ce"
+    },
+    {
+      "path": "sdk/include/sys/qos.h",
+      "sha256": "aa0458c0b205236489b2bea485cb77c049b0b056d540ba6fbc36566d8c59bb32"
+    },
+    {
+      "path": "sdk/include/swift/Runtime/Debug.h",
+      "sha256": "9ad16b6a4833fc413ffe244073eabd1a256430968418cf4a74c4d2e9acf92fb6"
+    },
+    {
+      "path": "src/libraries/SwiftDispatch/Dispatch.mm",
+      "sha256": "51fde10617349083848fec0d292a397100fe26990bc4bfd3f49049ccfe2c3826"
+    }
+  ],
+  "overlays": {
+    "Dispatch": {
+      "source": {
+        "path": "src/libraries/SwiftDispatch/Block.swift",
+        "sha256": "0ae5fa94c8853b42f7fed3d42d3740e7a0b195ee0c306bc20572e6572b6261cb",
+        "upstream_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Block.swift",
+        "upstream_sha256": "0ae5fa94c8853b42f7fed3d42d3740e7a0b195ee0c306bc20572e6572b6261cb",
+        "modified": false
+      },
+      "additional_sources": [
+        {
+          "path": "src/libraries/SwiftDispatch/Data.swift",
+          "sha256": "5d56a68102c78eb014c6b0d76237b8fe6808cd8482acd2aa153df02b2bcfd8d7",
+          "upstream_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Data.swift",
+          "upstream_sha256": "5d56a68102c78eb014c6b0d76237b8fe6808cd8482acd2aa153df02b2bcfd8d7",
+          "modified": false
+        },
+        {
+          "path": "src/libraries/SwiftDispatch/Dispatch.swift",
+          "sha256": "595c3547d20998bf042576c936d694c578880a15b8e92d3d710a4e05c92d18d2",
+          "upstream_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Dispatch.swift",
+          "upstream_sha256": "595c3547d20998bf042576c936d694c578880a15b8e92d3d710a4e05c92d18d2",
+          "modified": false
+        },
+        {
+          "path": "src/libraries/SwiftDispatch/IO.swift",
+          "sha256": "c7269afdbbf7e63179752ed1e69bd53aab06d6febb76e8dde5f81d2ee190c809",
+          "upstream_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/IO.swift",
+          "upstream_sha256": "c7269afdbbf7e63179752ed1e69bd53aab06d6febb76e8dde5f81d2ee190c809",
+          "modified": false
+        },
+        {
+          "path": "src/libraries/SwiftDispatch/Private.swift",
+          "sha256": "2463413891d8d7d95223a3059100c2cadf99f3cb6e17b9f7c90c7f57ef4d2e86",
+          "upstream_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Private.swift",
+          "upstream_sha256": "2463413891d8d7d95223a3059100c2cadf99f3cb6e17b9f7c90c7f57ef4d2e86",
+          "modified": false
+        },
+        {
+          "path": "src/libraries/SwiftDispatch/Queue.swift",
+          "sha256": "cab013ab6d2de89178c890e7101c1071015e0aa4ba5e22a278ab1306d5c66467",
+          "upstream_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Queue.swift",
+          "upstream_sha256": "cab013ab6d2de89178c890e7101c1071015e0aa4ba5e22a278ab1306d5c66467",
+          "modified": false
+        },
+        {
+          "path": "src/libraries/SwiftDispatch/Source.swift",
+          "sha256": "2d524d1c2e99e77e4e13d9961e9f21421e733125c0ca6a77a8cfa8d4902a2593",
+          "upstream_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Source.swift",
+          "upstream_sha256": "2d524d1c2e99e77e4e13d9961e9f21421e733125c0ca6a77a8cfa8d4902a2593",
+          "modified": false
+        },
+        {
+          "path": "src/libraries/SwiftDispatch/Time.swift",
+          "sha256": "5303d9b4343245270adba76b92c1aafdf0d662156da4543071a292d91ba7e456",
+          "upstream_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Time.swift",
+          "upstream_sha256": "5303d9b4343245270adba76b92c1aafdf0d662156da4543071a292d91ba7e456",
+          "modified": false
+        },
+        {
+          "path": "src/libraries/SwiftDispatch/Serial.swift",
+          "sha256": "c4585e887f8657376927a432a6409d60b66de504b88e285a8cebcf07286a9aaa",
+          "modified": true,
+          "note": "Mine serial-queue overlay; not an upstream Swift 5.0 Dispatch source."
+        }
+      ],
+      "backend": "src/libraries/SwiftDispatch/Dispatch.mm"
+    }
+  },
+  "vendored_sources": [
+    {
+      "path": "src/libraries/SwiftDispatch/Block.swift",
+      "sha256": "0ae5fa94c8853b42f7fed3d42d3740e7a0b195ee0c306bc20572e6572b6261cb",
+      "upstream_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Block.swift",
+      "upstream_sha256": "0ae5fa94c8853b42f7fed3d42d3740e7a0b195ee0c306bc20572e6572b6261cb",
+      "modified": false
+    },
+    {
+      "path": "src/libraries/SwiftDispatch/Data.swift",
+      "sha256": "5d56a68102c78eb014c6b0d76237b8fe6808cd8482acd2aa153df02b2bcfd8d7",
+      "upstream_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Data.swift",
+      "upstream_sha256": "5d56a68102c78eb014c6b0d76237b8fe6808cd8482acd2aa153df02b2bcfd8d7",
+      "modified": false
+    },
+    {
+      "path": "src/libraries/SwiftDispatch/Dispatch.mm",
+      "sha256": "51fde10617349083848fec0d292a397100fe26990bc4bfd3f49049ccfe2c3826",
+      "upstream_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Dispatch.mm",
+      "upstream_sha256": "51fde10617349083848fec0d292a397100fe26990bc4bfd3f49049ccfe2c3826",
+      "modified": false
+    },
+    {
+      "path": "src/libraries/SwiftDispatch/Dispatch.swift",
+      "sha256": "595c3547d20998bf042576c936d694c578880a15b8e92d3d710a4e05c92d18d2",
+      "upstream_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Dispatch.swift",
+      "upstream_sha256": "595c3547d20998bf042576c936d694c578880a15b8e92d3d710a4e05c92d18d2",
+      "modified": false
+    },
+    {
+      "path": "src/libraries/SwiftDispatch/IO.swift",
+      "sha256": "c7269afdbbf7e63179752ed1e69bd53aab06d6febb76e8dde5f81d2ee190c809",
+      "upstream_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/IO.swift",
+      "upstream_sha256": "c7269afdbbf7e63179752ed1e69bd53aab06d6febb76e8dde5f81d2ee190c809",
+      "modified": false
+    },
+    {
+      "path": "src/libraries/SwiftDispatch/Private.swift",
+      "sha256": "2463413891d8d7d95223a3059100c2cadf99f3cb6e17b9f7c90c7f57ef4d2e86",
+      "upstream_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Private.swift",
+      "upstream_sha256": "2463413891d8d7d95223a3059100c2cadf99f3cb6e17b9f7c90c7f57ef4d2e86",
+      "modified": false
+    },
+    {
+      "path": "src/libraries/SwiftDispatch/Queue.swift",
+      "sha256": "cab013ab6d2de89178c890e7101c1071015e0aa4ba5e22a278ab1306d5c66467",
+      "upstream_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Queue.swift",
+      "upstream_sha256": "cab013ab6d2de89178c890e7101c1071015e0aa4ba5e22a278ab1306d5c66467",
+      "modified": false
+    },
+    {
+      "path": "src/libraries/SwiftDispatch/Source.swift",
+      "sha256": "2d524d1c2e99e77e4e13d9961e9f21421e733125c0ca6a77a8cfa8d4902a2593",
+      "upstream_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Source.swift",
+      "upstream_sha256": "2d524d1c2e99e77e4e13d9961e9f21421e733125c0ca6a77a8cfa8d4902a2593",
+      "modified": false
+    },
+    {
+      "path": "src/libraries/SwiftDispatch/Time.swift",
+      "sha256": "5303d9b4343245270adba76b92c1aafdf0d662156da4543071a292d91ba7e456",
+      "upstream_url": "https://raw.githubusercontent.com/swiftlang/swift/swift-5.0-RELEASE/stdlib/public/SDK/Dispatch/Time.swift",
+      "upstream_sha256": "5303d9b4343245270adba76b92c1aafdf0d662156da4543071a292d91ba7e456",
+      "modified": false
+    },
+    {
+      "path": "src/libraries/SwiftDispatch/Serial.swift",
+      "sha256": "c4585e887f8657376927a432a6409d60b66de504b88e285a8cebcf07286a9aaa",
+      "modified": true,
+      "note": "Mine serial-queue overlay; not an upstream Swift 5.0 Dispatch source."
+    }
+  ],
+  "C_dispatch": {
+    "source_commit": "886ca22f659c53dae66a40ee8266c7aae9bb97cd",
+    "generated_object_header_sha256": "e92fc519709dee9aa6f0409042b7096c05663fb2a913bb45f070c69a5dde17ca",
+    "behavior_change": "Only mark the existing public ObjC class declarations default visibility; no class layout or methods changed."
+  },
+  "excluded_Swift_factories": []
+}

@@ -1,0 +1,16 @@
+{
+  "package": "wpewebkit",
+  "version": "2.54.2-1",
+  "platform": "archlinux-x86_64",
+  "archive": "wpewebkit-2.54.2-1-x86_64.pkg.tar.zst",
+  "sha256": "9f0947e1a95fd388b0f2d602e20baa40a4eb7fca19b8eeaedbb09aefa55d9d78",
+  "bytes": 42385522,
+  "urls": [
+    "https://archive.archlinux.org/packages/w/wpewebkit/wpewebkit-2.54.2-1-x86_64.pkg.tar.zst",
+    "https://mirrors.ustc.edu.cn/archlinux/extra/os/x86_64/wpewebkit-2.54.2-1-x86_64.pkg.tar.zst"
+  ],
+  "prefix": "usr",
+  "license": "usr/share/licenses/wpewebkit",
+  "upstream": "https://wpewebkit.org",
+  "host_dependencies": ["glib2", "libsoup3", "cairo", "libepoxy", "libdrm", "libgbm", "xkbcommon", "bubblewrap"]
+}

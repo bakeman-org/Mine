@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: MIT
+#version 450
+
+layout(local_size_x = 8, local_size_y = 8) in;
+#ifdef MINE_VIDEO_HOST_INPUT
+layout(std430, binding = 0) readonly buffer Input { uint sourceWords[]; };
+#else
+layout(binding = 0) uniform sampler2D sourceImage;
+#endif
+layout(std430, binding = 1) writeonly buffer Output { uint words[]; };
+layout(push_constant) uniform Conversion {
+    uint width;
+    uint height;
+    uint pitchWords;
+    uint fullRange;
+    float kr;
+    float kb;
+#ifdef MINE_VIDEO_HOST_INPUT
+    uint sourcePitchWords;
+#endif
+} conversion;
+
+vec3 ycbcr(uvec2 pixel) {
+#ifdef MINE_VIDEO_HOST_INPUT
+    vec3 rgb = unpackUnorm4x8(sourceWords[pixel.y * conversion.sourcePitchWords + pixel.x]).zyx;
+#else
+    vec3 rgb = texelFetch(sourceImage, ivec2(pixel), 0).rgb;
+#endif
+    float y = dot(rgb, vec3(conversion.kr, 1.0 - conversion.kr - conversion.kb, conversion.kb));
+    return vec3(y, (rgb.b - y) / (2.0 * (1.0 - conversion.kb)),
+                   (rgb.r - y) / (2.0 * (1.0 - conversion.kr)));
+}
+
+uint byteValue(float value) {
+    return uint(clamp(value + 0.5, 0.0, 255.0));
+}
+
+void main() {
+    uvec2 position = gl_GlobalInvocationID.xy * uvec2(4, 2);
+    if (position.x >= conversion.width || position.y >= conversion.height)
+        return;
+    float yScale = conversion.fullRange != 0 ? 255.0 : 219.0;
+    float yOffset = conversion.fullRange != 0 ? 0.0 : 16.0;
+    float cScale = conversion.fullRange != 0 ? 255.0 : 224.0;
+    uint yBase = position.y * conversion.pitchWords + gl_GlobalInvocationID.x;
+    uint topWord = 0;
+    uint bottomWord = 0;
+    uint chromaWord = 0;
+    for (uint pair = 0; pair < 2; ++pair) {
+        uint x = min(position.x + 2 * pair, conversion.width - 2);
+        vec3 topLeft = ycbcr(uvec2(x, position.y));
+        vec3 topRight = ycbcr(uvec2(x + 1, position.y));
+        vec3 bottomLeft = ycbcr(uvec2(x, position.y + 1));
+        vec3 bottomRight = ycbcr(uvec2(x + 1, position.y + 1));
+        vec2 chroma = (topLeft.yz + topRight.yz + bottomLeft.yz + bottomRight.yz) * 0.25;
+        uint shift = pair * 16;
+        topWord |= (byteValue(topLeft.x * yScale + yOffset) |
+                    (byteValue(topRight.x * yScale + yOffset) << 8)) << shift;
+        bottomWord |= (byteValue(bottomLeft.x * yScale + yOffset) |
+                       (byteValue(bottomRight.x * yScale + yOffset) << 8)) << shift;
+        chromaWord |= (byteValue(chroma.x * cScale + 128.0) |
+                      (byteValue(chroma.y * cScale + 128.0) << 8)) << shift;
+    }
+    words[yBase] = topWord;
+    words[yBase + conversion.pitchWords] = bottomWord;
+    words[(conversion.height + position.y / 2) * conversion.pitchWords +
+          gl_GlobalInvocationID.x] = chromaWord;
+}
