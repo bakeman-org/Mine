@@ -1,6 +1,6 @@
 # Mine
 
-<a href="docs/media/mine-project-artwork.png"><img src="docs/media/mine-project-artwork.png" width="300" alt="Mine artwork showing a penguin holding an apple"></a>
+[![MINE banner with a moonlit penguin on the left and a silver MINE wordmark on the right](docs/media/mine-banner-wordmark.png)](docs/media/mine-banner-wordmark.png)
 
 An independent, source-built macOS binary compatibility layer for **x86_64
 Linux**. Mine targets shared Darwin/macOS ABIs and framework behavior across
