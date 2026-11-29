@@ -648,6 +648,16 @@ def main():
     if not resolver_alias.is_symlink() or resolver_alias.readlink() != Path(resolver_runtime.name):
         resolver_alias.unlink(missing_ok=True)
         resolver_alias.symlink_to(resolver_runtime.name)
+    aprutil_runtime = runtime / 'libaprutil-1.0.dylib'
+    aprutil_object = compile_file(ROOT / 'src/libraries/aprutil/base64.c', 'aprutil-base64')
+    run(linker + ['-syslibroot', str(build / 'runtime'), '-no_fixup_chains',
+                  '-no_implicit_dylibs', '-dylib', '-install_name', '/usr/lib/libaprutil-1.0.dylib',
+                  str(aprutil_object), str(tbd), str(system), '-o', str(aprutil_runtime)])
+    ncurses_runtime = runtime / 'libncurses.5.4.dylib'
+    ncurses_object = compile_file(ROOT / 'src/libraries/ncurses/setupterm.c', 'ncurses-setupterm')
+    run(linker + ['-syslibroot', str(build / 'runtime'), '-no_fixup_chains',
+                  '-no_implicit_dylibs', '-dylib', '-install_name', '/usr/lib/libncurses.5.4.dylib',
+                  str(ncurses_object), str(tbd), str(system), '-o', str(ncurses_runtime)])
 
     def library(name, source, extra=None, compile_flags=(), install_name=None):
         out = libraries / ('lib' + name + '.dylib')
@@ -925,7 +935,7 @@ def main():
         str(build / 'runtime/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation'),
         str(system), '-o', str(mobilegestalt_runtime)])
     sound_resources = build/'runtime/System/Library/Frameworks/SoundAnalysis.framework/Versions/A/Resources'
-    outputs = [system, system_alias, security_tool, disk_tool, bsm_runtime, sandbox_runtime, pmenergy_runtime, pmsample_runtime, mobilegestalt_runtime, xar_runtime, resolver_runtime, resolver_alias, *compression_images.values(), compression_runtime, expat_runtime, libxml2_runtime, math_runtime, icu_runtime, iconv_runtime, sqlite_runtime, unwind, blocks_runtime, dispatch_runtime, trampolines, objc_runtime, abi, cxx_library, tbd, crash_client, *frameworks, *sorted(cxx_config.iterdir()), *sorted(objc_headers.rglob('*.h')), *sorted(libraries.glob('*.dylib')),
+    outputs = [system, system_alias, security_tool, disk_tool, bsm_runtime, sandbox_runtime, pmenergy_runtime, pmsample_runtime, mobilegestalt_runtime, xar_runtime, resolver_runtime, resolver_alias, aprutil_runtime, ncurses_runtime, *compression_images.values(), compression_runtime, expat_runtime, libxml2_runtime, math_runtime, icu_runtime, iconv_runtime, sqlite_runtime, unwind, blocks_runtime, dispatch_runtime, trampolines, objc_runtime, abi, cxx_library, tbd, crash_client, *frameworks, *sorted(cxx_config.iterdir()), *sorted(objc_headers.rglob('*.h')), *sorted(libraries.glob('*.dylib')),
                *sorted(p for p in probes.iterdir() if p.is_file())]
     outputs.extend([registry_tool, version_tool])
     curl_runtime, curl_record = build_curl(ROOT, build, curl_source, mbedtls_source,
@@ -1020,6 +1030,7 @@ def main():
     # build stays newer than it. CMake touches guest.stamp after we return;
     # writing the start time here makes that touch unnecessary and correct.
     stamp = build / 'guest.stamp'
+    stamp.touch()
     os.utime(stamp, ns=(build_started_ns, build_started_ns))
     print(f'Reused {reused_objects} guest objects with unchanged inputs.', flush=True)
 

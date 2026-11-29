@@ -16,6 +16,15 @@
 #include <linux/prctl.h>
 #include <unistd.h>
 #include <stdlib.h>
+#ifndef SYS_USER_DISPATCH
+#define SYS_USER_DISPATCH 2
+#endif
+#ifndef PR_SYS_DISPATCH_INCLUSIVE_ON
+#define PR_SYS_DISPATCH_INCLUSIVE_ON 2
+#endif
+#ifndef PR_SYS_DISPATCH_EXCLUSIVE_ON
+#define PR_SYS_DISPATCH_EXCLUSIVE_ON 1
+#endif
 #ifndef SYS_pidfd_open
 #define SYS_pidfd_open 434
 #endif
