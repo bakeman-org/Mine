@@ -3,6 +3,7 @@
 #import "AppKitPrivate.h"
 #import "MineTextEditing.h"
 #import "MineGlyphInfo.h"
+#import <AppKit/NSTypesetter.h>
 #include <algorithm>
 #include <cmath>
 #include <vector>
@@ -234,6 +235,42 @@ size_t lineEnd(const std::vector<Cluster> &clusters, size_t first, double availa
     std::vector<NSRange> _containerRanges;
     NSUInteger _glyphCount;
     BOOL _valid;
+}
+- (CGFloat)defaultLineHeightForFont:(NSFont *)font
+{
+    return font.pointSize * 1.2;
+}
+- (NSTypesetter *)typesetter
+{
+    return [NSTypesetter sharedSystemTypesetter];
+}
+- (CGFloat)defaultBaselineOffsetForFont:(NSFont *)font
+{
+    return font.ascender;
+}
+- (void)setHyphenationFactor:(float)factor
+{
+    (void)factor;
+}
+- (NSRect)usedRectForTextContainer:(NSTextContainer *)container
+{
+    [self mineLayout];
+    NSUInteger index = [_containers indexOfObjectIdenticalTo:container];
+    if (index == NSNotFound || index >= _containerRanges.size()) return NSZeroRect;
+    NSRange range = _containerRanges[index];
+    NSRect rect = NSZeroRect;
+    for (const Line &line : _lines)
+        if (NSIntersectionRange(line.glyphs, range).length)
+            rect = NSUnionRect(rect, line.rect);
+    return rect;
+}
+- (NSRect)extraLineFragmentRect
+{
+    return NSZeroRect;
+}
+- (NSUInteger)glyphIndexForCharacterAtIndex:(NSUInteger)index
+{
+    return index;
 }
 - (instancetype)init {
     if ((self = [super init]))

@@ -199,3 +199,29 @@ static mine_shader_constant constantRecord(const void *value,MTLDataType type) {
 }
 @end
 
+
+@implementation MTLStageInputOutputDescriptor
+@synthesize attributes=_attributes, bufferLayouts=_bufferLayouts,
+            indexType=_indexType, indexBufferDeclarations=_indexBufferDeclarations;
++ (instancetype)stageInputOutputDescriptor { return [[self alloc] init]; }
+- (NSUInteger)indexOfAttributeWithSemantic:(id)semantic index:(NSUInteger)index {
+    (void)semantic; (void)index; return NSNotFound;
+}
+- (NSUInteger)indexOfBufferBindingWithName:(id)name {
+    (void)name; return NSNotFound;
+}
+@end
+
+@implementation MTLCommandQueueDescriptor
+@end
+@implementation MTLBlitPassDescriptor
+@end
+@implementation MTLComputePassDescriptor
+@end
+@implementation MTLCounterSampleBufferDescriptor
+@end
+@implementation MTLLogStateDescriptor
+@end
+
+NSString * const MTLCommonCounterTimestamp = @"timestamp";
+NSString * const MTLCommonCounterSetTimestamp = @"timestamp_set";

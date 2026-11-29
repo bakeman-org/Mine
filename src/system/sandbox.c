@@ -36,3 +36,9 @@ char *sandbox_extension_issue_file(const char *className,const char *path,uint32
 int64_t sandbox_extension_consume(const char *token){errno=token?ENOTSUP:EINVAL;return -1;}
 int sandbox_extension_release(int64_t handle){errno=handle>=0?ENOTSUP:EINVAL;return -1;}
 int __sandbox_ms(const char *policy,int call,void *arguments){(void)policy;(void)call;(void)arguments;errno=ENOTSUP;return -1;}
+
+/* Guests run outside any seatbelt container, so every operation is permitted. */
+int sandbox_check(pid_t pid,const char *operation,uint64_t filter,...) {
+    (void)pid;(void)operation;(void)filter;
+    return 1;
+}

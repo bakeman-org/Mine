@@ -5,6 +5,9 @@ typedef NSUInteger NSFontTraitMask;
 enum { NSItalicFontMask = 1, NSBoldFontMask = 2, NSUnboldFontMask = 4, NSUnitalicFontMask = 1 << 24 };
 @interface NSFontManager : NSObject
 + (NSFontManager *)sharedFontManager;
++ (void)setFontPanelFactory:(Class)factory;
+- (NSInteger)weightOfFont:(NSFont *)font;
+- (NSFont *)convertWeight:(BOOL)up ofFont:(NSFont *)font;
 @property(weak) id target;
 @property SEL action;
 @property(readonly) NSFont *selectedFont;

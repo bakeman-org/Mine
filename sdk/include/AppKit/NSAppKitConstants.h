@@ -4,6 +4,9 @@
 
 FOUNDATION_EXPORT NSString *const NSAccessibilityCloseButtonAttribute;
 FOUNDATION_EXPORT NSString *const NSColorPanelColorDidChangeNotification;
+FOUNDATION_EXPORT NSString *const NSFontSetChangedNotification;
+FOUNDATION_EXPORT NSString *const NSVCardPboardType;
+FOUNDATION_EXPORT NSString *const NSInkTextPboardType;
 FOUNDATION_EXPORT NSString *const NSAccessibilityDescriptionAttribute;
 FOUNDATION_EXPORT NSString *const NSAccessibilityFullScreenButtonAttribute;
 FOUNDATION_EXPORT NSString *const NSAccessibilityHelpAttribute;
@@ -232,3 +235,20 @@ FOUNDATION_EXPORT NSString *const NSSharingServiceNamePostOnTwitter;
 FOUNDATION_EXPORT NSString *const NSSharingServiceNameComposeEmail;
 
 FOUNDATION_EXPORT NSString *const NSScreenColorSpaceDidChangeNotification;
+FOUNDATION_EXPORT NSString *const NSCharacterEncodingDocumentAttribute;
+FOUNDATION_EXPORT NSString *const NSCursorAttributeName;
+FOUNDATION_EXPORT NSString *const NSFindPboard;
+FOUNDATION_EXPORT NSString *const NSFontPboard;
+FOUNDATION_EXPORT NSString *const NSGeneralPboard;
+FOUNDATION_EXPORT NSString *const NSImageInterlaced;
+FOUNDATION_EXPORT NSString *const NSImageNameShareTemplate;
+FOUNDATION_EXPORT NSString *const NSImageNameTouchBarColorPickerFill;
+FOUNDATION_EXPORT NSString *const NSImageNameTouchBarGoDownTemplate;
+FOUNDATION_EXPORT NSString *const NSImageNameTouchBarGoUpTemplate;
+FOUNDATION_EXPORT NSString *const NSPrintPanelAccessorySummaryItemDescriptionKey;
+FOUNDATION_EXPORT NSString *const NSPrintPanelAccessorySummaryItemNameKey;
+FOUNDATION_EXPORT NSString *const NSRTFPboardType;
+FOUNDATION_EXPORT NSString *const NSTouchBarItemIdentifierOtherItemsProxy;
+FOUNDATION_EXPORT NSString *const NSWorkspaceDidDeactivateApplicationNotification;
+FOUNDATION_EXPORT NSString *const NSWorkspaceSessionDidBecomeActiveNotification;
+FOUNDATION_EXPORT NSString *const NSWorkspaceSessionDidResignActiveNotification;

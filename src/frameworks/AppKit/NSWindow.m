@@ -239,6 +239,7 @@ static void warpBitmap(MineWindowWarp warp,NSRect frame,unsigned scale,const uin
 - (NSView *)hitTest:(NSPoint)point { NSView *hit=[super hitTest:point];return hit==self?nil:hit; }
 @end
 @implementation NSWindow {
+    Class _restorationClass;
     NSInteger _number;
     NSRect _frame;
     NSSize _minimumFrameSize,_minimumContentSize;
@@ -2553,4 +2554,5 @@ static void notifyViewFocus(NSResponder *responder) {
     [_representedURL release];
     [super dealloc];
 }
+@synthesize restorationClass = _restorationClass;
 @end

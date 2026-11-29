@@ -85,6 +85,18 @@ OSStatus AudioDeviceCreateIOProcID(AudioDeviceID, AudioDeviceIOProc, void *, Aud
 OSStatus AudioDeviceDestroyIOProcID(AudioDeviceID, AudioDeviceIOProcID);
 OSStatus AudioDeviceStart(AudioDeviceID, AudioDeviceIOProcID);
 OSStatus AudioDeviceStop(AudioDeviceID, AudioDeviceIOProcID);
+#if defined(__OBJC__)
+@class CATapDescription;
+#elif !defined(CATapDescription_defined)
+typedef struct OpaqueCATapDescription *CATapDescription;
+#define CATapDescription_defined 1
+#endif
+#include <CoreFoundation/CFDictionary.h>
+OSStatus AudioDeviceDuck(AudioDeviceID device, float attenuation, AudioTimeStamp *start, uint32_t flags);
+OSStatus AudioHardwareCreateAggregateDevice(CFDictionaryRef description, AudioDeviceID *device);
+OSStatus AudioHardwareDestroyAggregateDevice(AudioDeviceID device);
+OSStatus AudioHardwareCreateProcessTap(CATapDescription *tap, AudioObjectID *out);
+OSStatus AudioHardwareDestroyProcessTap(AudioObjectID tap);
 #ifdef __cplusplus
 }
 #endif

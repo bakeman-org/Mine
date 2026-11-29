@@ -27,7 +27,7 @@ _VERSION_A = {
     'VideoToolbox', 'IOSurface', 'AddressBook', 'AudioToolbox', 'AudioUnit',
     'Metal', 'MetalKit', 'MetalPerformanceShaders', 'UniformTypeIdentifiers',
     'NaturalLanguage', 'SoundAnalysis', 'StoreKit', 'MLCompute', 'CoreML',
-    'Vision', 'iTunesLibrary', 'AVKit', 'ServiceManagement', 'LocalAuthentication', 'CoreBluetooth', 'IOBluetooth', 'CoreMIDI', 'MediaAccessibility', 'MediaPlayer', 'SecurityInterface', 'ForceFeedback', 'CryptoTokenKit',
+    'Vision', 'iTunesLibrary', 'Network', 'AVKit', 'ServiceManagement', 'LocalAuthentication', 'CoreBluetooth', 'IOBluetooth', 'CoreMIDI', 'MediaAccessibility', 'MediaPlayer', 'SecurityInterface', 'ForceFeedback', 'CryptoTokenKit',
 }
 _VERSION_A_EXTRA = {
     'SceneKit', 'JavaScriptCore', 'LDAP', 'GSS', 'AGL', 'PencilKit', 'QuickLook',
@@ -42,6 +42,7 @@ _VERSION_A_EXTRA = {
     'EventKit', 'Contacts', 'MapKit', 'VisionKit',
     'Hypervisor', 'SpriteKit', 'GameplayKit', 'ModelIO',
     'MetricKit', 'FileProvider', 'CoreHaptics',
+    'Accessibility', 'CryptoKit', 'Kerberos',
 }
 
 

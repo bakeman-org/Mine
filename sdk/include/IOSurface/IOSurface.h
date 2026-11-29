@@ -4,6 +4,7 @@
 #include <CoreFoundation/CFBase.h>
 #include <CoreFoundation/CFDictionary.h>
 #include <CoreFoundation/CFString.h>
+#include <mach/port.h>
 #include <stddef.h>
 #ifdef __cplusplus
 extern "C" {
@@ -31,6 +32,8 @@ typedef uint32_t IOSurfaceID;
 IOSurfaceRef IOSurfaceCreate(CFDictionaryRef);
 CFTypeID IOSurfaceGetTypeID(void);
 IOSurfaceID IOSurfaceGetID(IOSurfaceRef);
+mach_port_t IOSurfaceCreateMachPort(IOSurfaceRef, CFDictionaryRef);
+IOSurfaceRef IOSurfaceLookupFromMachPort(mach_port_t);
 Boolean IOSurfaceAllowsPixelSizeCasting(IOSurfaceRef);
 size_t IOSurfaceAlignProperty(CFStringRef,size_t);
 void IOSurfaceSetValue(IOSurfaceRef,CFStringRef,CFTypeRef);

@@ -71,6 +71,7 @@ uintptr_t spawn_symbol(const std::string &name);
 uintptr_t http_symbol(const std::string &name);
 uintptr_t xml_symbol(const std::string &name);
 uintptr_t iokit_symbol(const std::string &name);
+uintptr_t sysvipc_symbol(const std::string &name);
 uintptr_t power_symbol(const std::string &name);
 uintptr_t socket_symbol(const std::string &name);
 uintptr_t network_interfaces_symbol(const std::string &name);
@@ -716,6 +717,8 @@ uintptr_t bridge_symbol(const std::string &name) {
     if (auto symbol = allocation_symbol(name))
         return symbol;
     if (auto symbol = ipc_symbol(name))
+        return symbol;
+    if (auto symbol = sysvipc_symbol(name))
         return symbol;
     if (auto symbol = vm_symbol(name))
         return symbol;

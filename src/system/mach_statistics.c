@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 #include <mach/mach.h>
+#include <stdio.h>
+#include <string.h>
 extern mach_port_t mine_host_mach_host_self(void);
 extern kern_return_t mine_host_host_info(host_t,host_flavor_t,host_info_t,mach_msg_type_number_t *,cpu_type_t,cpu_subtype_t);
 extern kern_return_t mine_host_host_page_size(host_t,vm_size_t *);
@@ -52,4 +54,48 @@ kern_return_t vm_region_recurse_64(task_t task,vm_address_t *at,vm_size_t *size,
     kern_return_t result=mine_host_vm_region_recurse(task,&position,&length,depth,info,count);
     if (!result) { *at=(vm_address_t)position; *size=(vm_size_t)length; }
     return result;
+}
+/* host_processor_info over the Linux /proc/stat view: per-CPU jiffies map
+ * onto Darwin's user/system/idle/nice tick slots in kernel order. */
+kern_return_t host_processor_info(host_t port,host_flavor_t flavor,natural_t *count,
+                                  processor_info_array_t *info,mach_msg_type_number_t *info_count) {
+    (void)port;
+    if (!count||!info||!info_count)return KERN_INVALID_ARGUMENT;
+    if (flavor!=PROCESSOR_CPU_LOAD_INFO)return KERN_INVALID_ARGUMENT;
+    FILE *stat=fopen("/proc/stat","r");
+    if (!stat)return KERN_FAILURE;
+    natural_t cpus=0;
+    char line[512];
+    unsigned long long values[10];
+    while (fgets(line,sizeof(line),stat)) {
+        if (strncmp(line,"cpu",3))continue;
+        if (line[3]<'0'||line[3]>'9')continue;
+        cpus++;
+    }
+    if (!cpus){fclose(stat);return KERN_FAILURE;}
+    vm_address_t address=0;
+    kern_return_t result=vm_allocate(mach_task_self(),&address,
+        (vm_size_t)cpus*sizeof(processor_cpu_load_info_data_t),1 /*VM_FLAGS_ANYWHERE*/);
+    if (result){fclose(stat);return result;}
+    rewind(stat);
+    processor_cpu_load_info_t table=(processor_cpu_load_info_t)address;
+    natural_t index=0;
+    while (index<cpus&&fgets(line,sizeof(line),stat)) {
+        if (strncmp(line,"cpu",3)||line[3]<'0'||line[3]>'9')continue;
+        int filled=sscanf(line,"cpu%*u %llu %llu %llu %llu %llu %llu %llu %llu %llu %llu",
+            &values[0],&values[1],&values[2],&values[3],&values[4],&values[5],
+            &values[6],&values[7],&values[8],&values[9]);
+        if (filled<4)continue;
+        table[index].cpu_ticks[CPU_STATE_USER]=(natural_t)values[0];
+        table[index].cpu_ticks[CPU_STATE_NICE]=(natural_t)values[1];
+        table[index].cpu_ticks[CPU_STATE_SYSTEM]=(natural_t)values[2];
+        table[index].cpu_ticks[CPU_STATE_IDLE]=(natural_t)values[3];
+        index++;
+    }
+    fclose(stat);
+    if (index!=cpus){vm_deallocate(mach_task_self(),address,(vm_size_t)cpus*sizeof(processor_cpu_load_info_data_t));return KERN_FAILURE;}
+    *count=cpus;
+    *info=(processor_info_array_t)address;
+    *info_count=(mach_msg_type_number_t)(cpus*PROCESSOR_CPU_LOAD_INFO_COUNT);
+    return KERN_SUCCESS;
 }

@@ -20,7 +20,7 @@ extern CFStringRef const kUTTypeAudio;
 extern CFStringRef const kUTTypeMovie;
 extern CFStringRef const kUTTypeVideo;
 extern CFStringRef const kUTTypeText;
-extern CFStringRef const kUTTypePlainText;
+extern CFStringRef const kUTTypePlainText, kUTTypeUTF8PlainText;
 extern CFStringRef const kUTTypeXML;
 extern CFStringRef const kUTTypeJPEG;
 extern CFStringRef const kUTTypeJPEG2000;

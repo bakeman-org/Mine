@@ -282,7 +282,9 @@ static void clearArrayStorage(MineArrayStorage *storage) {
             storage->objects = reserve(storage->objects, &storage->capacity, n, sizeof(*storage->objects));
             for (NSUInteger i = 0; i < n; i++) {
                 id o = objects[i];
-                expectObject(o);
+                if (!o)
+                    mineRaise(NSInvalidArgumentException,
+                              [NSString stringWithFormat:@"NSArray element %lu is nil", (unsigned long)i]);
                 id held = [o retain];
                 storage->objects[storage->count++] = held;
             }

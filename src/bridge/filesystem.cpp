@@ -33,6 +33,7 @@
 #include <mutex>
 #include <string>
 #include <sys/file.h>
+#include <sys/mman.h>
 #include <sys/acl.h>
 #include <sys/ioctl.h>
 #include <sys/stat.h>
@@ -182,6 +183,11 @@ int host_chown(const char *path, uint32_t uid, uint32_t gid) {
     return checked(::chown(name.get(), uid, gid));
 }
 int host_fchown(int fd,uint32_t uid,uint32_t gid){return checked(::fchown(fd,uid,gid));}
+int host_lchown(const char *path, uint32_t uid, uint32_t gid) {
+    NamespacePath name(path);
+    if (name.error()) return fail(name.error());
+    return checked(::lchown(name.get(), uid, gid));
+}
 bool device_name(uint32_t major, uint32_t minor, int32_t &name) {
     // Linux NVMe commonly uses major 259; Darwin has only eight major bits.
     // Device identities are Mine-owned names, stable and unique in this process.
@@ -243,7 +249,12 @@ int host_openat(int fd, const char *path, int flags, unsigned mode) {
     if (native == -1)
         return -1;
     NamespacePath name(path, directory_fd(fd), !(native & O_NOFOLLOW) && !((native & O_CREAT) && (native & O_EXCL)));
-    if (name.error()) return fail(name.error());
+    if (name.error()) {
+        if (std::getenv("MINE_TRACE_OPEN"))
+            std::fprintf(stderr, "mine: open(%s, %#x) namespace error %d\n", path ? path : "(null)",
+                         flags, name.error());
+        return fail(name.error());
+    }
     int result = int(filesystem_syscall(SYS_openat, directory_fd(fd), reinterpret_cast<long>(name.get()),
         native, mode, 0, 0));
     if (result == -1 && errno == ENOENT && (native & O_ACCMODE) == O_RDONLY &&
@@ -253,8 +264,12 @@ int host_openat(int fd, const char *path, int flags, unsigned mode) {
             result = int(filesystem_syscall(SYS_openat, directory_fd(fd),
                 reinterpret_cast<long>(resource.c_str()), native, mode, 0, 0));
     }
-    if (result == -1)
+    if (result == -1) {
+        if (std::getenv("MINE_TRACE_OPEN"))
+            std::fprintf(stderr, "mine: open(%s, %#x native %#x) error %d (%s)\n",
+                         path ? path : "(null)", flags, native, errno, std::strerror(errno));
         return fail();
+    }
     if (flags & 0x30) {
         int lock = (flags & 0x20) ? LOCK_EX : LOCK_SH;
         if (flags & 4)
@@ -277,8 +292,13 @@ int host_fcntl(int fd, int command, uintptr_t argument) {
         return checked(socket_aware_fcntl_dup(fd, F_DUPFD, static_cast<int>(argument)));
     case 1:
         return checked(int(filesystem_syscall(SYS_fcntl, fd, F_GETFD, 0, 0, 0, 0)));
-    case 2:
-        return checked(int(filesystem_syscall(SYS_fcntl, fd, F_SETFD, static_cast<int>(argument), 0, 0, 0)));
+    case 2: {
+        int result = int(filesystem_syscall(SYS_fcntl, fd, F_SETFD, static_cast<int>(argument), 0, 0, 0));
+        if (std::getenv("MINE_TRACE_FD"))
+            std::fprintf(stderr, "mine: fcntl(%d, F_SETFD, %llu) result %d errno %d (%s)\n", fd,
+                         static_cast<unsigned long long>(argument), result, errno, std::strerror(errno));
+        return checked(result);
+    }
     case 3: {
         int flags = int(filesystem_syscall(SYS_fcntl, fd, F_GETFL, 0, 0, 0, 0));
         if (flags == -1)
@@ -625,6 +645,13 @@ int host_isatty(int fd) {
         fail();
     return value;
 }
+int host_ttyname_r(int fd, char *buffer, size_t size) {
+    char *name = ::ttyname(fd);
+    if (!name) return fail(errno);
+    if (strlen(name) + 1 > size) return fail(ERANGE);
+    memcpy(buffer, name, strlen(name) + 1);
+    return 0;
+}
 long long host_lseek(int fd, long long offset, int origin) {
     if (origin == 3) origin = SEEK_HOLE;
     else if (origin == 4) origin = SEEK_DATA;
@@ -636,7 +663,13 @@ long host_pread(int fd, void *buffer, size_t count, long long offset) {
 long host_pwrite(int fd, const void *buffer, size_t count, long long offset) {
     return checked(::pwrite(fd, buffer, count, offset));
 }
-int host_pipe(int *descriptors) { return checked(::pipe(descriptors)); }
+int host_pipe(int *descriptors) {
+    int result = ::pipe(descriptors);
+    if (std::getenv("MINE_TRACE_FD"))
+        std::fprintf(stderr, "mine: pipe result %d fds %d,%d errno %d (%s)\n", result,
+                     result ? -1 : descriptors[0], result ? -1 : descriptors[1], errno, std::strerror(errno));
+    return checked(result);
+}
 int host_access(const char *path, int mode) {
     NamespacePath name(path);
     if (name.error()) return fail(name.error());
@@ -658,6 +691,32 @@ int host_chdir(const char *path) {
     NamespacePath name(path);
     if (name.error()) return fail(name.error());
     return checked(::chdir(name.get()));
+}
+int host_fchdir(int fd) {
+    return checked(::fchdir(fd));
+}
+// POSIX shared-memory objects. Linux keeps them as flat names under /dev/shm;
+// guest objects get a fixed prefix so they never collide with host users.
+bool shm_flat_name(const char *name, std::string &flat) {
+    if (!name || name[0] != '/' || strchr(name + 1, '/')) return false;
+    flat = "/mine-";
+    for (const char *c = name + 1; *c; ++c)
+        flat += std::isalnum((unsigned char)*c) || *c == '-' || *c == '_' || *c == '.' ? *c : '_';
+    return true;
+}
+int host_shm_open(const char *name, int flags, unsigned mode) {
+    std::string flat;
+    if (!shm_flat_name(name, flat)) return fail(EINVAL);
+    int native = open_flags(flags);
+    if (native == -1) return -1;
+    int fd = ::shm_open(flat.c_str(), native, mode_t(mode));
+    if (fd < 0) return fail();
+    return fd;
+}
+int host_shm_unlink(const char *name) {
+    std::string flat;
+    if (!shm_flat_name(name, flat)) return fail(EINVAL);
+    return checked(::shm_unlink(flat.c_str()));
 }
 char *host_getcwd(char *buffer, size_t size) {
     char *physical = ::getcwd(nullptr, 0);
@@ -1727,6 +1786,7 @@ uintptr_t filesystem_symbol(const std::string &name) {
     FILESYSTEM(closedir);
     FILESYSTEM(directory_position);
     FILESYSTEM(isatty);
+    FILESYSTEM(ttyname_r);
     FILESYSTEM(lseek);
     FILESYSTEM(pread);
     FILESYSTEM(pwrite);
@@ -1734,8 +1794,12 @@ uintptr_t filesystem_symbol(const std::string &name) {
     FILESYSTEM(access);
     FILESYSTEM(unlinkat);
     FILESYSTEM(chdir);
+    FILESYSTEM(fchdir);
+    FILESYSTEM(shm_open);
+    FILESYSTEM(shm_unlink);
     FILESYSTEM(chown);
     FILESYSTEM(fchown);
+    FILESYSTEM(lchown);
     FILESYSTEM(getcwd);
     FILESYSTEM(realpath);
     FILESYSTEM(readlink);

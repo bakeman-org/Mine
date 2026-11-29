@@ -57,6 +57,12 @@ static void collect(const struct mine_display_info *out, void *context) {
     // to the integer frame rate expected by the AppKit API.
     return _output.refresh_millihz > 0 ? ((int64_t)_output.refresh_millihz + 500) / 1000 : 0;
 }
+- (NSTimeInterval)minimumRefreshInterval {
+    return _output.refresh_millihz > 0 ? 1000.0 / _output.refresh_millihz : 0;
+}
+- (NSTimeInterval)maximumRefreshInterval {
+    return _output.refresh_millihz > 0 ? 1000.0 / _output.refresh_millihz : 0;
+}
 - (NSWindowDepth)depth {
     return NSWindowDepthTwentyfourBitRGB;
 }
@@ -81,6 +87,7 @@ static void collect(const struct mine_display_info *out, void *context) {
 - (NSString *)localizedName {
     return [NSString stringWithUTF8String:_output.name] ?: @"";
 }
+- (NSEdgeInsets)safeAreaInsets { return NSEdgeInsetsZero; }
 - (NSDictionary *)deviceDescription {
     return @{
         @"NSScreenNumber" : @(_output.id),

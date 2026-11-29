@@ -524,3 +524,30 @@ CFDataRef SecKeyCopyExternalRepresentation(SecKeyRef reference, CFDictionaryRef 
     [value->operationLock unlock];
     return (CFDataRef)data;
 }
+
+SecKeyRef SecKeyCopyPublicKey(SecKeyRef reference) {
+    MineSecKey *key = keyObject(reference);
+    if (!key) return NULL;
+    unsigned char buffer[MBEDTLS_MPI_MAX_SIZE * 4 + 128];
+    int status = mbedtls_pk_write_pubkey_der(&key->key, buffer, sizeof(buffer));
+    if (status <= 0) return NULL;
+    MineSecKey *copy = [MineSecKey new];
+    if (!copy) return NULL;
+    if (mbedtls_pk_parse_public_key(&copy->key, buffer + sizeof(buffer) - (size_t)status, (size_t)status)) {
+        [copy release];
+        return NULL;
+    }
+    return (SecKeyRef)copy;
+}
+
+CFDictionaryRef SecKeyCopyAttributes(SecKeyRef reference) {
+    MineSecKey *key = keyObject(reference);
+    if (!key) return NULL;
+    CFStringRef type = mbedtls_pk_get_type(&key->key) == MBEDTLS_PK_RSA
+        ? (CFStringRef)kSecAttrKeyTypeRSA : (CFStringRef)kSecAttrKeyTypeECSECPrimeRandom;
+    NSDictionary *attributes = @{
+        (id)kSecAttrKeyType : (NSString *)type,
+        (id)kSecAttrKeySizeInBits : [NSNumber numberWithUnsignedLongLong:mbedtls_pk_get_bitlen(&key->key)]
+    };
+    return (CFDictionaryRef)[attributes retain];
+}

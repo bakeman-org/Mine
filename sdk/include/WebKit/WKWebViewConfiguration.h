@@ -4,7 +4,10 @@
 #import <WebKit/WKUserContentController.h>
 #import <WebKit/WKURLSchemeTask.h>
 
-@class WKWebsiteDataStore;
+@class WKWebsiteDataStore, WKProcessPool;
+
+@interface WKProcessPool : NSObject
+@end
 
 @protocol WKURLSchemeHandler <NSObject>
 - (void)webView:(WKWebView *)webView startURLSchemeTask:(id<WKURLSchemeTask>)task;
@@ -15,6 +18,7 @@
 @property(nonatomic, retain) WKPreferences *preferences;
 @property(nonatomic, retain) WKUserContentController *userContentController;
 @property(nonatomic, retain) WKWebsiteDataStore *websiteDataStore;
+@property(nonatomic, retain) WKProcessPool *processPool;
 @property(nonatomic, copy) NSString *applicationNameForUserAgent;
 @property(nonatomic) BOOL suppressesIncrementalRendering;
 @property(nonatomic) BOOL allowsAirPlayForMediaPlayback;

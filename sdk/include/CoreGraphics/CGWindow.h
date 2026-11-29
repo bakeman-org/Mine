@@ -21,6 +21,15 @@ extern CFStringRef const kCGWindowNumber,kCGWindowLayer,kCGWindowBounds,kCGWindo
 extern CFStringRef const kCGWindowAlpha,kCGWindowOwnerPID,kCGWindowMemoryUsage,kCGWindowStoreType;
 extern CFStringRef const kCGWindowName,kCGWindowOwnerName,kCGWindowIsOnscreen;
 CGWindowLevel CGShieldingWindowLevel(void);
+typedef enum CGWindowLevelKey {
+    kCGBaseWindowLevelKey=0, kCGMinimumWindowLevelKey, kCGMaximumWindowLevelKey,
+    kCGDesktopWindowLevelKey, kCGDesktopIconWindowLevelKey, kCGNormalWindowLevelKey,
+    kCGFloatingWindowLevelKey, kCGTornOffMenuWindowLevelKey, kCGDockWindowLevelKey,
+    kCGMainMenuWindowLevelKey, kCGStatusWindowLevelKey, kCGModalPanelWindowLevelKey,
+    kCGPopUpMenuWindowLevelKey, kCGDraggingWindowLevelKey, kCGScreenSaverWindowLevelKey,
+    kCGAssistiveTechHighWindowLevelKey, kCGNumberOfWindowLevelKeys
+} CGWindowLevelKey;
+CGWindowLevel CGWindowLevelForKey(CGWindowLevelKey key);
 int32_t CGSSetWindowAlpha(uint32_t connection,CGWindowID window,float alpha);
 int32_t CGSDisableUpdate(uint32_t connection);
 int32_t CGSReenableUpdate(uint32_t connection);

@@ -30,7 +30,9 @@ static CGFloat popupLastBaseline(NSPopUpButtonCell *cell) {
     NSMenu *_choices;
     NSMenuItem *_selected;
     NSMenuItem *_menuItem;
+    NSRectEdge _preferredEdge;
 }
+@synthesize preferredEdge = _preferredEdge;
 + (void)initialize {
     if (self==NSPopUpButtonCell.class) [self exposeBinding:NSSelectedTagBinding];
 }
@@ -593,7 +595,9 @@ static CGFloat popupLastBaseline(NSPopUpButtonCell *cell) {
 @implementation NSPopUpButton {
     MinePopupList *_list;
     __weak NSResponder *_previous;
+    NSRectEdge _preferredEdge;
 }
+@synthesize preferredEdge = _preferredEdge;
 - (CGFloat)minePopupRowHeight { return 22; }
 - (NSInteger)minePopupVisibleRows { return NSIntegerMax; }
 - (BOOL)minePopupScrollItem:(NSInteger)index toTop:(BOOL)top {

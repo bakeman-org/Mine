@@ -63,6 +63,7 @@ FOUNDATION_EXPORT NSNotificationName const NSViewDidUpdateTrackingAreasNotificat
 @property NSRect frame, bounds;
 @property(nonatomic) BOOL postsFrameChangedNotifications, postsBoundsChangedNotifications;
 @property(readonly) NSEdgeInsets alignmentRectInsets;
+@property(readonly) NSEdgeInsets safeAreaInsets;
 - (NSRect)alignmentRectForFrame:(NSRect)frame;
 - (NSRect)frameForAlignmentRect:(NSRect)alignmentRect;
 @property(readonly) CGFloat firstBaselineOffsetFromTop, lastBaselineOffsetFromBottom;

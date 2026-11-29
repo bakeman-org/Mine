@@ -54,6 +54,7 @@
   ],
   "mine_sources": [
     "TransformKeys.m",
+    "SecurityStubs.m",
     "CSSMCertificate.c",
     "CSSMOIDs.c",
     "SecCertificate.m",

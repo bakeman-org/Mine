@@ -300,6 +300,12 @@ int madvise(void *address, size_t length, int advice) {
     return mine_host_madvise(address, length, advice);
 }
 
+extern int mine_host_posix_madvise(void *, size_t, int);
+// posix_madvise reports failures as its return value, unlike madvise's errno.
+int posix_madvise(void *address, size_t length, int advice) {
+    return mine_host_posix_madvise(address, length, advice);
+}
+
 int mlock(const void *address, size_t length) {
     return mine_host_mlock(address, length, 1);
 }

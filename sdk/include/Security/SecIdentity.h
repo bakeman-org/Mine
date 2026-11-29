@@ -9,6 +9,7 @@ extern "C" {
 CFTypeID SecIdentityGetTypeID(void);
 OSStatus SecIdentityCopyCertificate(SecIdentityRef, SecCertificateRef *);
 OSStatus SecIdentityCopyPrivateKey(SecIdentityRef, SecKeyRef *);
+OSStatus SecIdentityCopyPreferred(CFStringRef, SecCertificateRef, CFArrayRef);
 #ifdef __cplusplus
 }
 #endif

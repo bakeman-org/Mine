@@ -4,8 +4,9 @@
 #import <AppKit/NSControl.h>
 #import <AppKit/NSProgressIndicator.h>
 @class NSScrollView, NSCursor, NSRulerView;
-typedef NSInteger NSScrollerStyle, NSScrollerPart;
+typedef NSInteger NSScrollerStyle, NSScrollerPart, NSScrollerKnobStyle;
 enum { NSScrollerStyleLegacy = 0, NSScrollerStyleOverlay = 1 };
+enum { NSScrollerKnobStyleDefault = 0, NSScrollerKnobStyleLight = 1, NSScrollerKnobStyleDark = 2 };
 typedef NS_ENUM(NSInteger, NSScrollElasticity) {
     NSScrollElasticityAutomatic = 0,
     NSScrollElasticityNone = 1,
@@ -27,6 +28,7 @@ enum {
 @interface NSScroller : NSControl
 @property(nonatomic) CGFloat knobProportion;
 @property(nonatomic) NSScrollerStyle scrollerStyle;
+@property(nonatomic) NSScrollerKnobStyle knobStyle;
 @property(readonly) NSScrollerPart hitPart;
 + (CGFloat)scrollerWidth;
 + (NSScrollerStyle)preferredScrollerStyle;
@@ -46,6 +48,12 @@ enum {
 @interface NSScrollView : NSView
 + (Class)rulerViewClass;
 + (void)setRulerViewClass:(Class)rulerClass;
++ (NSSize)contentSizeForFrameSize:(NSSize)frameSize
+            horizontalScrollerClass:(Class)horizontalClass
+              verticalScrollerClass:(Class)verticalClass
+                          borderType:(NSBorderType)borderType
+                         controlSize:(NSControlSize)controlSize
+                        scrollerStyle:(NSScrollerStyle)scrollerStyle;
 @property(nonatomic, retain) NSClipView *contentView;
 @property(nonatomic, retain) NSView *documentView;
 @property(nonatomic, retain) NSScroller *verticalScroller, *horizontalScroller;
@@ -59,6 +67,8 @@ enum {
 @property(nonatomic) NSScrollElasticity horizontalScrollElasticity, verticalScrollElasticity;
 @property(nonatomic) CGFloat verticalLineScroll, horizontalLineScroll, verticalPageScroll,
     horizontalPageScroll;
+- (void)setLineScroll:(CGFloat)amount;
+- (void)setPageScroll:(CGFloat)amount;
 @property(nonatomic, retain) NSCursor *documentCursor;
 @property(readonly) NSRect documentVisibleRect;
 @property(readonly) NSSize contentSize;

@@ -160,3 +160,7 @@ CFStringRef const kVTRAWProcessingParameter_SubGroup=(CFStringRef)@"SubGroup";
 CFStringRef const kVTRAWProcessingParameter_ValueType=(CFStringRef)@"ValueType";
 CFStringRef const kVTRAWProcessingPropertyKey_MetalDeviceRegistryID=(CFStringRef)@"MetalDeviceRegistryID";
 CFStringRef const kVTRAWProcessingPropertyKey_OutputColorAttachments=(CFStringRef)@"OutputColorAttachments";
+CFStringRef const kVTCompressionPropertyKey_BaseLayerFrameRateFraction=(CFStringRef)@"BaseLayerFrameRateFraction";
+CFStringRef const kVTCompressionPropertyKey_ReferenceBufferCount=(CFStringRef)@"ReferenceBufferCount";
+CFStringRef const kVTEncodeFrameOptionKey_BaseFrameQP=(CFStringRef)@"BaseFrameQP";
+CFStringRef const kVTVideoEncoderSpecification_EnableLowLatencyRateControl=(CFStringRef)@"EnableLowLatencyRateControl";

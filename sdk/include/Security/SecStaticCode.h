@@ -43,6 +43,9 @@ OSStatus SecRequirementCopyString(SecRequirementRef, SecCSFlags, CFStringRef *);
 OSStatus SecStaticCodeCheckValidityWithErrors(SecStaticCodeRef, SecCSFlags, SecRequirementRef,
                                              CFErrorRef *);
 OSStatus SecStaticCodeCheckValidity(SecStaticCodeRef, SecCSFlags, SecRequirementRef);
+OSStatus SecCodeCopyStaticCode(SecCodeRef, SecCSFlags, SecStaticCodeRef *);
+OSStatus SecCodeCopyGuestWithAttributes(CFDictionaryRef, SecCSFlags, SecCodeRef *);
+OSStatus SecCodeCopyDesignatedRequirement(SecStaticCodeRef, SecCSFlags, SecRequirementRef *);
 #ifdef __cplusplus
 }
 #endif

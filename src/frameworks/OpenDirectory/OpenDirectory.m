@@ -12,6 +12,8 @@ NSString *const kODAttributeTypeAllAttributes = @"dsAttributesAll";
 NSString *const kODAttributeTypeAltSecurityIdentities = @"dsAttrTypeStandard:AltSecurityIdentities";
 NSString *const kODAttributeTypeMetaRecordName = @"dsAttrTypeStandard:AppleMetaRecordName";
 NSString *const kODAttributeTypeRecordName = @"dsAttrTypeStandard:RecordName";
+NSString *const kODAttributeTypeStandardOnly = @"dsAttrTypeStandard:StandardOnly";
+NSString *const kODAttributeTypeUserShell = @"dsAttrTypeStandard:UserShell";
 NSString *const kODRecordTypeUsers = @"dsRecTypeStandard:Users";
 static NSString *const localNode = @"/Local/Default";
 
@@ -46,7 +48,9 @@ static BOOL validAttributes(id input) {
         if (![item isEqualToString:kODAttributeTypeAllAttributes] &&
             ![item isEqualToString:kODAttributeTypeRecordName] &&
             ![item isEqualToString:kODAttributeTypeMetaRecordName] &&
-            ![item isEqualToString:kODAttributeTypeAltSecurityIdentities]) return NO;
+            ![item isEqualToString:kODAttributeTypeAltSecurityIdentities] &&
+            ![item isEqualToString:kODAttributeTypeStandardOnly] &&
+            ![item isEqualToString:kODAttributeTypeUserShell]) return NO;
     return YES;
 }
 

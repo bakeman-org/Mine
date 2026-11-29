@@ -32,6 +32,17 @@ int thread_options(const pthread_attr_t *attr, struct thread_options *out) {
         out->schedule = default_thread_options.schedule;
     return 0;
 }
+int pthread_attr_getscope(const pthread_attr_t *attr, int *scope) {
+    struct thread_options options;
+    if (!scope || thread_options(attr, &options)) return 22;
+    *scope = 1; /* PTHREAD_SCOPE_SYSTEM; Darwin has no process-scope threads. */
+    return 0;
+}
+int pthread_attr_setscope(pthread_attr_t *attr, int scope) {
+    struct thread_options options;
+    if (scope != 1 || thread_options(attr, &options)) return 22;
+    return 0;
+}
 int pthread_attr_getinheritsched(const pthread_attr_t *attr, int *mode) {
     struct thread_options options;
     if (!mode || thread_options(attr, &options))

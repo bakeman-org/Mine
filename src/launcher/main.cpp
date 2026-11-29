@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 #include "bundle.hpp"
 #include "app_environment.hpp"
+#include "disk_image.hpp"
+#include "verbose.hpp"
 #include "../platform/window_gl.hpp"
 #include "../bridge/guest_target.hpp"
 #include "commpage.hpp"
@@ -8,6 +10,7 @@
 #include "supervisor.hpp"
 #include "syscall_dispatch.hpp"
 #include <cerrno>
+#include <cctype>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -100,11 +103,37 @@ int main(int argc, char **argv) {
 #endif
     try {
         if (argc < 2) {
-            std::cerr << "Usage: mine inspect [--arch x86_64|arm64] FILE | mine doctor [--runtime DIR] | mine run "
-                         "[--arch x86_64|arm64] [--runtime DIR] [--guest-target auto|MACOS_VERSION] FILE|APP [ARGS...]\n";
+            std::cerr << R"(Usage: mine <command> [OPTIONS] [ARGS...]
+
+Commands:
+  run      Run a macOS application or Mach-O executable
+  inspect  Show Mach-O architecture and details
+  doctor   Check runtime environment and capabilities
+
+Run options:
+  --runtime DIR         Guest runtime directory (default: ./build/runtime/ or
+                        <prefix>/lib/mine/runtime)
+  --guest-target TARGET Guest macOS version target: auto|12.0.0|13.0.0|...
+  --arch ARCH           CPU architecture for run/inspect: x86_64|arm64
+  --verbose             Print detailed launch and runtime events to stderr
+
+Input:
+  FILE       Mach-O executable (.app/Contents/MacOS/program)
+  APP        .app bundle directory
+  IMAGE      .dmg disk image (auto-mounted; first top-level .app is launched)
+
+Examples:
+  mine run --verbose build/runtime/usr/bin/ls
+  mine run --runtime build/runtime/ Shotcut.app
+  mine run --runtime build/runtime/ shotcut-macos.dmg
+  mine inspect Shotcut.app/Contents/MacOS/Shotcut
+  mine doctor --runtime build/runtime/)";
+            std::cerr << '\n';
             return 2;
         }
         std::string command = argv[1];
+        if (std::getenv("MINE_VERBOSE")) verbose_mode.store(true, std::memory_order_relaxed);
+        verbose_event("start", "mine " + command);
         if (command == "__exec" || command == "__exec_arm64") {
             if (argc < 5)
                 throw Error("arguments", "missing guest process replacement arguments", "input");
@@ -125,7 +154,8 @@ int main(int argc, char **argv) {
         bool saw_runtime=false,saw_target=false;
         while(index<argc) {
             std::string option=argv[index];
-            if(option!="--runtime" && option!="--guest-target" && option!="--arch")break;
+            if(option!="--runtime" && option!="--guest-target" && option!="--arch" && option!="--verbose")break;
+            if(option=="--verbose") { verbose_mode.store(true, std::memory_order_relaxed); ++index; continue; }
             if(index+1>=argc)throw Error("arguments","missing value for "+option,"input");
             if(option=="--runtime") {
                 if(saw_runtime)throw Error("arguments","duplicate --runtime","input");
@@ -149,9 +179,20 @@ int main(int argc, char **argv) {
         }
         if (index >= argc)
             throw Error("arguments", "missing Mach-O or app path", "input");
+        // A .dmg input is attached read-only with the same disk-image helpers
+        // the guest hdiutil drives, and the contained .app bundle is launched.
+        fs::path input_path = argv[index];
+        std::string extension = input_path.extension().string();
+        for (auto &c : extension) c = char(std::tolower((unsigned char)c));
+        const bool from_image = fs::is_regular_file(input_path) && extension == ".dmg";
+        if (from_image)
+            input_path = resolve_disk_image(
+                input_path, (saw_runtime ? runtime : runtime_path()) / "usr/libexec/mine/apfs-fuse");
         std::string bundle_minimum;
-        auto path = application(argv[index], &bundle_minimum);
-        const bool gui_app_launch=command=="run" && fs::is_directory(argv[index]);
+        auto path = application(input_path, &bundle_minimum);
+        verbose_event("bundle", "guest executable " + path.string() +
+                      (bundle_minimum.empty() ? std::string() : " (bundle minimum " + bundle_minimum + ")"));
+        const bool gui_app_launch=command=="run" && (fs::is_directory(argv[index]) || from_image);
         if (command == "inspect") {
             std::cout << MachO(path, requestedCpu).inspect() << '\n';
             return 0;
@@ -164,6 +205,8 @@ int main(int argc, char **argv) {
             throw Error("architecture","unsupported execution architecture " + MachO::architecture(cpu));
         if(target=="auto")select_guest_target_for_image(minimum, bundle_minimum, cpu);
         else select_guest_target(target, cpu);
+        verbose_event("target", "guest " + MachO::architecture(cpu) + ", deployment target " + version(minimum) +
+                      ", guest-target " + (target=="auto" ? "auto" : target));
         int report_fd = -1;
         if (command == "__task") {
             int type = 0;
@@ -177,6 +220,8 @@ int main(int argc, char **argv) {
         // been replaced. Its explicit runtime does not depend on that path.
         if (!saw_runtime)
             runtime = runtime_path();
+        verbose_event("runtime", "runtime " + runtime.string() + ", syscall backend " +
+                      std::string(sud_enabled() ? "sud" : "ptrace"));
         if (cpu == cpu_x86_64) prepare_native_commpage(argv, retried_commpage);
         std::vector<std::string> app_environment;
         std::vector<char *> app_environment_pointers;
@@ -192,6 +237,7 @@ int main(int argc, char **argv) {
         for (int i = index + 1; i < argc; ++i)
             args.emplace_back(argv[i]);
         if (cpu == cpu_arm64) runtime /= "arm64";
+        verbose_event("loader", "starting guest " + path.string() + " with " + std::to_string(args.size() - 1) + " arguments");
         return supervise(
             [&] {
                 if(gui_app_launch)wayland_note_application_launch();

@@ -35,6 +35,8 @@ CFTypeID SecKeyGetTypeID(void);
 SecKeyRef SecKeyCreateFromData(CFDictionaryRef, CFDataRef, CFErrorRef *);
 SecKeyRef SecKeyCreateRandomKey(CFDictionaryRef, CFErrorRef *);
 CFDataRef SecKeyCopyExternalRepresentation(SecKeyRef, CFDictionaryRef);
+CFDictionaryRef SecKeyCopyAttributes(SecKeyRef);
+SecKeyRef SecKeyCopyPublicKey(SecKeyRef);
 size_t SecKeyGetBlockSize(SecKeyRef);
 OSStatus SecKeyEncrypt(SecKeyRef, SecPadding, const uint8_t *, size_t, uint8_t *, size_t *);
 OSStatus SecKeyDecrypt(SecKeyRef, SecPadding, const uint8_t *, size_t, uint8_t *, size_t *);

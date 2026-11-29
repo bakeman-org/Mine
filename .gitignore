@@ -1,6 +1,14 @@
 /build*/
+kstatusnotifieritem-6.14.0/
+kstatusnotifieritem-6.14.0.tar.xz
+libxml2/
 /.cache/
 /artifacts/
 /work/
 __pycache__/
 *.pyc
+macos-apps/
+iTerm2-3.2.0_1.darwin_16.x86_64.tbz2
+# personal fetch deps source
+# tools/fetch_source2.py
+compile_commands.json

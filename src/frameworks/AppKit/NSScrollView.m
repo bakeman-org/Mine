@@ -27,8 +27,10 @@ static CGFloat min2(CGFloat a, CGFloat b) {
 }
 @implementation NSScroller {
     NSScrollerPart _hitPart;
+    NSScrollerKnobStyle _knobStyle;
     CGFloat _offset;
 }
+@synthesize knobStyle = _knobStyle;
 + (CGFloat)scrollerWidth {
     return 15;
 }
@@ -263,6 +265,29 @@ static Class rulerViewClass;
 }
 @synthesize horizontalRulerView = _horizontalRulerView, verticalRulerView = _verticalRulerView;
 + (Class)rulerViewClass { return rulerViewClass ?: NSRulerView.class; }
+- (void)setLineScroll:(CGFloat)amount
+{
+    self.verticalLineScroll = amount;
+    self.horizontalLineScroll = amount;
+}
+- (void)setPageScroll:(CGFloat)amount
+{
+    self.verticalPageScroll = amount;
+    self.horizontalPageScroll = amount;
+}
++ (NSSize)contentSizeForFrameSize:(NSSize)frameSize
+            horizontalScrollerClass:(Class)horizontalClass
+              verticalScrollerClass:(Class)verticalClass
+                          borderType:(NSBorderType)borderType
+                         controlSize:(NSControlSize)controlSize
+                        scrollerStyle:(NSScrollerStyle)scrollerStyle
+{
+    (void)horizontalClass;
+    (void)verticalClass;
+    (void)borderType;
+    CGFloat width = [NSScroller scrollerWidthForControlSize:controlSize scrollerStyle:scrollerStyle];
+    return NSMakeSize(frameSize.width - width, frameSize.height - width);
+}
 + (void)setRulerViewClass:(Class)value {
     if (value && ![value isSubclassOfClass:NSRulerView.class])
         mineRaise(NSInvalidArgumentException,@"Ruler class must inherit from NSRulerView");

@@ -58,6 +58,8 @@ void FSEventStreamInvalidate(FSEventStreamRef);
 void FSEventStreamRetain(FSEventStreamRef);
 void FSEventStreamRelease(FSEventStreamRef);
 void FSEventStreamFlushSync(FSEventStreamRef);
+void FSEventStreamFlushAsync(FSEventStreamRef);
+CFStringRef FSEventStreamCopyDescription(ConstFSEventStreamRef);
 CFArrayRef FSEventStreamCopyPathsBeingWatched(ConstFSEventStreamRef);
 FSEventStreamEventId FSEventStreamGetLatestEventId(ConstFSEventStreamRef);
 FSEventStreamEventId FSEventsGetCurrentEventId(void);

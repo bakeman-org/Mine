@@ -23,6 +23,8 @@ CFIndex CFArrayGetCount(CFArrayRef);
 const void *CFArrayGetValueAtIndex(CFArrayRef, CFIndex);
 Boolean CFArrayContainsValue(CFArrayRef, CFRange, const void *);
 CFIndex CFArrayGetFirstIndexOfValue(CFArrayRef, CFRange, const void *);
+typedef void (*CFArrayApplierFunction)(const void *value, void *context);
+void CFArrayApplyFunction(CFArrayRef array, CFRange range, CFArrayApplierFunction applier, void *context);
 CFIndex CFArrayGetLastIndexOfValue(CFArrayRef, CFRange, const void *);
 void CFArraySetValueAtIndex(CFMutableArrayRef, CFIndex, const void *);
 void CFArrayReplaceValues(CFMutableArrayRef, CFRange, const void **, CFIndex);

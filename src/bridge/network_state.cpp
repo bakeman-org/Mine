@@ -205,6 +205,11 @@ int priority(int which,unsigned who,int value) {
     if(which<0||which>2)return fail(EINVAL);
     int result=::setpriority(which,who,value);return result<0?fail(errno):result;
 }
+int get_priority(int which,unsigned who) {
+    if(which<0||which>2)return fail(EINVAL);
+    errno=0;
+    int result=::getpriority(which,who);return result<0&&errno?fail(errno):result;
+}
 }
 uintptr_t network_state_symbol(const std::string &name) {
     if (name == "_mine_host_wifi_interfaces") return reinterpret_cast<uintptr_t>(&mine_host_wifi_interfaces);
@@ -214,6 +219,7 @@ uintptr_t network_state_symbol(const std::string &name) {
     if(name=="_mine_host_network_primary_ipv4")return reinterpret_cast<uintptr_t>(&primaryIPv4);
     if(name=="_mine_host_network_select")return reinterpret_cast<uintptr_t>(&selectDescriptors);
     if(name=="_mine_host_network_setpriority")return reinterpret_cast<uintptr_t>(&priority);
+    if(name=="_mine_host_network_getpriority")return reinterpret_cast<uintptr_t>(&get_priority);
     return 0;
 }
 }

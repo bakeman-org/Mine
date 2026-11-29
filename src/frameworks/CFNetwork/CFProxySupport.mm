@@ -140,3 +140,14 @@ CFArrayRef CFNetworkCopyProxiesForURL(CFURLRef target,CFDictionaryRef preference
         return (CFArrayRef)[entries copy];
     }
 }
+// Mine's proxy snapshot comes from the environment and never enables a PAC,
+// so no script can reach this path today. Deliver a direct connection rather
+// than mis-evaluating an unimplemented script engine; environment proxies
+// still apply through the settings above.
+void CFNetworkExecuteProxyAutoConfigurationURL(CFURLRef pacFileURL, CFURLRef targetURL,
+    CFNetworkProxyAutoConfigCallback callback, void *clientInfo) {
+    @autoreleasepool {
+        (void)pacFileURL; (void)targetURL;
+        if (callback) callback(clientInfo, (CFStringRef)@"DIRECT", NULL);
+    }
+}

@@ -124,6 +124,7 @@ void dns_configuration_free(dns_config_t *value) {free(value);}
 
 extern int mine_host_network_select(int,fd_set *,fd_set *,fd_set *,const struct timeval *);
 extern int mine_host_network_setpriority(int,unsigned int,int);
+extern int mine_host_network_getpriority(int,unsigned int);
 int select(int count,fd_set *readers,fd_set *writers,fd_set *exceptions,struct timeval *timeout) {
     pthread_testcancel();
     if(count>1024){errno=EINVAL;return -1;}
@@ -136,6 +137,7 @@ int mine_select_extended(int count,fd_set *readers,fd_set *writers,fd_set *excep
 int mine_select_legacy(int,fd_set *,fd_set *,fd_set *,struct timeval *) __asm("_select");
 int mine_select_legacy(int n,fd_set*r,fd_set*w,fd_set*x,struct timeval*t) {return select(n,r,w,x,t);}
 int setpriority(int which,unsigned int who,int priority) {return mine_host_network_setpriority(which,who,priority);}
+int getpriority(int which,unsigned int who) {return mine_host_network_getpriority(which,who);}
 int __darwin_check_fd_set_overflow(int fd,const void *pointer,int unlimited) {
     if(fd<0){fputs("mine: FD_SET negative descriptor\n",stderr);return 0;}
     if(fd<FD_SETSIZE || unlimited)return 1;

@@ -3,6 +3,7 @@
 #include <CoreServices/AEDataModel.h>
 #include <CoreServices/Files.h>
 #include <CoreServices/UnicodeUtilities.h>
+#include <CoreFoundation/CoreFoundation.h>
 #include <limits.h>
 
 typedef uint32_t LSRequestedInfo, LSItemInfoFlags, LSLaunchFlags;
@@ -95,6 +96,16 @@ OSStatus LSCopyKindStringForMIMEType(CFStringRef type, CFStringRef *kind);
 OSStatus LSCopyKindStringForTypeInfo(OSType type, OSType creator, CFStringRef extension, CFStringRef *kind);
 OSStatus LSOpenFromURLSpec(const LSLaunchURLSpec *spec, CFURLRef *launched);
 OSStatus LSOpenCFURLRef(CFURLRef url, CFURLRef *launched);
+typedef uint32_t LSRolesMask;
+enum { kLSRolesNone = 0, kLSRolesViewer = 1, kLSRolesEditor = 2, kLSRolesShell = 4, kLSRolesAll = UINT32_MAX };
+enum { kLSAcceptDefault = 1u << 0, kLSAcceptAllowLoginUI = 1u << 1 };
+OSStatus LSCanURLAcceptURL(CFURLRef appURL, CFURLRef itemURL, LSRolesMask roles,
+    uint32_t acceptFlags, Boolean *accepts);
+CFURLRef LSCopyDefaultApplicationURLForURL(CFURLRef url, LSRolesMask roles, CFErrorRef *error);
+CFStringRef LSCopyDefaultHandlerForURLScheme(CFStringRef scheme);
+CFStringRef LSCopyDefaultRoleHandlerForContentType(CFStringRef contentType, LSRolesMask roles);
+OSStatus LSSetDefaultHandlerForURLScheme(CFStringRef scheme, CFStringRef handler);
+OSStatus LSSetDefaultRoleHandlerForContentType(CFStringRef contentType, LSRolesMask roles, CFStringRef handler);
 #ifdef __cplusplus
 }
 #endif

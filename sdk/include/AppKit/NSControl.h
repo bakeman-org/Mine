@@ -27,6 +27,7 @@ enum { NSControlStateValueMixed = -1, NSControlStateValueOff = 0, NSControlState
 - (instancetype)initImageCell:(id)image;
 @property(copy) id objectValue;
 @property(retain) id image;
+@property(retain) id representedObject;
 @property(copy) NSString *stringValue;
 @property(copy) NSString *title;
 @property NSInteger integerValue, state, tag;

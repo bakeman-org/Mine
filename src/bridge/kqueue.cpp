@@ -12,6 +12,8 @@
 #include <climits>
 #include <cstddef>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <fcntl.h>
 #include <map>
 #include <mutex>
@@ -38,6 +40,9 @@ constexpr uint16_t behavior = EV_ONESHOT | EV_CLEAR | EV_DISPATCH;
 constexpr unsigned callFlags = KEVENT_FLAG_IMMEDIATE | KEVENT_FLAG_ERROR_EVENTS;
 
 int fail(int error) {
+    if (std::getenv("MINE_TRACE_KQUEUE"))
+        std::fprintf(stderr, "mine: kqueue error %d (%s) from %p\n", error, std::strerror(error),
+                     __builtin_return_address(0));
     guest_errno = darwin_errno(error);
     return -1;
 }

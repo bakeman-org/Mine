@@ -63,6 +63,7 @@ static inline NSEventMask NSEventMaskFromType(NSEventType type) {
 @interface NSEvent : NSObject <NSCopying>
 @property(class, getter=isMouseCoalescingEnabled) BOOL mouseCoalescingEnabled;
 + (id)addLocalMonitorForEventsMatchingMask:(NSEventMask)mask handler:(NSEvent *(^)(NSEvent *event))handler;
++ (id)addGlobalMonitorForEventsMatchingMask:(NSEventMask)mask handler:(void (^)(NSEvent *event))handler;
 + (void)removeMonitor:(id)monitor;
 + (NSPoint)mouseLocation;
 + (NSUInteger)pressedMouseButtons;

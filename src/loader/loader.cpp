@@ -622,6 +622,61 @@ std::optional<uintptr_t> Loader::resolve(Image &image, const std::string &name, 
             result = fallback;
     } else
         throw Error("bind_ordinal", "unsupported special library ordinal");
+    /* Electron and recent Qt releases import a long tail of optional framework
+     * APIs which Mine does not provide yet.  Keep the strict resolver as the
+     * default, but allow application bring-up to get past binding in one pass.
+     * Unknown classes behave as NSObject; unknown data is zero initialized and
+     * unknown functions return zero.  This is deliberately opt-in because a
+     * neutral result cannot implement the real semantics of every API. */
+    static const bool stubMissing = [] {
+        const char *value = std::getenv("MINE_STUB_MISSING");
+        return value && !std::strcmp(value, "1");
+    }();
+    if (!result && stubMissing && !weak && ordinal != -3 && cpu == cpu_x86_64) {
+        auto findExisting = [&](const char *alternative) -> std::optional<uintptr_t> {
+            for (auto &candidate : images) {
+                seen.clear();
+                if (auto p = exported(*candidate, alternative, seen))
+                    return p;
+            }
+            return std::nullopt;
+        };
+        const bool data = name.starts_with("_OBJC_") || name.starts_with("__OBJC_") ||
+                          name.starts_with("_k") || name.starts_with("__k") ||
+                          name.starts_with("___k") || name.starts_with("_UTType") ||
+                          name.starts_with("_GCHaptic") || name.starts_with("_MPNowPlayingInfoProperty") ||
+                          name == "__CGSDefaultConnection" ||
+                          (name.starts_with("_NS") && (name.ends_with("Attribute") ||
+                           name.ends_with("Key") || name.ends_with("Name") || name.ends_with("Item"))) ||
+                          name.ends_with("AttributeName") || name.ends_with("Notification") ||
+                          name.ends_with("ErrorDomain") || name.ends_with("Exception") ||
+                          name.ends_with("Identifier") || name.ends_with("OperationLogin") ||
+                          name.ends_with("OperationRefresh");
+        if (name.starts_with("_OBJC_CLASS_$_"))
+            result = findExisting("_OBJC_CLASS_$_NSObject");
+        else if (name.starts_with("_OBJC_METACLASS_$_"))
+            result = findExisting("_OBJC_METACLASS_$_NSObject");
+        else if (name.starts_with("_OBJC_PROTOCOL_$_") || name.starts_with("__OBJC_PROTOCOL_$_"))
+            result = findExisting("_OBJC_PROTOCOL_$_NSObject");
+        if (!result && data) {
+            static std::unordered_map<std::string, uintptr_t> storage;
+            auto [entry, inserted] = storage.emplace(name, 0);
+            if (inserted)
+                entry->second = reinterpret_cast<uintptr_t>(std::calloc(1, 16));
+            result = entry->second;
+        }
+        if (!result) {
+            static const auto neutral = +[]() -> uintptr_t {
+                if (std::getenv("MINE_TRACE_MISSING_CALLS"))
+                    std::fprintf(stderr, "mine: missing function called from %p\n",
+                                 __builtin_return_address(0));
+                return 0;
+            };
+            result = reinterpret_cast<uintptr_t>(neutral);
+        }
+        std::fprintf(stderr, "mine: stubbing missing %s %s\n", data ? "data" : "function",
+                     name.c_str());
+    }
     if (!result && !weak && ordinal != -3)
         throw Error("missing_symbol", name + " (ordinal " + std::to_string(ordinal) +
                                           ") required by " + image.file.path.string());

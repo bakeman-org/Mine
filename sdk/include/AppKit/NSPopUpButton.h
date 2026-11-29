@@ -8,6 +8,7 @@ typedef NSUInteger NSPopUpArrowPosition;
 enum { NSPopUpNoArrow, NSPopUpArrowAtCenter, NSPopUpArrowAtBottom };
 #define MINE_POPUP_API                                                                             \
     @property(nonatomic) BOOL pullsDown, autoenablesItems;                                         \
+    @property(nonatomic) NSRectEdge preferredEdge;                                                  \
     @property(readonly, copy) NSArray<NSMenuItem *> *itemArray;                                    \
     @property(readonly, copy) NSArray<NSString *> *itemTitles;                                     \
     @property(readonly) NSInteger numberOfItems, indexOfSelectedItem, selectedTag;                 \

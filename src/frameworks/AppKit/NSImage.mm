@@ -1229,6 +1229,10 @@ void NSDrawNinePartImage(NSRect frame,NSImage *tl,NSImage *top,NSImage *tr,
     }
 }
 
+@implementation NSImage (MineFlippedCompat)
+- (BOOL)isFlipped { return NO; }
+@end
+
 @implementation NSBundle (NSImageResourceLoading)
 - (NSString *)pathForImageResource:(NSString *)name {
     if (!name.length) return nil;

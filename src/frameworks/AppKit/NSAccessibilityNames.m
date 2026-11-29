@@ -132,6 +132,10 @@ void NSAccessibilityPostNotification(id element, NSString *notification) {
         ![element respondsToSelector:@selector(accessibilityAttributeValue:)]) return;
     [[NSNotificationCenter defaultCenter] postNotificationName:notification object:element];
 }
+void NSAccessibilityPostNotificationWithUserInfo(id element, NSString *notification, NSDictionary *userInfo) {
+    if (!element || ![notification isKindOfClass:NSString.class]) return;
+    [[NSNotificationCenter defaultCenter] postNotificationName:notification object:element userInfo:userInfo];
+}
 NSString *const NSAccessibilityCentimetersUnitValue = @"AXCentimeters";
 NSString *const NSAccessibilityConfirmAction = @"AXConfirm";
 NSString *const NSAccessibilityHorizontalUnitDescriptionAttribute = @"AXHorizontalUnitDescription";
@@ -193,3 +197,6 @@ NSString *const NSAccessibilityApplicationHiddenNotification=@"AXApplicationHidd
 NSString *const NSAccessibilityApplicationDeactivatedNotification=@"AXApplicationDeactivated";
 NSString *const NSAccessibilityApplicationActivatedNotification=@"AXApplicationActivated";
 NSString *const NSAccessibilityHelpTagRole=@"AXHelpTag";
+NSString *const NSAccessibilityHorizontalScrollBarAttribute = @"AXHorizontalScrollBar";
+NSString *const NSAccessibilityVerticalScrollBarAttribute = @"AXVerticalScrollBar";
+NSString *const NSAccessibilityToolbarButtonAttribute = @"AXToolbarButton";

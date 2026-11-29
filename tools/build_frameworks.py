@@ -27,16 +27,16 @@ FRAMEWORKS = {
                     'NSSortDescriptor.m', 'NSAttributedString.m', 'NSPredicate.mm', 'NSDateFormatter.mm', 'NSLinguisticTagger.m', 'NSMetadata.m',
                     'NSTimeZone.mm', 'NSCalendar.mm', 'NSCalendarDate.mm', 'NSDateComponents.m', 'NSDecimalNumber.mm', 'NSNumberFormatter.mm','NSMeasurement.mm', 'MineNumberFormatStyle.mm', 'NSProcessInfo.m', 'NSProgress.m', 'NSItemProvider.m', 'NSTask.mm',
                     'NSAffineTransform.m', 'NSURLRequest.m', 'NSHTTPCookie.mm', 'NSURLSession.mm', 'NSURLDownload.m', 'NSXMLDocument.m', 'NSXMLParser.m',
-                    'NSAppleEventDescriptor.m', 'NSAppleEventManager.m', 'NSAppleScript.m', 'NSScriptCommand.m', 'NSScriptClassDescription.m', 'NSScriptObjectSpecifier.m', 'NSScanner.m', 'NSDistributedNotificationCenter.m', 'NSStream.m', 'NSConnection.m', 'NSXPCInterface.m', 'NSXPCConnection.m', 'NSXPCService.m', 'LaunchJobs.m', 'NSXPCSlots.m', 'NSExtension.m', 'NSExtensionContext.m', 'NSExtensionItem.m', 'XPCBlockCapture.S', 'xpc_transport.c'], []),
+                    'NSAppleEventDescriptor.m', 'NSAppleEventManager.m', 'NSAppleScript.m', 'NSScriptCommand.m', 'NSScriptClassDescription.m', 'NSScriptObjectSpecifier.m', 'NSScanner.m', 'NSDistributedNotificationCenter.m', 'NSStream.m', 'NSConnection.m', 'NSXPCInterface.m', 'NSXPCConnection.m', 'NSXPCService.m', 'LaunchJobs.m', 'NSXPCSlots.m', 'NSExtension.m', 'NSExtensionContext.m', 'NSExtensionItem.m', 'XPCBlockCapture.S', 'xpc_transport.c', 'FoundationCompat.m'], []),
     'NaturalLanguage': (['NLTokenizer.mm'], ['Foundation']),
-    'CoreFoundation': (['CFEpoch.c','CFFileSecurity.m','CFDateMetadata.m','CFMetadataKeys.m','CFNumberMetadata.m','CFTypeIdentity.m','CFError.m','CFRuntime.m','CFNotificationCenter.m','CFRunLoop.m', 'CFByteStream.m', 'CFValues.m', 'CFAllocator.m', 'CFCollections.m', 'CFDataValues.m', 'CFNumber.m', 'CFTextValues.m', 'CFAttributedString.m', 'CFDictionary.m', 'CFSet.m', 'CFBag.m', 'CFCharacterSet.m', 'CFSocket.m', 'CFUserNotification.m', 'CFMachPort.m'], ['Foundation']),
+    'CoreFoundation': (['CFEpoch.c','CFFileSecurity.m','CFDateMetadata.m','CFMetadataKeys.m','CFNumberMetadata.m','CFTypeIdentity.m','CFError.m','CFRuntime.m','CFNotificationCenter.m','CFRunLoop.m', 'CFByteStream.m', 'CFValues.m', 'CFAllocator.m', 'CFCollections.m', 'CFDataValues.m', 'CFNumber.m', 'CFTextValues.m', 'CFCompat.c', 'CFAttributedString.m', 'CFDictionary.m', 'CFSet.m', 'CFBag.m', 'CFCharacterSet.m', 'CFSocket.m', 'CFUserNotification.m', 'CFMachPort.m'], ['Foundation']),
     'CoreAnalytics': (['CoreAnalytics.m'], ['Foundation']),
     'ServiceManagement': (['LoginItems.m','Jobs.m'], ['AppKit','CoreServices','CoreFoundation','Foundation']),
     'CoreData': (['CoreData.m', 'ManagedObjectPublishing.m', 'CoreDataAccessors.m', 'CoreDataModel.m', 'CoreDataSQLite.m', 'CoreDataRelationships.m', 'CoreDataValues.m', 'CoreDataMigration.m', 'CoreDataContainer.m'], ['Foundation']),
     'CFNetwork': (['CFProxySupport.mm','CFProxyKeys.m','CFHost.m'], ['Foundation']),
-    'CoreServices': (['UTType.m','Files.m','Folders.m','Resources.m','IconRef.m','Components.m','Timing.m','AEDataModel.m','Backup.m','UnicodeUtilities.c','LaunchServices.m','LSSharedFileList.m','FSEvents.m','MetadataCatalog.m','MetadataContent.m','MetadataItem.m','MetadataQuery.m','Float80.c','FixMath.c','DateTimeUtils.c'], ['Foundation','DiskArbitration']),
+    'CoreServices': (['UTType.m','Files.m','Folders.m','Resources.m','IconRef.m','Components.m','Timing.m','AEDataModel.m','Backup.m','UnicodeUtilities.c','CarbonCompat.c','LaunchServices.m','LSSharedFileList.m','FSEvents.m','MetadataCatalog.m','MetadataContent.m','MetadataItem.m','MetadataQuery.m','Float80.c','FixMath.c','DateTimeUtils.c'], ['Foundation','DiskArbitration']),
     'ColorSync': (['ColorSync.m'], ['Foundation', 'CoreFoundation', 'CoreServices']),
-    'CoreGraphics': (['Geometry.m', 'WindowList.m', 'DisplayStream.m', 'Resources.m', 'ColorSpace.m', 'ImageDecode.c', 'CGFontData.m', 'CGImage.m', 'Context.mm', 'PDF.m'], ['Foundation','CoreFoundation','ColorSync','IOSurface']),
+    'CoreGraphics': (['Geometry.m', 'WindowList.m', 'DisplayStream.m', 'Resources.m', 'ColorSpace.m', 'ImageDecode.c', 'CGFontData.m', 'CGImage.m', 'Context.mm', 'PDF.m', 'CGCompat.c'], ['Foundation','CoreFoundation','ColorSync','IOSurface']),
     'CoreVideo': (['DisplayLink.c', 'PixelBuffer.m', 'PixelFormatDescription.m', 'ImageColor.m', 'MetalTextureCache.m', 'OpenGLTextureCache.m'], ['CoreFoundation','Foundation','CoreGraphics','IOSurface']),
     'CoreMedia': (['BaseObject.m', 'SampleDescriptions.m', 'MediaPlugins.m', 'Tags.m', 'VideoTags.m', 'TaggedBuffers.m', 'Media.m','BlockBuffer.m','MemoryPool.m','SimpleQueue.m','Time.m','Clock.m','VideoParameterSets.m'], ['CoreFoundation','Foundation','CoreVideo']),
     'MediaToolbox': (['AudioProcessingTap.m', 'ByteSource.m', 'ReaderServices.m', 'FormatReaders.m'], ['Foundation','CoreFoundation','CoreMedia']),
@@ -68,17 +68,18 @@ FRAMEWORKS = {
     'CoreText': (['CTFont.m', 'CTFontFeatures.m', 'CTParagraphStyle.m', 'CTLayout.mm', 'CTFrame.mm'], ['Foundation','CoreFoundation','CoreGraphics']),
     'AudioUnit': (['AudioUnit.c'], ['CoreAudio', 'CoreFoundation']),
     'AudioToolbox': (['AudioFormat.c','AudioConverter.c','AUGraph.c','AUListener.c','AudioFile.c','MusicSequence.c','AudioQueue.c'], ['AudioUnit', 'CoreFoundation']),
-    'ApplicationServices': (['Processes.c','Drag.m','Pasteboard.m','PlotIcon.m'], ['Foundation','AppKit','CoreServices','ImageIO']),
-    'Security': (['TransformKeys.m', 'CSSMCertificate.c', 'CSSMOIDs.c', 'SecCertificate.m', 'SecKey.m',
+    'ApplicationServices': (['Processes.c','Printing.c','Accessibility.c','Drag.m','Pasteboard.m','PlotIcon.m'], ['Foundation','AppKit','CoreServices','ImageIO']),
+    'Security': (['TransformKeys.m', 'SecurityStubs.m', 'CSSMCertificate.c', 'CSSMOIDs.c', 'SecCertificate.m', 'SecKey.m',
                   'SecPolicy.m', 'SecTrust.m', 'SecItemKeys.m', 'SecCode.m', 'SecRequirement.m', 'SecUnavailable.c', 'SecItemPacket.m', 'SecItem.m', 'SecRandom.c', 'SecureTransport.m', 'SecIdentity.m', 'SecKeychain.m'], ['Foundation', 'CoreFoundation']),
     'ScriptingBridge': (['SBApplication.m'], ['Foundation']),
     'GSS': (['GSS.c'], []),
     'OpenDirectory': (['OpenDirectory.m'], ['Foundation']),
     'SystemConfiguration': (['ComputerName.m', 'SCDynamicStore.m','ProxyKeys.m','Network.m'], ['Foundation', 'CoreFoundation','CFNetwork']),
-    'CoreAudio': (['AudioObject.c', 'AudioListener.c', 'AudioDevice.c'], ['CoreFoundation']),
+    'Network': (['PathMonitor.m', 'MonitorStub.c'], ['Foundation']),
+    'CoreAudio': (['AudioObject.c', 'AudioListener.c', 'AudioDevice.c', 'AudioTap.m'], ['CoreFoundation', 'Foundation']),
     'OpenGL': (['OpenGL.c'], ['CoreVideo','CoreFoundation']),
     'AGL': (['AGL.c'], ['OpenGL']),
-    'IOKit': (['IOMatching.m','IOPower.m','IODisplay.m'], ['Foundation','CoreFoundation','SystemConfiguration']),
+    'IOKit': (['IOMatching.m','IOPower.m','IODisplay.m','IOHID.m'], ['Foundation','CoreFoundation','SystemConfiguration']),
     'LocalAuthentication': (['LAContext.m'], ['Foundation']),
     'CoreBluetooth': (['Bluetooth.m'], ['Foundation']),
     'IOBluetooth': (['Bluetooth.m'], ['Foundation','CoreBluetooth']),
@@ -107,14 +108,14 @@ FRAMEWORKS = {
     'QuickLookThumbnailing': (['ThumbnailGenerator.m'], ['Foundation', 'CoreFoundation', 'CoreGraphics', 'QuickLook']),
     'CoreTelephony': (['Identity.c'], []),
     'GLKit': (['GLKMatrix4.c'], []),
-    'QuickLookUI': ([], []),
+    'QuickLookUI': (['QLPreviewPanel.m'], ['AppKit']),
     'Quartz': ([], []),
     'AppKit': (['NSConstants.m', 'NSAppearance.m', 'NSAnimationContext.m', 'NSAnimation.m', 'NSCursor.m', 'NSDocumentController.m', 'NSLevelIndicator.m', 'NSPathControl.m', 'NSBrowser.m', 'NSHapticFeedbackManager.m', 'NSResponder.m', 'NSEvent.m', 'NSApplication.m', 'NSWindow.m', 'NSView.m',
                 'NSGraphics.m', 'NSGradient.mm', 'NSImage.mm', 'AssetCatalog.mm', 'NSImageView.m','NSOpenGL.m','NSBindings.m', 'NSMenu.m', 'MineMenuSession.m', 'NSControl.m', 'NSFont.m', 'NSFontDescriptor.m', 'NSGlyphInfo.m', 'NSAttributedStringHTML.m', 'NSAttributedStringRTF.m', 'NSTextAttachment.m', 'NSFontManager.m', 'NSLayoutManager.mm', 'NSParagraphStyle.m', 'NSFilePanel.m', 'NSPasteboard.m', 'NSRunningApplication.m', 'NSScreen.m', 'NSSecureTextField.m', 'NSShadow.mm', 'NSSound.m', 'NSStatusBar.m', 'NSStepper.m', 'NSOutlineView.mm',
                 'NSToolbar.m', 'NSWorkspace.m', 'NSUserDefaultsController.m', 'NSArrayController.m', 'NSTableColumnBinding.m', 'NSAccessibility.m', 'NSAccessibilityNames.m', 'NSAccessibilityElement.m', 'NSColorPanel.m', 'NSColorSampler.m', 'NSDragging.m', 'NSGestureRecognizer.m', 'NSTextInputContext.m', 'NSTrackingArea.m', 'NSLayoutConstraint.mm', 'NSNib.m', 'NSControllers.m','NSTitlebarAccessoryViewController.m', 'NSSlider.m',
                 'NSSegmentedControl.m', 'NSStackView.m', 'NSGridView.mm', 'NSDecorativeControls.m', 'NSTextView.m', 'NSTextField.m', 'NSTokenField.m', 'NSTreeNode.m', 'NSDatePicker.m',
-                'NSPopUpButton.m', 'NSComboBox.m', 'NSSearchField.m', 'NSRuleEditor.m', 'NSBezierPath.mm', 'NSScrollView.m', 'NSRulerView.m', 'NSTableView.m', 'NSCollectionView.mm',
-                'NSTabView.m', 'NSTabViewController.m', 'NSPageController.m', 'NSSplitView.m', 'NSMatrix.m', 'NSModal.m', 'NSAlert.m', 'NSPopover.m', 'NSTouchBar.m', 'NSFilePromise.m', 'NSHelpManager.m', 'NSPrintOperation.m', 'NSPrintPanel.m', 'NSSpellChecker.m', 'NSSpeechSynthesizer.m', 'NSTypesetter.m', 'NSSharingService.m'], ['Foundation', 'QuartzCore', 'CoreGraphics','OpenGL','CoreServices','ImageIO','CoreText']),
+                'NSPopUpButton.m', 'NSComboBox.m', 'NSSearchField.m', 'NSRuleEditor.m', 'NSBezierPath.mm', 'NSScrollView.m', 'NSRulerView.m', 'NSTableView.m', 'NSCollectionView.mm', 'NSScrubber.m',
+                'NSTabView.m', 'NSTabViewController.m', 'NSPageController.m', 'NSSplitView.m', 'NSMatrix.m', 'NSModal.m', 'NSAlert.m', 'NSPopover.m', 'NSTouchBar.m', 'NSFilePromise.m', 'NSMissingClasses.m', 'NSHelpManager.m', 'NSPrintOperation.m', 'NSPrintPanel.m', 'NSSpellChecker.m', 'NSSpeechSynthesizer.m', 'NSTypesetter.m', 'NSSharingService.m'], ['Foundation', 'QuartzCore', 'CoreGraphics','OpenGL','CoreServices','ImageIO','CoreText']),
     'PDFKit': (['PDFKit.m'], ['Foundation', 'AppKit']),
     'CoreAudioKit': (['AUGenericView.m'], ['AppKit', 'AudioUnit', 'CoreFoundation', 'Foundation']),
     'ImageCaptureCore': (['Camera.m'], ['Foundation', 'AppKit', 'CoreServices', 'CoreFoundation']),
@@ -141,6 +142,9 @@ FRAMEWORKS = {
     # VLC's macosx plug-in has strong load commands for these two images and
     # no imports from their ordinals. Keep their API export sets empty.
     'AddressBook': ([], []),
+    'Accessibility': ([], []),
+    'CryptoKit': ([], []),
+    'Kerberos': ([], []),
     # General Text Input Source APIs use the existing compositor keyboard map.
     'GameController': (['Keyboard.m','Controller.m'], ['Foundation', 'AppKit']),
     'Carbon': (['TIS.m', 'Events.m', 'KeyCaps.m'], ['CoreServices','CoreFoundation','Foundation','AppKit']),
@@ -460,8 +464,8 @@ def build_frameworks(root, build, compile_file, run, linker, system, objc_runtim
         if name in staged_names:
             framework_dest = staged
         bundle = framework_dest / (name + '.framework')
-        letter = 'A' if name in ('CoreData', 'CoreFoundation', 'CFNetwork', 'CoreServices', 'Cocoa', 'Carbon', 'IOKit', 'CoreVideo', 'CoreGraphics', 'CoreText', 'ApplicationServices', 'Security', 'QuartzCore', 'ScriptingBridge', 'SystemConfiguration', 'CoreAudio', 'OpenGL', 'AVFoundation', 'AVFAudio', 'WebKit', 'CoreMedia', 'VideoToolbox', 'IOSurface', 'AddressBook','AudioToolbox','AudioUnit','Metal','MetalKit','MetalPerformanceShaders','UniformTypeIdentifiers','NaturalLanguage','SoundAnalysis','StoreKit','MLCompute','CoreML','Vision','iTunesLibrary') else 'C'
-        if private or name in ('AVKit', 'ServiceManagement', 'LocalAuthentication', 'CoreBluetooth', 'IOBluetooth', 'CoreMIDI', 'MediaAccessibility', 'MediaPlayer', 'SecurityInterface', 'ForceFeedback', 'CryptoTokenKit', 'SceneKit', 'JavaScriptCore', 'LDAP', 'GSS', 'AGL', 'PencilKit', 'QuickLook', 'QuickLookThumbnailing', 'PDFKit', 'CoreTelephony', 'GLKit', 'QuickLookUI', 'Quartz', 'Photos', 'GLUT', 'OpenCL', '_LocationEssentials', 'CoreLocation', 'CoreWLAN', 'CoreAudioKit', 'ImageCaptureCore', 'Accelerate', 'OpenDirectory', 'DiskArbitration', 'MediaToolbox', 'CoreMediaIO', 'ImageIO', 'CoreImage', 'Cinematic', 'MetalPerformanceShadersGraph', 'ColorSync', 'GameController', 'MultipeerConnectivity', 'UserNotifications', 'CloudKit'):
+        letter = 'A' if name in ('CoreData', 'CoreFoundation', 'CFNetwork', 'CoreServices', 'Cocoa', 'Carbon', 'IOKit', 'CoreVideo', 'CoreGraphics', 'CoreText', 'ApplicationServices', 'Security', 'QuartzCore', 'ScriptingBridge', 'SystemConfiguration', 'Network', 'CoreAudio', 'OpenGL', 'AVFoundation', 'AVFAudio', 'WebKit', 'CoreMedia', 'VideoToolbox', 'IOSurface', 'AddressBook','AudioToolbox','AudioUnit','Metal','MetalKit','MetalPerformanceShaders','UniformTypeIdentifiers','NaturalLanguage','SoundAnalysis','StoreKit','MLCompute','CoreML','Vision','iTunesLibrary') else 'C'
+        if private or name in ('AVKit', 'ServiceManagement', 'LocalAuthentication', 'CoreBluetooth', 'IOBluetooth', 'CoreMIDI', 'MediaAccessibility', 'MediaPlayer', 'SecurityInterface', 'ForceFeedback', 'CryptoTokenKit', 'SceneKit', 'JavaScriptCore', 'LDAP', 'GSS', 'AGL', 'PencilKit', 'QuickLook', 'QuickLookThumbnailing', 'PDFKit', 'CoreTelephony', 'GLKit', 'QuickLookUI', 'Quartz', 'Photos', 'GLUT', 'OpenCL', '_LocationEssentials', 'CoreLocation', 'CoreWLAN', 'CoreAudioKit', 'ImageCaptureCore', 'Accelerate', 'OpenDirectory', 'DiskArbitration', 'MediaToolbox', 'CoreMediaIO', 'ImageIO', 'CoreImage', 'Cinematic', 'MetalPerformanceShadersGraph', 'ColorSync', 'GameController', 'MultipeerConnectivity', 'UserNotifications', 'CloudKit', 'Accessibility', 'CryptoKit', 'Kerberos'):
             letter = 'A'
         if name in ('AuthenticationServices', 'SafariServices', 'DeviceCheck', 'Speech', 'OSLog', 'MetalFX', 'ScreenCaptureKit', 'BackgroundAssets',
                     'EventKit', 'Contacts', 'MapKit', 'VisionKit',
@@ -522,7 +526,7 @@ def build_frameworks(root, build, compile_file, run, linker, system, objc_runtim
             tis_stub=build/'guest-objects/libTISHost.tbd'
             tis_stub.write_text("--- !tapi-tbd-v3\narchs: [ x86_64 ]\nplatform: macosx\ninstall-name: '/usr/lib/mine/libHost.dylib'\nexports:\n  - archs: [ x86_64 ]\n    symbols: [ _mine_host_window_keyboard_snapshot ]\n...\n")
             link_flags.append(str(tis_stub))
-        if name in ('CoreData', 'AppKit', 'Photos', 'Cinematic', 'SystemConfiguration', 'CoreFoundation', 'IOKit', 'LocalAuthentication', 'CoreBluetooth', 'IOBluetooth', 'CoreMIDI', 'CryptoTokenKit'):
+        if name in ('CoreData', 'AppKit', 'Photos', 'Cinematic', 'SystemConfiguration', 'Network', 'CoreFoundation', 'IOKit', 'LocalAuthentication', 'CoreBluetooth', 'IOBluetooth', 'CoreMIDI', 'CryptoTokenKit'):
             compile_flags += ['-I', str(build/'dispatch-source')]
             link_flags.append(str(system.parent/'system/libdispatch.dylib'))
         if name == 'MultipeerConnectivity':
@@ -751,6 +755,8 @@ def build_frameworks(root, build, compile_file, run, linker, system, objc_runtim
                     options += ['-I', str(objc_headers)]
                 if (name, file) in (('CoreAudio', 'AudioListener.c'), ('AudioToolbox', 'AUListener.c')):
                     options += ['-I', str(build/'dispatch-source'), '-I', str(build/'dispatch-source/src/BlocksRuntime'), '-fblocks']
+                if name == 'Network' and file.endswith('.c'):
+                    options += ['-I', str(build/'dispatch-source'), '-fblocks']
                 if name == 'CoreServices' and file == 'UnicodeUtilities.c':
                     options += ['-DU_DISABLE_RENAMING=1',
                                 '-I', str(build/'icu-source/icuSources/common'),

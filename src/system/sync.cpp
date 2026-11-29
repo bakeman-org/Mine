@@ -207,7 +207,11 @@ int host_mutex_init_protocol(void *object, int type, int protocol) {
     try {
         MutexShard &shard = mutex_shards[registry_index(object)];
         std::lock_guard lock(shard.mutex);
-        return initialize_mutex_locked(shard, object, type, protocol);
+        int result = initialize_mutex_locked(shard, object, type, protocol);
+        if (std::getenv("MINE_TRACE_SYNC"))
+            std::fprintf(stderr, "mine: pthread_mutex_init(%p, type=%d, protocol=%d) result %d\n",
+                         object, type, protocol, result);
+        return result;
     } catch (const std::bad_alloc &) {
         return 12;
     }
@@ -490,16 +494,25 @@ int host_rwlock(int operation, void *object) {
                     return 22;
                 record = std::make_shared<ReadWriteLock>();
                 int error = pthread_rwlock_init(&record->native, nullptr);
-                if (error)
+                if (error) {
+                    if (!operation && std::getenv("MINE_TRACE_SYNC"))
+                        std::fprintf(stderr, "mine: pthread_rwlock_init(%p) error %d\n", object, error);
                     return darwin_errno(error);
+                }
                 record->initialized = true;
                 shard.objects.emplace(object, record);
                 mark(object, rwlock_signature);
-                if (!operation)
+                if (!operation) {
+                    if (std::getenv("MINE_TRACE_SYNC"))
+                        std::fprintf(stderr, "mine: pthread_rwlock_init(%p) result 0\n", object);
                     return 0;
+                }
             } else {
-                if (!operation)
+                if (!operation) {
+                    if (std::getenv("MINE_TRACE_SYNC"))
+                        std::fprintf(stderr, "mine: pthread_rwlock_init(%p) error 16 (already initialized)\n", object);
                     return 16;
+                }
                 if (signature(object) != rwlock_signature)
                     return 22;
                 record = found->second;

@@ -5189,6 +5189,10 @@ Cpu::HostCall Cpu::hostCall(std::string_view name) {
             auto *path = optionalString(cpu, s.x[1]);
             s.x[0] = withDarwinErrno(cpu, [&] { return guest_unlinkat(int(s.x[0]), path, int(s.x[2])); });
         }},
+        {"_mine_host_arm64_fchdir", [](Cpu &cpu, State &s) {
+            const int fd = int32_t(s.x[0]);
+            s.x[0] = withDarwinErrno(cpu, [&] { return ::fchdir(fd); });
+        }},
         {"_mine_host_arm64_chdir", [](Cpu &cpu, State &s) {
             auto *path = optionalString(cpu, s.x[0]);
             s.x[0] = withDarwinErrno(cpu, [&] { return guest_chdir(path); });

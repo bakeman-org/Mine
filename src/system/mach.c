@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 #include <mach/mach.h>
 #include <mach/vm_param.h>
+#include <unistd.h>
 #include "mach_error.inc"
 
 mach_port_t mach_task_self_ = 0x101;
@@ -255,4 +256,16 @@ kern_return_t thread_policy_get(thread_act_t thread, thread_policy_flavor_t flav
                                 thread_policy_t policy, mach_msg_type_number_t *count,
                                 boolean_t *get_default) {
     return mine_host_thread_policy_get(thread, flavor, policy, count, get_default);
+}
+
+/* Task name lookup over guest-visible PIDs only: a real task name port is
+ * only meaningful for the calling process itself in this runtime. */
+kern_return_t task_name_for_pid(mach_port_t target, pid_t pid, mach_port_t *name) {
+    (void)target;
+    if (!name) return KERN_INVALID_ARGUMENT;
+    if (pid == getpid() || pid == -1 || pid == 0) {
+        *name = mach_task_self();
+        return KERN_SUCCESS;
+    }
+    return KERN_FAILURE;
 }

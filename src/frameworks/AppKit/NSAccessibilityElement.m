@@ -208,3 +208,9 @@ COPY_PROPERTY(AccessibilityHelp,accessibilityHelp,_help)
 - (NSArray*)accessibilityChildren {return self.contentView?@[self.contentView]:@[];}
 - (NSRect)accessibilityFrame {return self.frame;}
 @end
+NSString *NSAccessibilityRoleDescriptionForUIElement(id element) {
+    if (!element) return nil;
+    if ([element respondsToSelector:@selector(accessibilityRoleDescription)])
+        return [element accessibilityRoleDescription];
+    return NSAccessibilityRoleDescription([element accessibilityRole], [element accessibilitySubrole]);
+}

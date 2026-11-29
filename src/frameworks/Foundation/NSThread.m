@@ -185,6 +185,7 @@ static void launchCall(struct MineThreadCall *call) {
     call->block = Block_copy(block);
     launchCall(call);
 }
++ (NSArray *)callStackSymbols { return @[]; }
 + (void)sleepForTimeInterval:(double)seconds {
     while (seconds > 0) {
         double portion = seconds < 86400.0 ? seconds : 86400.0;

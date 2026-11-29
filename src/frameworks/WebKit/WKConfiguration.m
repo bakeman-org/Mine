@@ -5,6 +5,9 @@
 #import <Foundation/NSNotification.h>
 #import <Foundation/NSNull.h>
 
+@implementation WKProcessPool
+@end
+
 static void invalidArgument(NSString *reason) __attribute__((noreturn));
 static void invalidArgument(NSString *reason) {
     @throw [NSException exceptionWithName:NSInvalidArgumentException reason:reason userInfo:nil];
@@ -174,6 +177,7 @@ BOOL mineWKHandlesURLScheme(NSString *scheme) {
 @synthesize preferences = _preferences;
 @synthesize userContentController = _userContentController;
 @synthesize websiteDataStore = _websiteDataStore;
+@synthesize processPool = _processPool;
 
 - (instancetype)init {
     if ((self = [super init]))

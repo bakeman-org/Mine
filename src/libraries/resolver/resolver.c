@@ -3,6 +3,9 @@
 #include <mine/resolver_abi.h>
 #include <pthread.h>
 #include <errno.h>
+#include <stdio.h>
+#include <sys/socket.h>
+#include <sys/time.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -89,6 +92,51 @@ int res_9_getservers(res_9_state state,union res_9_sockaddr_union *set,int capac
     }
     pthread_mutex_unlock(&lock);return count;
 }
+/* DNS name decompression. Compression pointers must move backwards within
+ * the message; the returned length counts only bytes from the original src. */
+int res_9_dn_expand(const unsigned char *message,const unsigned char *end,
+                    const unsigned char *source,char *destination,int capacity) {
+    if(!message||!end||!source||!destination||capacity<1||source>=end){errno=EINVAL;return-1;}
+    const unsigned char *cursor=source;
+    int consumed=0,written=0,jumped=0;
+    for(;;) {
+        if(cursor>=end)return-1;
+        int length=*cursor++;
+        if(!jumped)++consumed;
+        if(!length)break;
+        if(length&0xC0) {
+            if((length&0xC0)!=0xC0||cursor>=end)return-1;
+            int offset=((length&0x3F)<<8)|*cursor++;
+            if(!jumped)++consumed;
+            const unsigned char *target=message+offset;
+            if(target>=cursor||target<message||target>=end)return-1;
+            jumped=1;cursor=target;continue;
+        }
+        if(length>63||cursor+length>end||written+length+1>capacity)return-1;
+        if(!jumped)consumed+=length;
+        memcpy(destination+written,cursor,(size_t)length);
+        written+=length;destination[written++]='.';
+        cursor+=length;
+    }
+    if(written)destination[written-1]='\0';
+    else destination[0]='\0';
+    return consumed;
+}
+int res_9_setservers(res_9_state state,const union res_9_sockaddr_union *set,int count) {
+    if(!state||count<0||count>MAXNS||(count&&!set)){errno=EINVAL;return -1;}
+    pthread_mutex_lock(&lock);
+    struct OwnedResolver *entry=*find(state);
+    if(!entry){pthread_mutex_unlock(&lock);errno=EINVAL;return -1;}
+    for(int i=0;i<count;++i)entry->servers[i]=set[i];
+    state->nscount=count;
+    for(int i=0;i<MAXNS;++i) {
+        if(i<count&&entry->servers[i].sin.sin_family==AF_INET)state->nsaddr_list[i]=entry->servers[i].sin;
+        else memset(&state->nsaddr_list[i],0,sizeof(state->nsaddr_list[i]));
+    }
+    if(entry->owner->_u._ext.nscount)entry->owner->_u._ext.nscount=(unsigned short)count;
+    pthread_mutex_unlock(&lock);
+    return 0;
+}
 void res_9_ndestroy(res_9_state state) {
     if(!state)return;
     pthread_mutex_lock(&lock);
@@ -111,3 +159,110 @@ int res_ninit(res_9_state state) { return res_9_ninit(state); }
 int __res_ninit(res_9_state state) { return res_9_ninit(state); }
 void res_nclose(res_9_state state) { res_9_ndestroy(state); }
 void __res_nclose(res_9_state state) { res_9_ndestroy(state); }
+
+#define QUERY 0
+#define C_IN 1
+static unsigned short nextId(res_9_state state) {
+    pthread_mutex_lock(&lock);
+    unsigned short id=++state->id;
+    pthread_mutex_unlock(&lock);
+    return id;
+}
+static int put16(unsigned char *buffer,int position,unsigned value) {
+    if(position<0||position+2>65535)return -1;
+    buffer[position]=(unsigned char)(value>>8);buffer[position+1]=(unsigned char)value;return position+2;
+}
+static int encodeName(const char *name,unsigned char *buffer,int position,int limit) {
+    if(!name||!*name)return -1;
+    const unsigned char *cursor=(const unsigned char *)name;
+    while(*cursor) {
+        const unsigned char *start=cursor;
+        while(*cursor&&*cursor!='.')++cursor;
+        size_t length=(size_t)(cursor-start);
+        if(!length||length>63||position+1+(int)length>=limit)return -1;
+        buffer[position++]=(unsigned char)length;
+        memcpy(buffer+position,start,length);position+=(int)length;
+        if(*cursor=='.')++cursor;
+    }
+    if(position+1>=limit)return -1;
+    buffer[position++]=0;return position;
+}
+int res_9_nmkquery(res_9_state state,int op,int class,const char *dname,
+                   int type,const unsigned char *data,int datalen,unsigned char *buffer,int buflen) {
+    if(!state||!dname||!buffer||buflen<12||datalen<0){errno=EINVAL;return -1;}
+    memset(buffer,0,(size_t)buflen);
+    int at=put16(buffer,0,nextId(state));
+    if(at<0)return -1;
+    put16(buffer,2,(unsigned)(QUERY<<11)|((state->options&RES_RECURSE)?0x100u:0x100u));
+    at=encodeName(dname,buffer,12,buflen);
+    if(at<0){errno=EINVAL;return -1;}
+    at=put16(buffer,at,(unsigned)type);
+    at=put16(buffer,at,(unsigned)class);
+    put16(buffer,4,1);
+    if(data&&datalen>0&&at+datalen<=buflen){memcpy(buffer+at,data,(size_t)datalen);at+=datalen;put16(buffer,6,(unsigned)datalen);}
+    return at;
+}
+int res_9_mkquery(int op,const char *dname,int class,int type,
+                  const unsigned char *data,int datalen,const unsigned char *newrr,
+                  unsigned char *buffer,int buflen) {
+    (void)newrr;
+    struct __res_9_state initial={.id=(unsigned short)getpid(),.options=RES_INIT|RES_RECURSE};
+    return res_9_nmkquery(&initial,op,class,dname,type,data,datalen,buffer,buflen);
+}
+int res_9_nsend(res_9_state state,const unsigned char *message,int length,unsigned char *answer,int capacity) {
+    if(!state||!message||!answer||length<12||length>65535||capacity<12){errno=EINVAL;return -1;}
+    union res_9_sockaddr_union servers[MAXNS];
+    int count=res_9_getservers(state,servers,MAXNS);
+    if(count<0)return -1;
+    int timeout=state->retrans>0?state->retrans:5;
+    int attempts=state->retry>0?state->retry:2;
+    int result=-1;
+    for(int attempt=0;attempt<attempts;++attempt) {
+        for(int index=0;index<count;++index) {
+            struct sockaddr_in *address=servers[index].sin.sin_family==AF_INET?&servers[index].sin:NULL;
+            if(!address)continue;
+            int fd=socket(AF_INET,SOCK_DGRAM,0);
+            if(fd<0)return -1;
+            struct timeval limit={.tv_sec=timeout};
+            setsockopt(fd,SOL_SOCKET,SO_RCVTIMEO,&limit,sizeof(limit));
+            setsockopt(fd,SOL_SOCKET,SO_SNDTIMEO,&limit,sizeof(limit));
+            if(sendto(fd,message,(size_t)length,0,(struct sockaddr *)address,sizeof(*address))==length) {
+                ssize_t received=recvfrom(fd,answer,(size_t)capacity,0,NULL,NULL);
+                if(received>=12 && !memcmp(message,answer,2)) result=(int)received;
+            }
+            close(fd);
+            if(result>=0) {state->res_h_errno=0;return result;}
+        }
+    }
+    state->res_h_errno=3;
+    errno=ETIMEDOUT;
+    return -1;
+}
+int res_9_nquery(res_9_state state,const char *name,int class,int type,unsigned char *answer,int capacity) {
+    unsigned char query[65535];
+    int length=res_9_nmkquery(state,QUERY,class,name,type,NULL,0,query,sizeof(query));
+    if(length<0)return -1;
+    return res_9_nsend(state,query,length,answer,capacity);
+}
+int res_9_nquerydomain(res_9_state state,const char *name,const char *domain,
+                       int class,int type,unsigned char *answer,int capacity) {
+    if(domain&&*domain) {
+        size_t length=strlen(name)+strlen(domain)+2;
+        char *full=malloc(length);
+        if(!full){errno=ENOMEM;return -1;}
+        snprintf(full,length,"%s.%s",name,domain);
+        int result=res_9_nquery(state,full,class,type,answer,capacity);
+        free(full);
+        return result;
+    }
+    return res_9_nquery(state,name,class,type,answer,capacity);
+}
+int res_9_nsearch(res_9_state state,const char *name,int class,int type,unsigned char *answer,int capacity) {
+    if(!state||!name){errno=EINVAL;return -1;}
+    if(strchr(name,'.'))return res_9_nquery(state,name,class,type,answer,capacity);
+    for(int i=0;i<7&&state->dnsrch[i];++i) {
+        int result=res_9_nquerydomain(state,name,state->dnsrch[i],class,type,answer,capacity);
+        if(result>=0)return result;
+    }
+    return res_9_nquery(state,name,class,type,answer,capacity);
+}

@@ -360,3 +360,40 @@ const CFStringRef kSecGuestAttributePid = CFSTR("pid");
 const CFStringRef kSecCFErrorResourceMissing = CFSTR("SecCSResourceMissing");
 const CFStringRef kSecCFErrorResourceAltered = CFSTR("SecCSResourceAltered");
 const CFStringRef kSecCodeInfoCertificates = CFSTR("certificates");
+
+CFStringRef SecTaskCopySigningIdentifier(SecTaskRef reference, CFErrorRef *error) {
+    if (error) *error = NULL;
+    MineSecurityTask *task = (id)reference;
+    if (!task || ![task isKindOfClass:MineSecurityTask.class] || !task->signingInfo)
+        return NULL;
+    CFStringRef identifier = (CFStringRef)CFDictionaryGetValue(task->signingInfo, kSecCodeInfoIdentifier);
+    return identifier ? (CFStringRef)CFRetain(identifier) : NULL;
+}
+
+OSStatus SecTaskGetCodeSignStatus(SecTaskRef reference) {
+    MineSecurityTask *task = (id)reference;
+    if (!task || ![task isKindOfClass:MineSecurityTask.class])
+        return errSecCSInvalidObjectRef;
+    return task->status;
+}
+
+OSStatus SecCodeCopyStaticCode(SecCodeRef code, SecCSFlags flags, SecStaticCodeRef *out) {
+    (void)flags;
+    if (!out) return errSecParam;
+    if (![(id)code isKindOfClass:MineStaticCode.class]) return errSecCSInvalidObjectRef;
+    CFRetain(code);
+    *out = (SecStaticCodeRef)code;
+    return errSecSuccess;
+}
+
+OSStatus SecCodeCopyGuestWithAttributes(CFDictionaryRef attributes, SecCSFlags flags, SecCodeRef *out) {
+    (void)attributes; (void)flags;
+    if (out) *out = NULL;
+    return errSecCSNoSuchCode;
+}
+
+OSStatus SecCodeCopyDesignatedRequirement(SecStaticCodeRef code, SecCSFlags flags, SecRequirementRef *out) {
+    (void)code; (void)flags;
+    if (out) *out = NULL;
+    return errSecCSNotSupported;
+}

@@ -9,6 +9,8 @@ extern "C" {
 CFTypeID SecTaskGetTypeID(void);
 SecTaskRef SecTaskCreateFromSelf(CFAllocatorRef allocator);
 CFTypeRef SecTaskCopyValueForEntitlement(SecTaskRef task, CFStringRef entitlement, CFErrorRef *error);
+CFStringRef SecTaskCopySigningIdentifier(SecTaskRef task, CFErrorRef *error);
+OSStatus SecTaskGetCodeSignStatus(SecTaskRef task);
 #ifdef __cplusplus
 }
 #endif

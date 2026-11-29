@@ -3,6 +3,8 @@
  */
 #import <Foundation/Foundation.h>
 #import <CoreServices/Files.h>
+#import <CoreServices/Resources.h>
+#import <CoreServices/CarbonLegacy.h>
 #import <DiskArbitration/DiskArbitration.h>
 #include <sys/stat.h>
 #include <sys/mount.h>
@@ -207,6 +209,69 @@ OSErr FSResolveAliasFile(FSRef *reference,Boolean resolveChains,Boolean *targetI
             aliased=YES;
         }
     }
+}
+// Alias records are process-local handles over the path of the target FSRef.
+// Growl's registration path (FSNewAlias -> handle bytes -> PtrToHand ->
+// FSCopyAliasInfo) round-trips inside this process only.
+static const uint32_t aliasSignature=0x4D494E41; // 'MINA'
+typedef struct { uint32_t magic;uint32_t length;char path[]; } MineAliasRecord;
+OSErr FSNewAlias(const FSRef *fromFile,const FSRef *targetFile,AliasHandle *alias) {
+    (void)fromFile;
+    if (!alias)return paramErr;
+    *alias=NULL;
+    if (!targetFile)return paramErr;
+    char path[PATH_MAX];
+    OSStatus status=FSRefMakePath(targetFile,(UInt8 *)path,sizeof(path));
+    if (status)return (OSErr)status;
+    size_t length=strlen(path);
+    Handle handle=NewHandle((Size)(sizeof(MineAliasRecord)+length));
+    if (!handle)return memFullErr;
+    MineAliasRecord *record=(MineAliasRecord *)*handle;
+    record->magic=aliasSignature;
+    record->length=(uint32_t)length;
+    memcpy(record->path,path,length);
+    *alias=(AliasHandle)handle;
+    return noErr;
+}
+OSStatus FSCopyAliasInfo(AliasHandle alias,CFStringRef *targetName,CFStringRef *volumeName,
+                         CFStringRef *pathString,Boolean *wasChanged,CFURLRef *targetURL) {
+    if (targetName)*targetName=NULL;
+    if (volumeName)*volumeName=NULL;
+    if (pathString)*pathString=NULL;
+    if (wasChanged)*wasChanged=0;
+    if (targetURL)*targetURL=NULL;
+    if (!alias)return paramErr;
+    Size size=GetHandleSize((Handle)alias);
+    MineAliasRecord *record=(MineAliasRecord *)*alias;
+    if (size<(Size)sizeof(MineAliasRecord)||record->magic!=aliasSignature||
+        (Size)(sizeof(MineAliasRecord)+record->length)>size)return paramErr;
+    char path[PATH_MAX];
+    if (record->length>=sizeof(path))return bdNamErr;
+    memcpy(path,record->path,record->length);
+    path[record->length]=0;
+    CFStringRef full=CFStringCreateWithCString(NULL,path,kCFStringEncodingUTF8);
+    if (!full)return memFullErr;
+    if (targetName) {
+        const char *leaf=strrchr(path,'/');
+        CFStringRef name=CFStringCreateWithCString(NULL,leaf&&leaf[1]?leaf+1:path,kCFStringEncodingUTF8);
+        if (!name){CFRelease(full);return memFullErr;}
+        *targetName=name;
+    }
+    if (pathString)*pathString=full;
+    else CFRelease(full);
+    if (targetURL) {
+        *targetURL=CFURLCreateWithFileSystemPath(NULL,full,kCFURLPOSIXPathStyle,false);
+        if (!*targetURL)return memFullErr;
+    }
+    return noErr;
+}
+OSErr PtrToHand(const void *source,Handle *destination,Size size) {
+    if (!source||!destination||size<0)return paramErr;
+    Handle handle=NewHandle(size);
+    if (!handle)return memFullErr;
+    if (size)memcpy(*handle,source,(size_t)size);
+    *destination=handle;
+    return noErr;
 }
 static const FSCatalogInfoBitmap catalogFields=kFSCatInfoVolume|kFSCatInfoNodeFlags;
 static void setNodeFlags(FSCatalogInfo *out,const struct stat *info) {

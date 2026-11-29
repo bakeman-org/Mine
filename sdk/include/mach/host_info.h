@@ -37,3 +37,13 @@ typedef struct host_load_info { integer_t avenrun[3], mach_factor[3]; } host_loa
 #define HOST_VM_INFO_REV0_COUNT (offsetof(vm_statistics_data_t, purgeable_count) / sizeof(integer_t))
 #define HOST_CPU_LOAD_INFO_COUNT (sizeof(host_cpu_load_info_data_t) / sizeof(integer_t))
 #define HOST_LOAD_INFO_COUNT (sizeof(host_load_info_data_t) / sizeof(integer_t))
+enum { PROCESSOR_BASIC_INFO=1, PROCESSOR_CPU_LOAD_INFO=2 };
+typedef integer_t *processor_info_t, *processor_info_array_t;
+typedef struct processor_basic_info {
+    integer_t running, num_processors;
+} processor_basic_info_data_t, *processor_basic_info_t;
+typedef struct processor_cpu_load_info {
+    natural_t cpu_ticks[CPU_STATE_MAX];
+} processor_cpu_load_info_data_t, *processor_cpu_load_info_t;
+#define PROCESSOR_BASIC_INFO_COUNT ((mach_msg_type_number_t)(sizeof(processor_basic_info_data_t) / sizeof(integer_t)))
+#define PROCESSOR_CPU_LOAD_INFO_COUNT ((mach_msg_type_number_t)(sizeof(processor_cpu_load_info_data_t) / sizeof(integer_t)))

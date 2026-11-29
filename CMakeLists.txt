@@ -93,7 +93,7 @@ add_library(mine_core STATIC src/loader/macho.cpp src/loader/loader.cpp src/load
   src/bridge/locale.cpp src/bridge/characters.cpp src/bridge/multibyte.cpp src/bridge/filesystem.cpp src/bridge/sockets.cpp src/bridge/network_interfaces.cpp src/bridge/network_state.cpp src/bridge/wifi.cpp src/bridge/ifaddrs.cpp src/bridge/kernel_identity.cpp src/bridge/glob.cpp
   src/bridge/streams.cpp src/bridge/calendar.cpp src/bridge/catalog.cpp src/bridge/catalog_search.cpp src/bridge/allocation.cpp src/bridge/vm.cpp
   src/bridge/process.cpp src/bridge/spawn.cpp src/bridge/task.cpp src/bridge/mach_statistics.cpp src/bridge/guest_target.cpp src/bridge/accounts.cpp src/bridge/diagnostics.cpp src/bridge/signals.cpp src/bridge/dispatch_backend.cpp src/bridge/dispatch_proc.cpp src/bridge/dispatch_resource.cpp
-  src/bridge/kqueue.cpp
+  src/bridge/kqueue.cpp src/bridge/sysvipc.cpp
   src/system/sync.cpp src/system/threads.cpp src/platform/wayland.cpp src/platform/fonts.cpp src/platform/http.cpp src/platform/pdf_bridge.cpp src/platform/web_frame.cpp src/platform/sound.cpp src/platform/app_discovery.cpp src/platform/xar.cpp
   src/platform/distributed.cpp src/platform/netservice.cpp src/platform/displays.cpp src/platform/status_bridge.cpp src/platform/pasteboard.cpp src/platform/workspace.cpp src/platform/xml.cpp src/platform/iokit.cpp src/platform/power.cpp src/platform/opengl.cpp src/platform/hypervisor_kvm.cpp "${MINE_CLIP_HEADER}" "${MINE_CLIP_CODE}" "${MINE_OUTPUT_HEADER}" "${MINE_OUTPUT_CODE}" "${MINE_XDG_HEADER}" "${MINE_XDG_CODE}")
 target_include_directories(mine_core PUBLIC src/loader)
@@ -632,7 +632,7 @@ add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/guest.stamp"
   # build_guest.py writes guest.stamp itself, backdated to the build start, so a
   # source edited while the build ran stays newer than the stamp. Touching it
   # here would undo that and let a concurrent edit be skipped on the next run.
-  DEPENDS third_party/stb-image/stb_image.h third_party/stb-image/stb_image_write.h third_party/recipes/stb-image.json third_party/recipes/stb-image-write.json src/runtime/xar/xar.c src/runtime/iconv/iconv.c src/runtime/iconv/iconv.c src/libraries/resolver/resolver.c src/frameworks/CoreFoundation/exports.list src/frameworks/CoreServices/exports.list src/frameworks/DiskArbitration/exports.list src/frameworks/ImageIO/exports.list src/system/pthread_attr.h ${GUEST_INPUTS} ${UNWIND_INPUTS} ${CXX_INPUTS} ${C_SUPPORT_INPUTS} ${BLOCKS_INPUTS} ${DISPATCH_INPUTS} ${OBJC_INPUTS} ${MATH_INPUTS} ${ICU_INPUTS}
+  DEPENDS third_party/stb-image/stb_image.h third_party/stb-image/stb_image_write.h third_party/recipes/stb-image.json third_party/recipes/stb-image-write.json src/runtime/xar/xar.c src/runtime/iconv/iconv.c src/runtime/iconv/iconv.c src/libraries/resolver/resolver.c src/libraries/aprutil/base64.c src/libraries/ncurses/setupterm.c src/frameworks/CoreFoundation/exports.list src/frameworks/CoreServices/exports.list src/frameworks/DiskArbitration/exports.list src/frameworks/ImageIO/exports.list src/system/pthread_attr.h ${GUEST_INPUTS} ${UNWIND_INPUTS} ${CXX_INPUTS} ${C_SUPPORT_INPUTS} ${BLOCKS_INPUTS} ${DISPATCH_INPUTS} ${OBJC_INPUTS} ${MATH_INPUTS} ${ICU_INPUTS}
     "${MINE_APPLE_LIBC_SOURCE}/gen/errlst.c"
     "${MINE_APPLE_LIBC_SOURCE}/stdlib/FreeBSD/getopt.c"
     "${MINE_APPLE_LIBC_SOURCE}/stdlib/FreeBSD/getopt_long.c"

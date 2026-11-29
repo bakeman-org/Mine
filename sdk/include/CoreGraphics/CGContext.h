@@ -9,6 +9,7 @@ typedef struct CGContext *CGContextRef;
 #include <CoreGraphics/CGImage.h>
 #include <CoreGraphics/CGPath.h>
 #include <CoreGraphics/CGFont.h>
+#include <CoreGraphics/CGResources.h>
 #include <stddef.h>
 typedef int32_t CGBlendMode;
 enum {
@@ -82,6 +83,12 @@ void CGContextSetFont(CGContextRef,CGFontRef);
 void CGContextSetFontSize(CGContextRef,CGFloat);
 void CGContextSelectFont(CGContextRef,const char *,CGFloat,CGTextEncoding);
 void CGContextShowTextAtPoint(CGContextRef,CGFloat,CGFloat,const char *,size_t);
+void CGContextBeginPage(CGContextRef,CFDictionaryRef);
+void CGContextEndPage(CGContextRef);
+CGRect CGContextConvertRectToDeviceSpace(CGContextRef,CGRect);
+CGContextRef CGPDFContextCreate(CGDataProviderRef,const CGRect *,CFDictionaryRef);
+CGContextRef CGPDFContextCreateWithConsumer(CGDataConsumerRef,const CGRect *,CFDictionaryRef);
+void CGPDFContextClose(CGContextRef);
 void CGContextShowGlyphsAtPositions(CGContextRef,const CGGlyph *,const CGPoint *,size_t);
 void CGContextShowGlyphsWithAdvances(CGContextRef,const CGGlyph *,const CGSize *,size_t);
 void CGContextClip(CGContextRef);

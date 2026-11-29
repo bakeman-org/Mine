@@ -630,3 +630,36 @@ uint32_t IOSurfaceGetSeed(IOSurfaceRef ref) {
     return self;
 }
 @end
+
+#include <pthread.h>
+static pthread_mutex_t mine_port_lock = PTHREAD_MUTEX_INITIALIZER;
+static NSMutableArray *mine_port_registry;
+static uint32_t mine_port_next = 0x10000;
+static NSString *const mine_port_entry_token = @"minePortToken";
+static NSString *const mine_port_entry_surface = @"minePortSurface";
+
+mach_port_t IOSurfaceCreateMachPort(IOSurfaceRef buffer, CFDictionaryRef properties) {
+    (void)properties;
+    if (!isSurface(buffer)) return 0;
+    pthread_mutex_lock(&mine_port_lock);
+    if (!mine_port_registry) mine_port_registry = [NSMutableArray new];
+    if (mine_port_next < 0x10000) mine_port_next = 0x10000;
+    uint32_t token = mine_port_next++;
+    [mine_port_registry addObject:@{mine_port_entry_token : @(token), mine_port_entry_surface : (id)buffer}];
+    pthread_mutex_unlock(&mine_port_lock);
+    CFRetain(buffer);
+    return (mach_port_t)token;
+}
+
+IOSurfaceRef IOSurfaceLookupFromMachPort(mach_port_t port) {
+    pthread_mutex_lock(&mine_port_lock);
+    IOSurfaceRef result = NULL;
+    for (NSDictionary *entry in mine_port_registry) {
+        if ([entry[mine_port_entry_token] unsignedIntValue] == (uint32_t)port) {
+            result = (IOSurfaceRef)CFRetain(entry[mine_port_entry_surface]);
+            break;
+        }
+    }
+    pthread_mutex_unlock(&mine_port_lock);
+    return result;
+}

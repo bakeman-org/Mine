@@ -28,6 +28,15 @@ extern int mine_host_file_flock(int, int);
 _Static_assert(sizeof(struct flock)==24 && offsetof(struct flock,l_pid)==16 && offsetof(struct flock,l_type)==20,"Darwin record-lock ABI");
 int flock(int fd,int operation){return mine_host_file_flock(fd,operation);}
 extern int mine_host_statat(int, const char *, struct stat *, int);
+typedef int key_t;
+// System V IPC keys derive from the file identity. No host IPC is involved;
+// the value only has to be stable per path and id, following the classic
+// dev(8)/inode(16)/id(8) layout used on Darwin.
+key_t ftok(const char *path, int id) {
+    struct stat info;
+    if (!path || mine_host_statat(AT_FDCWD, path, &info, 0)) return (key_t)-1;
+    return (key_t)(((unsigned)(id & 0xff) << 24) | ((info.st_dev & 0xff) << 16) | (info.st_ino & 0xffff));
+}
 extern int mine_host_statvfs(const char *, int, struct statvfs *);
 extern DIR *mine_host_opendir(const char *, int);
 extern struct dirent *mine_host_readdir(DIR *);
@@ -40,6 +49,9 @@ extern ssize_t mine_host_pwrite(int, const void *, size_t, off_t);
 extern int mine_host_access(const char *, int);
 extern int mine_host_unlinkat(int, const char *, int);
 extern int mine_host_chdir(const char *);
+extern int mine_host_fchdir(int);
+extern int mine_host_shm_open(const char *, int, unsigned);
+extern int mine_host_shm_unlink(const char *);
 extern int mine_host_chown(const char *, uid_t, gid_t);
 extern int mine_host_fchown(int, uid_t, gid_t);
 extern char *mine_host_getcwd(char *, size_t);
@@ -150,6 +162,10 @@ int creat(const char *path, mode_t mode) {
 int chown(const char *path, uid_t uid, gid_t gid) {
     return mine_host_chown(path, uid, gid);
 }
+extern int mine_host_lchown(const char *, uid_t, gid_t);
+int lchown(const char *path, uid_t uid, gid_t gid) {
+    return mine_host_lchown(path, uid, gid);
+}
 int fchown(int fd,uid_t uid,gid_t gid){return mine_host_fchown(fd,uid,gid);}
 int pipe(int descriptors[2]) { return mine_host_pipe(descriptors); }
 int stat(const char *path, struct stat *out) {
@@ -251,6 +267,15 @@ int unlinkat(int fd, const char *path, int flags) {
 }
 int chdir(const char *path) {
     return mine_host_chdir(path);
+}
+int fchdir(int fd) {
+    return mine_host_fchdir(fd);
+}
+int shm_open(const char *name, int flags, mode_t mode) {
+    return mine_host_shm_open(name, flags, mode);
+}
+int shm_unlink(const char *name) {
+    return mine_host_shm_unlink(name);
 }
 char *getcwd(char *buffer, size_t size) {
     return mine_host_getcwd(buffer, size);
@@ -372,4 +397,8 @@ int poll(struct pollfd *fds, nfds_t count, int timeout) {
     int result = mine_host_poll(fds, count, timeout);
     pthread_testcancel();
     return result;
+}
+extern int mine_host_ttyname_r(int, char *, size_t);
+int ttyname_r(int fd, char *buffer, size_t size) {
+    return mine_host_ttyname_r(fd, buffer, size);
 }

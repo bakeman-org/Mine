@@ -100,6 +100,14 @@ gid_t getegid(void) {
 int setgid(gid_t gid) {
     return mine_host_setgid(gid);
 }
+extern int mine_host_seteuid(uid_t);
+extern int mine_host_setegid(gid_t);
+int seteuid(uid_t euid) {
+    return mine_host_seteuid(euid);
+}
+int setegid(gid_t egid) {
+    return mine_host_setegid(egid);
+}
 int getgroups(int count, gid_t *groups) {
     return mine_host_getgroups(count, groups);
 }

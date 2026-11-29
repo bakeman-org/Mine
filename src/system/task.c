@@ -40,3 +40,7 @@ uint64_t mine_task_physical_memory(void) {
 size_t mine_task_environment(char *out, size_t cap) {
     return mine_host_task_environment(out, cap);
 }
+
+pid_t wait(int *status) {
+    return waitpid(-1,status,0);
+}

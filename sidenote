@@ -1,0 +1,29 @@
+# Mine Usage Examples
+
+## Run a macOS app
+```bash
+./build/bin/mine run --runtime build/runtime/ Applications/Mahz.app
+./build/bin/mine run --runtime build/runtime/ Applications/iterm2/Applications/MacPorts/iTerm2.app
+```
+
+## Run from DMG (auto-mounts)
+```bash
+./build/bin/mine run --runtime build/runtime/ my-app.dmg
+./build/bin/mine run --verbose --runtime build/runtime/ shotcut-macos.dmg
+```
+
+## Inspect an app or DMG
+```bash
+./build/bin/mine inspect Applications/MyApp.app
+./build/bin/mine inspect my-app.dmg
+```
+
+## Run with exception tracing
+```bash
+MINE_TRACE_EXCEPTIONS=1 ./build/bin/mine run --runtime build/runtime/ app.app
+```
+
+## Help
+```bash
+./build/bin/mine --help
+```

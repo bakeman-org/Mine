@@ -125,8 +125,11 @@ void ensure_guest_arena() {
     bool forced = enabled && !std::strcmp(enabled, "1");
     // Contiguous PROT_NONE claim. Native mmap(nullptr) cannot fill it.
     static constexpr uintptr_t darwin_commpage = 0x00007fffffe00000ull;
-    static constexpr uintptr_t sizes[] = {uintptr_t(64) << 30, uintptr_t(32) << 30,
-                                          uintptr_t(16) << 30, uintptr_t(8) << 30};
+    // 1TB covers the V8 sandbox reservation Electron performs at startup.
+    static constexpr uintptr_t sizes[] = {uintptr_t(1) << 40, uintptr_t(512) << 30,
+                                          uintptr_t(128) << 30, uintptr_t(64) << 30,
+                                          uintptr_t(32) << 30, uintptr_t(16) << 30,
+                                          uintptr_t(8) << 30};
     static constexpr uintptr_t hints[] = {0x0000200000000000ull, 0x0000100000000000ull, 0};
     for (uintptr_t bytes : sizes) {
         for (uintptr_t hint : hints) {
@@ -1102,6 +1105,12 @@ kern_return_t make_memory_entry(task_t task, uint64_t *size, uint64_t offset, vm
         return KERN_RESOURCE_SHORTAGE;
     }
 }
+void trace_vm_result(const char *operation, uintptr_t address, uintptr_t size, kern_return_t result) {
+    if (!std::getenv("MINE_TRACE_MMAP") || (size < (uintptr_t(1) << 30) && !result))
+        return;
+    std::fprintf(stderr, "mine: VM %s address=%#llx size=%#llx result=%d\n", operation,
+                 (unsigned long long)address, (unsigned long long)size, result);
+}
 kern_return_t map_memory_entry(task_t task, uintptr_t *address, uintptr_t size, uintptr_t mask,
                                int flags, mach_port_t handle, uint64_t offset, boolean_t copy,
                                vm_prot_t current, vm_prot_t maximum, vm_inherit_t inheritance,
@@ -1134,12 +1143,15 @@ kern_return_t map_memory_entry(task_t task, uintptr_t *address, uintptr_t size, 
     auto result = allocate_impl(&target, size, flags, current, false, mask | page, false,
                                 page_size != page_mask+1, entry.get(), offset, copy, maximum, inheritance);
     if (result == KERN_SUCCESS) *address = target;
+    trace_vm_result("map", target, size, result);
     return result;
 }
 kern_return_t allocate_guest_vm(task_t task, vm_address_t *address, vm_size_t size, int flags) {
     if (task != current_task_port)
         return KERN_INVALID_ARGUMENT;
-    return allocate_impl(address, size, flags, VM_PROT_DEFAULT);
+    auto result = allocate_impl(address, size, flags, VM_PROT_DEFAULT);
+    trace_vm_result("allocate", address ? *address : 0, size, result);
+    return result;
 }
 kern_return_t allocate_translated_vm(task_t task, vm_address_t *address, vm_size_t size, int flags) {
     if (task != current_task_port)
@@ -1283,7 +1295,9 @@ kern_return_t deallocate_guest_vm(task_t task, vm_address_t address, vm_size_t s
         return KERN_INVALID_ARGUMENT;
     try {
         std::lock_guard lock(mappings_mutex);
-        return deallocate_locked(start, end);
+        auto result = deallocate_locked(start, end);
+        trace_vm_result("deallocate", address, size, result);
+        return result;
     } catch (const VmFailure &error) {
         return error.code;
     } catch (const std::bad_alloc &) {
@@ -1353,8 +1367,17 @@ static int posix_lock(const void *address, size_t size, int lock) {
     return result;
 }
 static void *posix_map_impl(void *hint, size_t size, int prot, int flags, int fd, int64_t offset, bool translated) {
-    constexpr int shared = 1, private_map = 2, fixed = 0x10, anonymous = 0x1000;
-    auto fail = [](int error) { guest_errno = darwin_errno(error); return MAP_FAILED; };
+    constexpr int shared = 1, private_map = 2, fixed = 0x10, noreserve = 0x40,
+                  anonymous = 0x1000;
+    const bool trace = std::getenv("MINE_TRACE_MMAP");
+    if (trace)
+        std::fprintf(stderr, "mine: V8 mmap hint=%p size=%#zx prot=%#x flags=%#x fd=%#x offset=%#llx\n",
+                     hint, size, prot, flags, unsigned(fd), (unsigned long long)offset);
+    auto fail = [=](int error) {
+        if (trace) std::fprintf(stderr, "mine: V8 mmap failed: %s (%d)\n", std::strerror(error), error);
+        guest_errno = darwin_errno(error);
+        return MAP_FAILED;
+    };
     const uintptr_t alignment_mask = translated ? 16383 : page_mask;
     uintptr_t rounded;
     if (!size || size > UINTPTR_MAX - alignment_mask || (prot & ~VM_PROT_ALL) ||
@@ -1407,24 +1430,51 @@ static void *posix_map_impl(void *hint, size_t size, int prot, int flags, int fd
         TemporaryMap mapping;
         if (guest_arena == GuestArena::Ready) {
             uintptr_t start = 0;
+            bool outside_arena = false;
             if (hint && !(hint_addr & alignment_mask) && inside_guest_arena(hint_addr, rounded) &&
                 !occupied_guest(hint_addr, hint_addr + rounded))
                 start = hint_addr;
-            else
-                start = place_guest_arena(rounded, alignment_mask);
-            if (!start)
-                return fail(ENOMEM);
-            mapped = ::mmap(reinterpret_cast<void *>(start), native_size, native_protection(region), native | MAP_FIXED, fd,
-                            offset);
-            if (mapped == MAP_FAILED)
-                return fail(errno);
-            if (mapped != reinterpret_cast<void *>(start)) {
-                munmap(mapped, rounded);
-                return fail(ENOMEM);
+            else if (hint && !(hint_addr & alignment_mask) &&
+                     (hint_addr < guest_arena_base ||
+                      hint_addr - guest_arena_base >= guest_arena_size)) {
+                // Callers like V8 treat a hint as a requirement and reject any
+                // different address. Honor hints outside the arena with a
+                // NOREPLACE mapping so a free hint lands exactly there.
+                mapped = ::mmap(hint, native_size, native_protection(region),
+                                native | MAP_FIXED_NOREPLACE, fd, offset);
+                if (mapped != MAP_FAILED) {
+                    outside_arena = true;
+                    mapping.address = hint_addr;
+                    mapping.size = rounded;
+                }
             }
-            mapping.address = start;
-            mapping.size = rounded;
-            mapping.in_arena = true;
+            if (!outside_arena) {
+                if (!start)
+                    start = place_guest_arena(rounded, alignment_mask);
+                if (!start) {
+                    if (trace) {
+                        std::fprintf(stderr, "mine: V8 arena base=%#llx size=%#llx mappings=%zu\n",
+                                     (unsigned long long)guest_arena_base,
+                                     (unsigned long long)guest_arena_size, mappings.size());
+                        for (const auto &[at, used] : mappings)
+                            if (used.end > guest_arena_base && at < guest_arena_base + guest_arena_size)
+                                std::fprintf(stderr, "mine: V8 occupied %#llx-%#llx\n",
+                                             (unsigned long long)at, (unsigned long long)used.end);
+                    }
+                    return fail(ENOMEM);
+                }
+                mapped = ::mmap(reinterpret_cast<void *>(start), native_size, native_protection(region), native | MAP_FIXED, fd,
+                                offset);
+                if (mapped == MAP_FAILED)
+                    return fail(errno);
+                if (mapped != reinterpret_cast<void *>(start)) {
+                    munmap(mapped, rounded);
+                    return fail(ENOMEM);
+                }
+                mapping.address = start;
+                mapping.size = rounded;
+                mapping.in_arena = true;
+            }
         } else if (translated) {
             // Reserve an aligned interval before replacing it with the actual
             // file or anonymous mapping. Executable ARM bytes stay non-executable
@@ -1453,6 +1503,7 @@ static void *posix_map_impl(void *hint, size_t size, int prot, int flags, int fd
             commit(next, executable);
         }
         mapping.retained = true;
+        if (trace) std::fprintf(stderr, "mine: V8 mmap mapped=%p\n", mapped);
         return mapped;
     } catch (const std::bad_alloc &) { return fail(ENOMEM); }
       catch (const VmFailure &) { return fail(ENOMEM); }
@@ -1540,6 +1591,9 @@ uintptr_t vm_symbol(const std::string &name) {
     if (name == "_mine_host_vm_purgable_control")
         return reinterpret_cast<uintptr_t>(&control_guest_purgeable);
     if (name == "_mine_host_madvise") return reinterpret_cast<uintptr_t>(&posix_advise);
+    if (name == "_mine_host_posix_madvise")
+        return reinterpret_cast<uintptr_t>(
+            +[](void *address, size_t size, int advice) { return ::posix_madvise(address, size, advice); });
     if (name == "_mine_host_msync") return reinterpret_cast<uintptr_t>(&posix_sync);
     if (name == "_mine_host_mlock") return reinterpret_cast<uintptr_t>(&posix_lock);
     if (name == "_mine_host_mmap") return reinterpret_cast<uintptr_t>(&posix_map);

@@ -942,6 +942,11 @@ static BOOL tracesInputPresentation(void) {
     [_windowsByNumber release];
     [super dealloc];
 }
+- (void)registerServicesMenuSendTypes:(NSArray *)sendTypes returnTypes:(NSArray *)returnTypes
+{
+    (void)sendTypes;
+    (void)returnTypes;
+}
 @end
 /* Carbon applications call this to load Cocoa before creating windows. Mine
  * has no separate Carbon bootstrap, so materialize the shared application and

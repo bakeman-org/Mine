@@ -110,6 +110,7 @@
 #import <AppKit/NSPredicateEditor.h>
 #import <AppKit/NSHapticFeedbackManager.h>
 #import <AppKit/NSTouchBar.h>
+#import <AppKit/NSScrubber.h>
 #import <AppKit/NSFilePromiseProvider.h>
 #import <AppKit/NSFilePromiseReceiver.h>
 #import <AppKit/NSHelpManager.h>

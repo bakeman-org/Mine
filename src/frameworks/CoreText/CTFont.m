@@ -528,6 +528,24 @@ CFArrayRef CTFontManagerCreateFontDescriptorsFromURL(CFURLRef url) {
         NSMutableArray *result=[NSMutableArray array];@try {int n=mine_font_catalog_count(catalog);if(n<0)return NULL;for(int i=0;i<n;i++){MineCTDescriptor *d=descriptorFromCatalog(catalog,i);if(!d)return NULL;[result addObject:d];[d release];}}
         @finally {mine_font_catalog_destroy(catalog);}return (CFArrayRef)[result copy];}
 }
+// Data-backed fonts become descriptors that lazily open the bytes again, so
+// the decoded font file must outlive the descriptors. Each process keeps its
+// own scratch directory under TMPDIR; descriptors hold files from there.
+#include <unistd.h>
+CFArrayRef CTFontManagerCreateFontDescriptorsFromData(CFDataRef data) {
+    @autoreleasepool {
+        if(![(id)data isKindOfClass:NSData.class])return NULL;
+        static NSString *fontCache=nil;
+        if(!fontCache){
+            fontCache=[NSTemporaryDirectory() stringByAppendingFormat:@"mine-fonts-%d",getpid()];
+            if(![[NSFileManager defaultManager] createDirectoryAtPath:fontCache withIntermediateDirectories:YES attributes:nil error:nil])return NULL;
+        }
+        static unsigned sequence=0;
+        NSString *file=[fontCache stringByAppendingFormat:@"font-%u.ttf",++sequence];
+        if(![(NSData *)data writeToFile:file atomically:NO])return NULL;
+        return CTFontManagerCreateFontDescriptorsFromURL((CFURLRef)[NSURL fileURLWithPath:file]);
+    }
+}
 static MineCTDescriptor *descriptorFromFace(uint64_t font,NSDictionary *extra,CGFloat points) {
     struct mine_font_face_info info;if(mine_font_face_info(font,0,&info))return nil;
     NSMutableDictionary *attrs=[NSMutableDictionary dictionaryWithDictionary:extra?:@{}];
@@ -957,3 +975,66 @@ CFDictionaryRef CTFontCopyTraits(CTFontRef ref) {
 
 const CFStringRef kCTFontPriorityAttribute=CFSTR("CTFontPriority");
 const CFStringRef kCTFontManagerRegisteredFontsChangedNotification=CFSTR("CTFontManagerRegisteredFontsChangedNotification");
+const CFStringRef kCTFontVariationAxisNameKey=(CFStringRef)@"CTFontVariationAxisName";
+const CFStringRef kCTFontVariationAxesAttribute=(CFStringRef)@"CTFontVariationAxes";
+CFTypeRef CTFontDescriptorCopyLocalizedAttribute(CTFontDescriptorRef ref,CFStringRef key,CFStringRef *actualLanguage) {
+    if(actualLanguage)*actualLanguage=[[NSLocale preferredLanguages].firstObject retain];
+    return CTFontDescriptorCopyAttribute(ref,key);
+}
+Boolean CTFontDescriptorIsSystemUIFont(CTFontDescriptorRef ref) {
+    @autoreleasepool {MineCTDescriptor *d=descriptorObject(ref);if(!d)return NO;
+        id name=[d->attributes objectForKey:(id)kCTFontNameAttribute];
+        return [name isEqual:@"LastResort"]?[name isEqual:@".AppleSystemUIFont"]:[name isEqual:@".AppleSystemUIFont"];}
+}
+CFArrayRef CTFontCopyVariationAxes(CTFontRef ref) {
+    @autoreleasepool {MineCTFont *font=fontObject(ref);if(!font)return NULL;int n=mine_font_variations(font->native,NULL,0);if(n<=0)return NULL;
+        struct mine_font_variation *axes=calloc(n,sizeof(*axes));if(!axes)return NULL;
+        NSMutableArray *result=[NSMutableArray array];
+        @try {if(mine_font_variations(font->native,axes,n)!=n)return NULL;
+            for(int i=0;i<n;i++){char tag[5]={(char)(axes[i].tag>>24),(char)(axes[i].tag>>16),(char)(axes[i].tag>>8),(char)axes[i].tag,0};
+                [result addObject:@{(id)kCTFontVariationAxisIdentifierKey:@(axes[i].tag),
+                                    (id)kCTFontVariationAxisMinimumValueKey:@(axes[i].value),
+                                    (id)kCTFontVariationAxisMaximumValueKey:@(axes[i].value),
+                                    (id)kCTFontVariationAxisDefaultValueKey:@(axes[i].value),
+                                    (id)kCTFontVariationAxisNameKey:[NSString stringWithUTF8String:tag]}];}}
+        @finally {free(axes);}return (CFArrayRef)[result copy];}
+}
+CFArrayRef _CTFontCopyVariationAxesInternal(CTFontRef ref) { return CTFontCopyVariationAxes(ref); }
+CFCharacterSetRef CTFontCopyCharacterSet(CTFontRef ref) {
+    MineCTFont *font=fontObject(ref);if(!font)return NULL;
+    return (CFCharacterSetRef)CTFontDescriptorCopyAttribute((CTFontDescriptorRef)font->descriptor,kCTFontCharacterSetAttribute);
+}
+CFStringRef CTFontCopyFullName(CTFontRef ref) { return CTFontCopyName(ref,kCTFontFullNameKey); }
+CFIndex CTFontGetGlyphCount(CTFontRef ref) {
+    MineCTFont *font=fontObject(ref);if(!font)return 0;
+    struct mine_font_face_info info;
+    return mine_font_face_info(font->native,0,&info)?0:(CFIndex)info.glyph_count;
+}
+CTFontRef CTFontCreateForStringWithLanguage(CTFontRef ref,CFStringRef text,CFRange range,CFStringRef language,CFDictionaryRef options) {
+    (void)language;(void)options;
+    return CTFontCreateForString(ref,text,range);
+}
+CTFontRef CTFontCreateCopyWithSymbolicTraits(CTFontRef ref,CGFloat size,const CGAffineTransform *matrix,CTFontSymbolicTraits traits,CTFontSymbolicTraits mask) {
+    @autoreleasepool {MineCTFont *font=fontObject(ref);if(!font)return NULL;
+        CTFontDescriptorRef descriptor=(CTFontDescriptorRef)[font->descriptor retain];
+        NSMutableDictionary *attributes=[font->descriptor->attributes mutableCopy];
+        CTFontSymbolicTraits current=CTFontGetSymbolicTraits(ref);
+        CTFontSymbolicTraits merged=(current&~mask)|(traits&mask);
+        NSMutableDictionary *traitDictionary=[NSMutableDictionary dictionary];
+        if([attributes objectForKey:(id)kCTFontTraitsAttribute]&&[attributes[(id)kCTFontTraitsAttribute] isKindOfClass:NSDictionary.class])
+            [traitDictionary addEntriesFromDictionary:attributes[(id)kCTFontTraitsAttribute]];
+        traitDictionary[(id)kCTFontSymbolicTrait]=@(merged);
+        attributes[(id)kCTFontTraitsAttribute]=traitDictionary;
+        MineCTDescriptor *copy=[newDescriptor(attributes,size?:font->points,font->descriptor->index,font->descriptor->hasIndex) autorelease];
+        [attributes release];[descriptor release];
+        return CTFontCreateWithFontDescriptor((CTFontDescriptorRef)copy,size?:font->points,matrix);}
+}
+CTFontCollectionRef CTFontCollectionCreateFromAvailableFonts(CFDictionaryRef options) {
+    return CTFontCollectionCreateWithFontDescriptors((CFArrayRef)@[],options);
+}
+CFArrayRef CTFontCollectionCreateMatchingFontDescriptorsForFamily(CFStringRef family,CFDictionaryRef options) {
+    @autoreleasepool {if(!realString((id)family))return NULL;
+        CTFontDescriptorRef query=CTFontDescriptorCreateWithAttributes((CFDictionaryRef)@{(id)kCTFontFamilyNameAttribute:(NSString *)family});
+        CFArrayRef result=CTFontDescriptorCreateMatchingFontDescriptors(query,NULL);
+        [(id)query release];return result;}
+}

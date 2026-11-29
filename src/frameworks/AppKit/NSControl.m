@@ -11,6 +11,7 @@
     uint64_t _cFlags;
   @private
     id _value;
+    id _representedObject;
     __weak NSView *_control;
     NSFont *_cellFont;
     NSControlSize _cellControlSize;
@@ -21,6 +22,7 @@
     BOOL _hasExplicitActionMask;
     BOOL _sendsActionOnEndEditing;
 }
+@synthesize representedObject = _representedObject;
 - (NSFont *)font {
     if(!_cellFont)_cellFont=[[NSFont systemFontOfSize:0] retain];
     return _cellFont;
@@ -291,6 +293,7 @@ enum { MineCellContinuous = 1u<<23, MineCellDisabled = 1u<<29, MineCellEditable 
 }
 - (void)dealloc {
     [_value release];
+    [_representedObject release];
     [_image release];
     [_cellFont release];
     [_formatter release];
@@ -314,6 +317,7 @@ enum { MineCellContinuous = 1u<<23, MineCellDisabled = 1u<<29, MineCellEditable 
     return c;
 }
 @end
+size_t mine_NSActionCell_controlView_offset __asm__("_OBJC_IVAR_$_NSActionCell._controlView") = 32;
 
 static char cellClassKey;
 @implementation NSControl {

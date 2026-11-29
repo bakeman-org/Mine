@@ -17,5 +17,11 @@
     }
     if(next)*next=index;
 }
+- (CGFloat)baselineOffsetInLayoutManager:(NSLayoutManager *)manager glyphIndex:(NSUInteger)index
+{
+    (void)manager;
+    (void)index;
+    return 0;
+}
 @end
 @implementation NSATSTypesetter @end

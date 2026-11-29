@@ -5,6 +5,7 @@
 #include <IOKit/IOReturn.h>
 typedef mach_port_t io_object_t,io_service_t,io_iterator_t,io_registry_entry_t,io_connect_t;
 typedef char io_name_t[128];
+typedef char io_string_t[512];
 typedef uint32_t IOOptionBits;
 typedef struct IONotificationPort *IONotificationPortRef;
 typedef void (*IOServiceInterestCallback)(void *, io_service_t, uint32_t, void *);
@@ -34,6 +35,7 @@ CFTypeRef IORegistryEntrySearchCFProperty(io_registry_entry_t,const io_name_t pl
 kern_return_t IORegistryEntryGetParentEntry(io_registry_entry_t, const io_name_t plane, io_registry_entry_t *);
 kern_return_t IORegistryEntryGetName(io_registry_entry_t, io_name_t);
 kern_return_t IORegistryEntryGetNameInPlane(io_registry_entry_t, const io_name_t plane, io_name_t);
+kern_return_t IORegistryEntryFromPath(mach_port_t, const io_string_t path, io_registry_entry_t *);
 kern_return_t IORegistryEntryGetRegistryEntryID(io_registry_entry_t, uint64_t *entryID);
 kern_return_t IORegistryCreateIterator(mach_port_t, const io_name_t plane, IOOptionBits options, io_iterator_t *);
 kern_return_t IOServiceOpen(io_service_t,task_t,uint32_t type,io_connect_t *);

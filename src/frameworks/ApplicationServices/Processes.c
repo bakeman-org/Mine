@@ -2,6 +2,7 @@
 #include <ApplicationServices/Processes.h>
 #include <mine/app_discovery.h>
 #include <limits.h>
+#include <string.h>
 #include <unistd.h>
 
 enum { invalidParameter=-50, processNotFound=-600 };
@@ -39,6 +40,23 @@ int32_t GetProcessPID(const ProcessSerialNumber *process,pid_t *pid) {
 
 int16_t GetCurrentProcess(ProcessSerialNumber *process) {
     return (int16_t)GetProcessForPID(getpid(),process);
+}
+
+int32_t GetProcessInformation(const ProcessSerialNumber *process,ProcessInfoRec *info) {
+    if (!info)return invalidParameter;
+    ProcessSerialNumber current;
+    if (process)current=*process;
+    else if (GetCurrentProcess(&current))return processNotFound;
+    if (info->processInfoLength>=sizeof(*info)) {
+        info->processNumber=current;
+        info->processType=0;
+        info->processMode=0;
+        if (info->processName&&info->processInfoLength>=sizeof(*info)+32) {
+            info->processName[0]=5;
+            memcpy(info->processName+1,"guest",5);
+        }
+    }
+    return 0;
 }
 
 int16_t SameProcess(const ProcessSerialNumber *left,const ProcessSerialNumber *right,uint8_t *same) {

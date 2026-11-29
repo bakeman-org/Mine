@@ -50,6 +50,11 @@ CFStringRef CFStringCreateWithCharacters(CFAllocatorRef,const UniChar *,CFIndex)
 CFStringRef CFStringCreateWithCStringNoCopy(CFAllocatorRef,const char *,CFStringEncoding,CFAllocatorRef);
 CFStringRef CFStringCreateWithPascalStringNoCopy(CFAllocatorRef,const UInt8 *,CFStringEncoding,CFAllocatorRef);
 CFStringRef CFStringCreateWithCharactersNoCopy(CFAllocatorRef,const UniChar *,CFIndex,CFAllocatorRef);
+CFMutableStringRef CFStringCreateMutableWithExternalCharactersNoCopy(CFAllocatorRef, UniChar *, CFIndex, CFIndex, CFAllocatorRef);
+void CFStringSetExternalCharactersNoCopy(CFMutableStringRef, UniChar *, CFIndex, CFIndex);
+void CFStringAppendCharacters(CFMutableStringRef, const UniChar *, CFIndex);
+CFRange CFStringGetRangeOfComposedCharactersAtIndex(CFStringRef, CFIndex);
+CFStringRef CFStringConvertEncodingToIANACharSetName(CFStringEncoding);
 UniChar CFStringGetCharacterAtIndex(CFStringRef,CFIndex);
 void CFStringGetCharacters(CFStringRef,CFRange,UniChar *);
 const UniChar *CFStringGetCharactersPtr(CFStringRef);

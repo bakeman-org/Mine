@@ -47,6 +47,7 @@ enum { NSSortConcurrent = 1UL << 0, NSSortStable = 1UL << 4 };
 #else
 #define FOUNDATION_EXPORT extern
 #endif
+FOUNDATION_EXPORT NSZone *NSZoneFromPointer(id pointer);
 typedef enum __attribute__((enum_extensibility(open))) NSQualityOfService : NSInteger {
     NSQualityOfServiceUserInteractive=0x21,
     NSQualityOfServiceUserInitiated=0x19,

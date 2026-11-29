@@ -662,6 +662,30 @@ FOUNDATION_EXPORT void MTLRemoveDeviceObserver(id<NSObject>);
 - (id)newCaptureScopeWithCommandQueue:(id)queue;
 @end
 
+typedef NSUInteger MTLCaptureDestination;
+enum {
+    MTLCaptureDestinationGPUDebuggerDocument=0,
+    MTLCaptureDestinationBuffer=1,
+    MTLCaptureDestinationGPUCounterDocument=2,
+};
+
+@interface MTLCaptureDescriptor : NSObject
+@property (nonatomic, assign) MTLCaptureDestination destination;
+@property (nonatomic, retain) NSURL *outputFileURL;
+@property (nonatomic, retain) id commandQueue;
+@property (nonatomic, retain) id captureObject;
+@end
+
+@interface MTLStageInputOutputDescriptor : NSObject
+@property (nonatomic, retain) NSArray *attributes;
+@property (nonatomic, retain) NSArray *bufferLayouts;
+@property (nonatomic, assign) NSUInteger indexType;
+@property (nonatomic, retain) NSArray *indexBufferDeclarations;
++ (instancetype)stageInputOutputDescriptor;
+- (NSUInteger)indexOfAttributeWithSemantic:(id)semantic index:(NSUInteger)index;
+- (NSUInteger)indexOfBufferBindingWithName:(id)name;
+@end
+
 @interface MTLDepthStencilDescriptor : NSObject {
     NSUInteger _depthCompareFunction;
     BOOL _depthWriteEnabled;

@@ -109,6 +109,8 @@ void *dlsym(void *, const char *);
 int dlclose(void *);
 char *dlerror(void);
 int pthread_attr_init(pthread_attr_t *);
+int pthread_attr_getscope(const pthread_attr_t *, int *);
+int pthread_attr_setscope(pthread_attr_t *, int);
 int pthread_attr_getinheritsched(const pthread_attr_t *, int *);
 int pthread_attr_setinheritsched(pthread_attr_t *, int);
 int pthread_attr_getschedpolicy(const pthread_attr_t *, int *);

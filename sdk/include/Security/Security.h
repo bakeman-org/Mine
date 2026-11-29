@@ -14,10 +14,12 @@ extern CFStringRef const kSecDigestSHA1;
 #include <Security/SecPolicy.h>
 #include <Security/SecKey.h>
 #include <Security/SecRandom.h>
+#include <Security/Authorization.h>
 #include <Security/SecKeychain.h>
 #include <Security/SecTrust.h>
 #include <Security/SecTrustSettings.h>
 #include <Security/SecStaticCode.h>
+#include <Security/ServicesManagement.h>
 #include <Security/SecTask.h>
 #include <Security/SecTransform.h>
 #include <Security/SecEncodeTransform.h>

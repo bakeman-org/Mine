@@ -192,6 +192,32 @@ int host_setuid(uid_t uid) {
         tainted.store(true, std::memory_order_relaxed);
     return 0;
 }
+int host_seteuid(uid_t euid) {
+    constexpr uid_t unchanged = static_cast<uid_t>(-1);
+    if (euid == unchanged) {
+        guest_errno = darwin_errno(EINVAL);
+        return -1;
+    }
+    if (::setresuid(unchanged, euid, unchanged)) {
+        guest_errno = darwin_errno(errno);
+        return -1;
+    }
+    tainted.store(true, std::memory_order_relaxed);
+    return 0;
+}
+int host_setegid(gid_t egid) {
+    constexpr gid_t unchanged = static_cast<gid_t>(-1);
+    if (egid == unchanged) {
+        guest_errno = darwin_errno(EINVAL);
+        return -1;
+    }
+    if (::setresgid(unchanged, egid, unchanged)) {
+        guest_errno = darwin_errno(errno);
+        return -1;
+    }
+    tainted.store(true, std::memory_order_relaxed);
+    return 0;
+}
 int host_setgid(gid_t gid) {
     constexpr gid_t unchanged = static_cast<gid_t>(-1);
     if (gid == unchanged) {
@@ -1696,6 +1722,8 @@ uintptr_t process_symbol(const std::string &name) {
     if(name=="_mine_host_getegid")return reinterpret_cast<uintptr_t>(fast ? &bridge_getegid : &::getegid);
     PROCESS("setuid", host_setuid);
     PROCESS("setgid", host_setgid);
+    PROCESS("seteuid", host_seteuid);
+    PROCESS("setegid", host_setegid);
     PROCESS("getgroups", host_getgroups);
     PROCESS("setgroups", host_setgroups);
     PROCESS("initgroups", host_initgroups);

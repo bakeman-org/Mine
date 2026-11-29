@@ -42,6 +42,14 @@ union res_9_sockaddr_union { struct sockaddr_in sin;struct sockaddr_in6 sin6;int
 #define res_nclose res_9_nclose
 #define res_getservers res_9_getservers
 #define res_ndestroy res_9_ndestroy
+#define res_dn_expand res_9_dn_expand
+#define res_setservers res_9_setservers
+#define res_mkquery res_9_mkquery
+#define res_nmkquery res_9_nmkquery
+#define res_nsend res_9_nsend
+#define res_nquery res_9_nquery
+#define res_nquerydomain res_9_nquerydomain
+#define res_nsearch res_9_nsearch
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -51,6 +59,14 @@ void res_9_close(void);
 int res_9_ninit(res_9_state);
 void res_9_nclose(res_9_state);
 int res_9_getservers(res_9_state,union res_9_sockaddr_union *,int);
+int res_9_setservers(res_9_state,const union res_9_sockaddr_union *,int);
+int res_9_dn_expand(const unsigned char *,const unsigned char *,const unsigned char *,char *,int);
+int res_9_mkquery(int,const char *,int,int,const unsigned char *,int,const unsigned char *,unsigned char *,int);
+int res_9_nmkquery(res_9_state,int,int,const char *,int,const unsigned char *,int,unsigned char *,int);
+int res_9_nsend(res_9_state,const unsigned char *,int,unsigned char *,int);
+int res_9_nquery(res_9_state,const char *,int,int,unsigned char *,int);
+int res_9_nquerydomain(res_9_state,const char *,const char *,int,int,unsigned char *,int);
+int res_9_nsearch(res_9_state,const char *,int,int,unsigned char *,int);
 void res_9_ndestroy(res_9_state);
 #ifdef __cplusplus
 }

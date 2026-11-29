@@ -884,6 +884,7 @@ static void appendKeyViews(NSView *parent, NSMutableArray *order) {
     return _frame;
 }
 - (NSEdgeInsets)alignmentRectInsets { return NSEdgeInsetsZero; }
+- (NSEdgeInsets)safeAreaInsets { return [self alignmentRectInsets]; }
 - (NSRect)alignmentRectForFrame:(NSRect)frame {
     NSEdgeInsets insets=self.alignmentRectInsets;
     frame.origin.x+=insets.left;

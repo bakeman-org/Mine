@@ -13,6 +13,7 @@ NSString *const NSInMemoryStoreType=@"InMemory";
 NSString *const NSSQLiteStoreType=@"SQLite";
 NSString *const NSXMLStoreType=@"XML";
 NSString *const NSSQLitePragmasOption=@"NSSQLitePragmasOption";
+NSString *const NSSQLiteManualVacuumOption=@"NSSQLiteManualVacuumOption";
 NSString *const NSReadOnlyPersistentStoreOption=@"NSReadOnlyPersistentStoreOption";
 NSString *const NSMigratePersistentStoresAutomaticallyOption=@"NSMigratePersistentStoresAutomaticallyOption";
 NSString *const NSInferMappingModelAutomaticallyOption=@"NSInferMappingModelAutomaticallyOption";
@@ -426,7 +427,7 @@ static BOOL migrateSQLiteStore(NSPersistentStoreCoordinator *coordinator, NSURL 
     if((!sqlite&&![type isEqualToString:NSInMemoryStoreType])||configuration){
         errorResult(error,NSPersistentStoreInvalidTypeError,@"Unsupported store type/configuration/options",nil);return nil;
     }
-    NSSet *known=[NSSet setWithObjects:NSSQLitePragmasOption,NSReadOnlyPersistentStoreOption,NSMigratePersistentStoresAutomaticallyOption,NSInferMappingModelAutomaticallyOption,NSPersistentStoreConnectionPoolMaxSizeKey,nil];
+    NSSet *known=[NSSet setWithObjects:NSSQLitePragmasOption,NSSQLiteManualVacuumOption,NSReadOnlyPersistentStoreOption,NSMigratePersistentStoresAutomaticallyOption,NSInferMappingModelAutomaticallyOption,NSPersistentStoreConnectionPoolMaxSizeKey,nil];
     for(NSString *key in options)if(![known containsObject:key]||(!sqlite&&![key isEqual:NSReadOnlyPersistentStoreOption])){errorResult(error,NSPersistentStoreInvalidTypeError,@"Unsupported persistent store option",nil);return nil;}
     id poolMax=[options objectForKey:NSPersistentStoreConnectionPoolMaxSizeKey];
     if(poolMax&&(![poolMax isKindOfClass:NSNumber.class]||[(NSNumber *)poolMax integerValue]<1)){

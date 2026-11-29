@@ -113,6 +113,7 @@ FOUNDATION_EXPORT BOOL NSApplicationLoad(void);
 - (id)targetForAction:(SEL)action;
 - (id)targetForAction:(SEL)action to:(id)target from:(id)sender;
 - (void)updateWindows;
+- (void)registerServicesMenuSendTypes:(NSArray *)sendTypes returnTypes:(NSArray *)returnTypes;
 @end
 typedef struct _NSModalSession *NSModalSession;
 @interface NSApplication (NSModalWindows)

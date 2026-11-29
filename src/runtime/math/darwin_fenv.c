@@ -103,3 +103,14 @@ int fegetround(void) {
 int fesetround(int direction) {
     return mine_openlibm_fesetround(direction);
 }
+
+/* Clients built against the Apple SDK reference the private ABI symbol
+ * __math_errhandling (a function returning a pointer to the active mode).
+ * Mine's math.h exposes math_errhandling as a constant macro, but imported
+ * binaries still bind the symbol. Report the hardware exception mode that
+ * OpenLibm was built to honor. */
+#define MINE_MATH_ERREXCEPT 2
+static int mine_math_errhandling_value = MINE_MATH_ERREXCEPT;
+int *__math_errhandling(void) {
+    return &mine_math_errhandling_value;
+}

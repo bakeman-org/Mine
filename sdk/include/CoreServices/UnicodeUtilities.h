@@ -12,6 +12,23 @@ typedef struct OpaqueCollatorRef *CollatorRef;
 typedef uint32_t LocaleOperationVariant;
 typedef uint32_t UCCollateOptions;
 typedef uint32_t UCCollationValue;
+typedef uint32_t TextEncoding;
+typedef uint32_t TextEncodingVariant;
+typedef uint32_t TextEncodingFormat;
+typedef uint8_t *TextPtr;
+typedef const uint8_t *ConstTextPtr;
+typedef struct OpaqueTECObjectRef *TECObjectRef;
+enum {
+    kTextEncodingUnicodeDefault = 0,
+    kTextEncodingDefaultVariant = 0,
+    kUnicodeUTF16Format = 0,
+    kUnicodeHFSPlusCompVariant = 1,
+    kUnicodeHFSPlusDecompVariant = 2
+};
+TextEncoding CreateTextEncoding(TextEncoding base, TextEncodingVariant variant, TextEncodingFormat format);
+OSStatus TECCreateConverter(TECObjectRef *converter, TextEncoding inputEncoding, TextEncoding outputEncoding);
+OSStatus TECConvertText(TECObjectRef converter, ConstTextPtr input, unsigned long inputLength,
+    unsigned long *actualInputLength, TextPtr output, unsigned long outputLength, unsigned long *actualOutputLength);
 enum {
     kUCCollateComposeInsensitiveMask = 1u << 1,
     kUCCollateWidthInsensitiveMask = 1u << 2,

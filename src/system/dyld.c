@@ -249,3 +249,23 @@ const struct section_64 *getsectbynamefromheader_64(const struct mach_header_64 
     }
     return NULL;
 }
+/* Legacy libmacho entry points used by older clients (Chromium/Electron). The
+ * no-header variants operate on the main executable, mirroring the Apple ABI
+ * where _mh_execute_header is implied. Mine's 64-bit loader never produces a
+ * 32-bit image, so the 32-bit fromheader form treats its header as 64-bit. */
+char *getsectdata(const char *segname, const char *sectname, unsigned long *size) {
+    return (char *)getsectiondata(
+        (const struct mach_header_64 *)mine_host_execute_header(), segname, sectname, size);
+}
+const struct section_64 *getsectbyname(const char *segname, const char *sectname) {
+    return getsectbynamefromheader_64(
+        (const struct mach_header_64 *)mine_host_execute_header(), segname, sectname);
+}
+char *getsectdatafromheader(const struct mach_header *header, const char *segname,
+                            const char *sectname, unsigned long *size) {
+    return (char *)getsectiondata((const struct mach_header_64 *)header, segname, sectname, size);
+}
+char *getsectdatafromheader_64(const struct mach_header_64 *header, const char *segname,
+                               const char *sectname, unsigned long *size) {
+    return (char *)getsectiondata(header, segname, sectname, size);
+}

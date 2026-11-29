@@ -21,8 +21,25 @@ extern const CFStringRef kCFProxyTypeAutoConfigurationJavaScript;
 extern const CFStringRef kCFProxyAutoConfigurationURLKey;
 extern const CFStringRef kCFProxyAutoConfigurationJavaScriptKey;
 extern const CFStringRef kCFProxyUsernameKey;
+extern const CFStringRef kCFNetworkProxiesExceptionsList;
+extern const CFStringRef kCFNetworkProxiesProxyAutoConfigEnable;
+extern const CFStringRef kCFNetworkProxiesProxyAutoConfigJavaScript;
+extern const CFStringRef kCFNetworkProxiesProxyAutoConfigURLString;
+extern const CFStringRef kCFNetworkProxiesHTTPSEnable;
+extern const CFStringRef kCFNetworkProxiesHTTPSProxy;
+extern const CFStringRef kCFNetworkProxiesHTTPSPort;
+extern const CFStringRef kCFNetworkProxiesFTPEnable;
+extern const CFStringRef kCFNetworkProxiesFTPProxy;
+extern const CFStringRef kCFNetworkProxiesFTPPort;
+extern const CFStringRef kCFNetworkProxiesSOCKSEnable;
+extern const CFStringRef kCFNetworkProxiesSOCKSProxy;
+extern const CFStringRef kCFNetworkProxiesSOCKSPort;
+extern const CFStringRef kCFNetworkProxiesExcludeSimpleHostnames;
 CFDictionaryRef CFNetworkCopySystemProxySettings(void);
 CFArrayRef CFNetworkCopyProxiesForURL(CFURLRef,CFDictionaryRef);
+typedef void (*CFNetworkProxyAutoConfigCallback)(void *clientInfo, CFStringRef proxyList, CFErrorRef error);
+void CFNetworkExecuteProxyAutoConfigurationURL(CFURLRef pacFileURL, CFURLRef targetURL,
+    CFNetworkProxyAutoConfigCallback callback, void *clientInfo);
 #ifdef __cplusplus
 }
 #endif

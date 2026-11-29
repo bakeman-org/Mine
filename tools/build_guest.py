@@ -71,18 +71,17 @@ def build_cached_object(command, output, hashes, compiler_identity, extra_inputs
             all(digest and file_digest(Path(path), hashes) == digest for path, digest in previous_inputs.items())):
         return None
 
-    metadata.unlink(missing_ok=True)
-    depfile.unlink(missing_ok=True)
-    # Keep the normal object basename for Clang's debug and assembler records.
+    # Clang overwrites the depfile and temporary object, and metadata is
+    # rewritten below on success. Only a failed compile needs its cache
+    # metadata invalidated so it cannot be mistaken for a valid object.
     temporary_dir = output.parent / '.compiling' / output.stem
     temporary_dir.mkdir(parents=True, exist_ok=True)
     temporary = temporary_dir / output.name
-    temporary.unlink(missing_ok=True)
     result = subprocess.run([*command[:-1], str(temporary), '-MD', '-MF', str(depfile),
                              '-MT', 'mine-guest-object'], stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, check=False)
     if result.returncode:
-        temporary.unlink(missing_ok=True)
+        metadata.unlink(missing_ok=True)
         return result
 
     os.replace(temporary, output)
@@ -96,8 +95,6 @@ def build_cached_object(command, output, hashes, compiler_identity, extra_inputs
                                                 'output': file_digest(output, hashes)}) + '\n')
     except OSError:
         pass
-    finally:
-        depfile.unlink(missing_ok=True)
     return result
 
 
@@ -402,7 +399,7 @@ def main():
     math_objects = [str(compile_file(math_source / file, 'math-' + file.replace('/', '-'),
                                     math_internal_flags)) for file in math_recipe['sources']]
     darwin_math_flags = [flag for flag in math_flags if flag != '-fvisibility=hidden']
-    for local_math in ('darwin_fenv', 'darwin_exp10', 'darwin_vector'):
+    for local_math in ('darwin_fenv', 'darwin_exp10', 'darwin_vector', 'darwin_signgam'):
         math_objects.append(str(compile_file(ROOT / ('src/runtime/math/' + local_math + '.c'),
                                             'math-' + local_math, darwin_math_flags)))
     math_runtime = build / math_recipe['output']
@@ -413,7 +410,8 @@ def main():
                                    for flag in ('-exported_symbol', '_' + name)], '-o', str(math_runtime)])
     crash_object = compile_file(ROOT / 'src/support/crash_annotations.c')
     crash_client = obj / 'libCrashReporterClient.a'
-    crash_client.unlink(missing_ok=True)
+    # rcsD replaces the single member in place; deleting the archive first is
+    # unnecessary and forces a wholesale file replacement on every build.
     run([args.archiver, '--format=darwin', 'rcsD', str(crash_client), str(crash_object)])
     system_objects = [str(compile_file(source, 'system-' + source.stem))
                       for source in system_sources if source.name != 'backtrace.c']
@@ -434,8 +432,21 @@ def main():
     from build_cups import regex_inputs, cups_inputs
     regex_sources, regex_flags = regex_inputs(ROOT, cxx_source.parent)
     system_objects += [str(compile_file(path, 'system-regex-' + path.stem, list(map(str,regex_flags)))) for path in regex_sources]
+    # Some clients import the un-suffixed ABI names (or a different variant)
+    # while Mine's libc only exports the $INODE64 / $DARWIN_EXTSN form, and the
+    # stack probe helper carries one extra underscore. Alias them at link time.
+    compat_aliases = [flag for target, alias in (
+        ('_stat$INODE64', '_stat'), ('_fstat$INODE64', '_fstat'),
+        ('_lstat$INODE64', '_lstat'), ('_opendir$INODE64', '_opendir'),
+        ('_readdir$INODE64', '_readdir'), ('_readdir_r$INODE64', '_readdir_r'),
+        ('_fdopendir$INODE64', '_fdopendir'), ('_fstatat$INODE64', '_fstatat'),
+        ('_statfs$INODE64', '_statfs'), ('_fstatfs$INODE64', '_fstatfs'),
+        ('_getgroups', '_getgroups$DARWIN_EXTSN'),
+        ('____chkstk_darwin', '___chkstk_darwin'),
+    ) for flag in ('-alias', target, alias)]
     system_link = linker + ['-no_fixup_chains', '-dylib', '-install_name', '/usr/lib/libSystem.B.dylib',
                            '-alias', '_getopt', '_getopt$UNIX2003',
+                           *compat_aliases,
                            *system_objects, str(crash_client), '-reexport_library', str(tbd),
                            '-reexport_library', str(math_runtime), '-o', str(system)]
     # Bootstrap the API dependency, then build libunwind and the umbrella reexport.

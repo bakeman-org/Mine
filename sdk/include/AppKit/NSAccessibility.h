@@ -5,6 +5,8 @@
 #import <AppKit/NSWindow.h>
 FOUNDATION_EXPORT NSRect NSAccessibilityFrameInView(NSView *parentView, NSRect frame);
 FOUNDATION_EXPORT NSPoint NSAccessibilityPointInView(NSView *parentView, NSPoint point);
+FOUNDATION_EXPORT void NSAccessibilityPostNotification(id element, NSString *notification);
+FOUNDATION_EXPORT void NSAccessibilityPostNotificationWithUserInfo(id element, NSString *notification, NSDictionary *userInfo);
 @protocol NSAccessibility <NSObject>
 @property(getter=isAccessibilityElement) BOOL accessibilityElement;
 @property(copy) NSString *accessibilityTitle;
@@ -36,6 +38,7 @@ typedef NSString *NSAccessibilitySubrole;
 typedef NSString *NSAccessibilityActionName;
 FOUNDATION_EXPORT void NSAccessibilityRaiseBadArgumentException(id element,NSString *attribute,id value) __attribute__((noreturn));
 FOUNDATION_EXPORT NSString *NSAccessibilityRoleDescription(NSAccessibilityRole,NSAccessibilitySubrole);
+FOUNDATION_EXPORT NSString *NSAccessibilityRoleDescriptionForUIElement(id element);
 FOUNDATION_EXPORT NSString *NSAccessibilityActionDescription(NSAccessibilityActionName);
 FOUNDATION_EXPORT id NSAccessibilityUnignoredAncestor(id);
 FOUNDATION_EXPORT id NSAccessibilityUnignoredDescendant(id);

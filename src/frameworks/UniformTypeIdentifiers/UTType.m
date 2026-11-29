@@ -31,6 +31,13 @@ UTType *UTTypeAIFF;
 UTType *UTTypeWAV;
 UTType *UTTypePDF;
 UTType *UTType3DContent;
+UTType *UTTypeBundle;
+UTType *UTTypeExecutable;
+UTType *UTTypeDirectory;
+UTType *UTTypeApplication;
+UTType *UTTypeApplicationBundle;
+UTType *UTTypeFileURL;
+UTType *UTTypeVCard;
 extern Boolean MineUTTypeRegisterExportedIdentifier(CFStringRef, CFStringRef);
 @implementation UTType
 + (instancetype)mineTypeWithExportedIdentifier:(NSString *)identifier conformingToType:(UTType *)parent {
@@ -91,4 +98,11 @@ __attribute__((constructor))static void constants(void) { @autoreleasepool {
     UTTypeWAV=[[UTType typeWithIdentifier:@"com.microsoft.waveform-audio"] retain];
     UTTypePDF=[[UTType typeWithIdentifier:@"com.adobe.pdf"] retain];
     UTType3DContent=[[UTType typeWithIdentifier:@"public.3d-content"] retain];
+    UTTypeBundle=[[UTType typeWithIdentifier:@"com.apple.bundle"] retain];
+    UTTypeExecutable=[[UTType typeWithIdentifier:@"com.apple.executable"] retain];
+    UTTypeDirectory=[[UTType typeWithIdentifier:@"public.directory"] retain];
+    UTTypeApplication=[[UTType typeWithIdentifier:@"com.apple.application-bundle"] retain];
+    UTTypeApplicationBundle=UTTypeApplication;
+    UTTypeFileURL=[[UTType typeWithIdentifier:@"public.file-url"] retain];
+    UTTypeVCard=[[UTType typeWithIdentifier:@"public.vcard"] retain];
 } }

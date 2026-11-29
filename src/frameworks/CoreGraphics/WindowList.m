@@ -224,6 +224,26 @@ CFArrayRef CGWindowListCreateDescriptionFromArray(CFArrayRef identifiers) {
 }
 CGWindowLevel CGShieldingWindowLevel(void) { return 2147483630; }
 
+CGWindowLevel CGWindowLevelForKey(CGWindowLevelKey key) {
+    switch (key) {
+    case kCGBaseWindowLevelKey: case kCGMinimumWindowLevelKey: return -2147483648;
+    case kCGMaximumWindowLevelKey: return 2147483631;
+    case kCGDesktopWindowLevelKey: return -2147483000;
+    case kCGDesktopIconWindowLevelKey: return -20;
+    case kCGNormalWindowLevelKey: return 0;
+    case kCGFloatingWindowLevelKey: case kCGTornOffMenuWindowLevelKey: return 3;
+    case kCGDockWindowLevelKey: return 20;
+    case kCGMainMenuWindowLevelKey: return 24;
+    case kCGStatusWindowLevelKey: return 25;
+    case kCGModalPanelWindowLevelKey: return 8;
+    case kCGPopUpMenuWindowLevelKey: return 101;
+    case kCGDraggingWindowLevelKey: return 500;
+    case kCGScreenSaverWindowLevelKey: return 1000;
+    case kCGAssistiveTechHighWindowLevelKey: return 2000;
+    default: return 0;
+    }
+}
+
 @interface NSObject (MineQuartzCapture)
 + (CGImageRef)mineQuartzCopyImageForWindowNumber:(NSInteger)number;
 @end

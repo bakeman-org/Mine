@@ -50,12 +50,24 @@ def build_resources(root, build, python, ffmpeg_prefix, cxx, inputs=None,
     resources = build/'runtime/System/Library/Frameworks/SoundAnalysis.framework/Versions/A/Resources'
     resources.mkdir(parents=True, exist_ok=True)
     deps = resources/'deps'
-    if deps.exists():
-        shutil.rmtree(deps)
-    deps.mkdir()
-    for name in ('tflite-runtime','numpy'):
-        with zipfile.ZipFile(artifacts[name]) as wheel:
-            wheel.extractall(deps)
+    # The extracted wheels only change with the locked input archives. Reuse the
+    # previous extraction when its stamp still matches, avoiding a wholesale
+    # directory replacement on every build.
+    stamp = deps/('.mine-extract-'+hashlib.sha256(
+        (artifacts['tflite-runtime'].name+str(artifacts['tflite-runtime'].stat().st_size)+
+         artifacts['numpy'].name+str(artifacts['numpy'].stat().st_size)).encode()).hexdigest()[:16])
+    if not (stamp.is_file() and (deps/'tflite_runtime').exists() and (deps/'numpy').exists()):
+        if deps.exists():
+            for child in deps.iterdir():
+                if child.is_dir() and not child.is_symlink():
+                    shutil.rmtree(child)
+                else:
+                    child.unlink()
+        deps.mkdir(exist_ok=True)
+        for name in ('tflite-runtime','numpy'):
+            with zipfile.ZipFile(artifacts[name]) as wheel:
+                wheel.extractall(deps)
+        stamp.write_text('extracted\n')
     with tarfile.open(artifacts['yamnet-model']) as archive:
         data = archive.extractfile(recipe['model_member']).read()
     if hashlib.sha256(data).hexdigest() != recipe['model_sha256']:

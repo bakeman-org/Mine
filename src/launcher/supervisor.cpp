@@ -89,10 +89,26 @@ static bool proc_fault_regs(pid_t tid, uint64_t *rip, uint64_t *rsp) {
     *rip = values[8];
     return true;
 }
+static void trace_mapping(pid_t tid, uint64_t address) {
+    char path[64], line[1024];
+    std::snprintf(path, sizeof(path), "/proc/%d/maps", tid);
+    std::FILE *maps = std::fopen(path, "r");
+    if (!maps) return;
+    while (std::fgets(line, sizeof(line), maps)) {
+        uint64_t start = 0, end = 0;
+        if (std::sscanf(line, "%llx-%llx", (unsigned long long *)&start,
+                        (unsigned long long *)&end) == 2 && address >= start && address < end) {
+            std::fprintf(stderr, "mine: fault address 0x%llx mapping %s",
+                         (unsigned long long)address, line);
+            break;
+        }
+    }
+    std::fclose(maps);
+}
 static void trace_fault(pid_t tid, int signal) {
     if (!std::getenv("MINE_TRACE_FAULTS"))
         return;
-    uint64_t rip = 0, rsp = 0, rbp = 0;
+    uint64_t rip = 0, rsp = 0, rbp = 0, rax = 0;
     bool have_regs = proc_fault_regs(tid, &rip, &rsp);
     // Frame pointer exists only on the ptrace fallback. Exclusive SUD is TracerPid=0.
     if (!sud_enabled()) {
@@ -101,13 +117,16 @@ static void trace_fault(pid_t tid, int signal) {
             rip = registers.rip;
             rsp = registers.rsp;
             rbp = registers.rbp;
+            rax = registers.rax;
             have_regs = true;
         }
     }
     if (!have_regs)
         return;
+    trace_mapping(tid, rip);
     std::cerr << "{\"event\":\"guest_fault\",\"signal\":" << signal << ",\"rip\":\"0x" << std::hex
-              << rip << "\",\"rsp\":\"0x" << rsp << "\",\"rbp\":\"0x" << rbp << "\",\"frames\":[";
+              << rip << "\",\"rsp\":\"0x" << rsp << "\",\"rbp\":\"0x" << rbp << "\",\"rax\":\"0x"
+              << rax << "\",\"frames\":[";
     uint64_t frame = rbp;
     for (unsigned i = 0; i < 32 && frame >= rsp && frame - rsp < 16 * 1024 * 1024; ++i) {
         uint64_t next = 0, address = 0;
@@ -548,7 +567,8 @@ int supervise(const std::function<int()> &child, int task_report_fd, Execution e
                 continue;
             try {
                 int signal = WSTOPSIG(status), deliver = 0;
-                if(signal==SIGSEGV || signal==SIGBUS || signal==SIGILL || signal==SIGABRT)trace_fault(tid,signal);
+                if(signal==SIGSEGV || signal==SIGBUS || signal==SIGILL || signal==SIGABRT ||
+                   signal==SIGTRAP)trace_fault(tid,signal);
                 unsigned event = unsigned(status) >> 16;
                 // Signals and ptrace events can alter syscall restart/phase.
                 // Re-query after any such stop rather than inferring parity.

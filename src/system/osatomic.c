@@ -1,5 +1,13 @@
 /* SPDX-License-Identifier: MIT */
+/* The SDK header defines these two ABI entry points as `static inline`, which
+ * gives them internal linkage and therefore no exported symbol. Imported
+ * binaries (Chromium/Electron) bind the real libSystem exports, so rename the
+ * header's inlines aside and provide externally-linked definitions below. */
+#define OSAtomicOr32Barrier mine_header_OSAtomicOr32Barrier
+#define OSAtomicCompareAndSwapPtrBarrier mine_header_OSAtomicCompareAndSwapPtrBarrier
 #include <libkern/OSAtomic.h>
+#undef OSAtomicOr32Barrier
+#undef OSAtomicCompareAndSwapPtrBarrier
 #include <os/lock.h>
 
 int32_t OSAtomicAdd32Barrier(int32_t amount, volatile int32_t *value) {
@@ -22,6 +30,40 @@ int64_t OSAtomicIncrement64(volatile int64_t *where) {
 }
 void OSMemoryBarrier(void) {
     __atomic_thread_fence(__ATOMIC_SEQ_CST);
+}
+
+/* On x86_64 every atomic op is a full barrier, so the non-barrier entry points
+ * share the barrier implementation. Chromium links against these names. */
+int32_t OSAtomicAdd32(int32_t amount, volatile int32_t *value) {
+    return OSAtomicAdd32Barrier(amount, value);
+}
+int32_t OSAtomicIncrement32(volatile int32_t *where) {
+    return OSAtomicIncrement32Barrier(where);
+}
+int32_t OSAtomicDecrement32(volatile int32_t *where) {
+    return OSAtomicDecrement32Barrier(where);
+}
+int32_t OSAtomicAnd32Barrier(int32_t mask, volatile int32_t *value) {
+    int32_t old;
+    do {
+        old = __atomic_load_n(value, __ATOMIC_RELAXED);
+    } while (!__atomic_compare_exchange_n(value, &old, old & mask, false,
+                                          __ATOMIC_SEQ_CST, __ATOMIC_RELAXED));
+    return old & mask;
+}
+int32_t OSAtomicOr32Barrier(int32_t mask, volatile int32_t *value) {
+    int32_t old;
+    do {
+        old = __atomic_load_n(value, __ATOMIC_RELAXED);
+    } while (!__atomic_compare_exchange_n(value, &old, old | mask, false,
+                                          __ATOMIC_SEQ_CST, __ATOMIC_RELAXED));
+    return old | mask;
+}
+bool OSAtomicCompareAndSwapPtrBarrier(void *oldValue, void *newValue,
+                                      void *volatile *where) {
+    return __atomic_compare_exchange_n((uintptr_t volatile *)where,
+                                       (uintptr_t *)&oldValue, (uintptr_t)newValue,
+                                       false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
 }
 
 static void *volatile *queue_link(void *item, size_t offset) {

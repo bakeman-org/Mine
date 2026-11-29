@@ -641,3 +641,72 @@ CGError CGSClearWindowTags(CGSConnectionID connection, uint32_t window, const vo
     (void)size;
     return connection ? kCGErrorNotImplemented : kCGErrorIllegalArgument;
 }
+@interface MineCGRegion : NSObject
+@property(nonatomic) CGRect rect;
+@end
+@implementation MineCGRegion
+@end
+static const char *mine_cgs_connection = "MineCGSConnection";
+CGRegionRef CGRegionCreateWithRect(CGRect rect) {
+    MineCGRegion *region=[MineCGRegion new];
+    region.rect=rect;
+    return (CGRegionRef)region;
+}
+int64_t CGEventGetIntegerValueField(CGEventRef event,CGEventField field) {
+    MineCGEvent *value=[(id)event isKindOfClass:MineCGEvent.class]?(MineCGEvent *)event:nil;
+    if(!value)return 0;
+    switch(field) {
+        case kCGKeyboardEventKeycode:return value->keyCode;
+        case kCGMouseEventClickState:return value->type==kCGEventKeyDown||value->type==kCGEventKeyUp;
+        case kCGMouseEventDeltaX:return 0;
+        case kCGMouseEventDeltaY:return 0;
+        default:return 0;
+    }
+}
+CGEventRef CGEventCreateFromData(CGEventSourceRef source,CFDataRef data) {
+    (void)data;
+    return CGEventCreate(source);
+}
+CFTimeInterval CGEventSourceSecondsSinceLastEventType(CGEventSourceRef source,CGEventType type) {
+    (void)source;(void)type;
+    return 0;
+}
+void CGContextBeginPage(CGContextRef context,CFDictionaryRef pageInfo) {
+    (void)context;(void)pageInfo;
+}
+void CGContextEndPage(CGContextRef context) { (void)context; }
+CGRect CGContextConvertRectToDeviceSpace(CGContextRef context,CGRect rect) {
+    (void)context;
+    return rect;
+}
+CGContextRef CGPDFContextCreate(CGDataProviderRef provider,const CGRect *mediaBox,CFDictionaryRef auxiliaryInfo) {
+    (void)provider;(void)mediaBox;(void)auxiliaryInfo;
+    return NULL;
+}
+CGContextRef CGPDFContextCreateWithConsumer(CGDataConsumerRef consumer,const CGRect *mediaBox,CFDictionaryRef auxiliaryInfo) {
+    (void)consumer;(void)mediaBox;(void)auxiliaryInfo;
+    return NULL;
+}
+void CGPDFContextClose(CGContextRef context) { (void)context; }
+Boolean CGDisplayUsesForceToGray(void) { return false; }
+Boolean CGFontRenderingGetFontSmoothingDisabled(void) { return false; }
+Boolean CGPreflightScreenCaptureAccess(void) { return true; }
+Boolean CGRequestScreenCaptureAccess(void) { return true; }
+bool CGFontGetGlyphWithGlyphName(CGFontRef font,CFStringRef name,CGGlyph *glyph) {
+    (void)font;(void)name;
+    if(glyph)*glyph=0;
+    return false;
+}
+void *_CGSDefaultConnection(void) { return (void *)mine_cgs_connection; }
+CGError CGSSetDenyWindowServerConnections(void *connection,Boolean deny) {
+    (void)connection;(void)deny;
+    return kCGErrorSuccess;
+}
+CGError CGSSetWindowCaptureExcludeShape(void *connection,uint64_t window,void *shape) {
+    (void)connection;(void)window;(void)shape;
+    return kCGErrorSuccess;
+}
+CGError CGSSetWindowTransform(void *connection,uint64_t window,CGAffineTransform transform) {
+    (void)connection;(void)window;(void)transform;
+    return kCGErrorSuccess;
+}

@@ -73,12 +73,17 @@ CTFontDescriptorRef CTFontDescriptorCreateCopyWithFeature(CTFontDescriptorRef,CF
 CTFontDescriptorRef CTFontDescriptorCreateMatchingFontDescriptor(CTFontDescriptorRef,CFSetRef);
 CFArrayRef CTFontDescriptorCreateMatchingFontDescriptors(CTFontDescriptorRef,CFSetRef);
 CFTypeRef CTFontDescriptorCopyAttribute(CTFontDescriptorRef,CFStringRef);
+CFTypeRef CTFontDescriptorCopyLocalizedAttribute(CTFontDescriptorRef,CFStringRef,CFStringRef *);
+Boolean CTFontDescriptorIsSystemUIFont(CTFontDescriptorRef);
 CFDictionaryRef CTFontDescriptorCopyAttributes(CTFontDescriptorRef);
 CFTypeID CTFontDescriptorGetTypeID(void);
 CTFontCollectionRef CTFontCollectionCreateWithFontDescriptors(CFArrayRef,CFDictionaryRef);
 CFArrayRef CTFontCollectionCreateMatchingFontDescriptors(CTFontCollectionRef);
+CTFontCollectionRef CTFontCollectionCreateFromAvailableFonts(CFDictionaryRef);
+CFArrayRef CTFontCollectionCreateMatchingFontDescriptorsForFamily(CFStringRef,CFDictionaryRef);
 CFArrayRef CTFontManagerCopyAvailableFontFamilyNames(void);
 CFArrayRef CTFontManagerCreateFontDescriptorsFromURL(CFURLRef);
+CFArrayRef CTFontManagerCreateFontDescriptorsFromData(CFDataRef);
 CTFontDescriptorRef CTFontManagerCreateFontDescriptorFromData(CFDataRef);
 typedef uint32_t CTFontManagerScope;
 enum {
@@ -122,6 +127,13 @@ CFStringRef CTFontCopyFamilyName(CTFontRef);
 CFStringRef CTFontCopyPostScriptName(CTFontRef);
 CFDictionaryRef CTFontCopyTraits(CTFontRef);
 CFStringRef CTFontCopyName(CTFontRef,CFStringRef);
+CFStringRef CTFontCopyFullName(CTFontRef);
+CFCharacterSetRef CTFontCopyCharacterSet(CTFontRef);
+CFArrayRef CTFontCopyVariationAxes(CTFontRef);
+CFArrayRef _CTFontCopyVariationAxesInternal(CTFontRef);
+CFIndex CTFontGetGlyphCount(CTFontRef);
+CTFontRef CTFontCreateForStringWithLanguage(CTFontRef,CFStringRef,CFRange,CFStringRef,CFDictionaryRef);
+CTFontRef CTFontCreateCopyWithSymbolicTraits(CTFontRef,CGFloat,const CGAffineTransform *,CTFontSymbolicTraits,CTFontSymbolicTraits);
 CFStringRef CTFontCopyLocalizedName(CTFontRef,CFStringRef,CFStringRef *actualLanguage);
 CTFontDescriptorRef CTFontCopyFontDescriptor(CTFontRef);
 CFDataRef CTFontCopyTable(CTFontRef,CTFontTableTag,CTFontTableOptions);
@@ -195,6 +207,7 @@ CTRunStatus CTRunGetStatus(CTRunRef);
 CFRange CTRunGetStringRange(CTRunRef);
 double CTRunGetTypographicBounds(CTRunRef,CFRange,CGFloat *,CGFloat *,CGFloat *);
 extern const CFStringRef kCTFontCharacterSetAttribute, kCTFontCollectionRemoveDuplicatesOption;
+extern const CFStringRef kCTFontVariationAxisNameKey, kCTFontVariationAxesAttribute;
 #ifdef __cplusplus
 }
 #endif

@@ -2,7 +2,15 @@
 #pragma once
 #import <AppKit/NSTextContainer.h>
 #import <AppKit/NSTextStorage.h>
+@class NSFont, NSTypesetter;
 @interface NSLayoutManager : NSObject
+- (NSTypesetter *)typesetter;
+- (CGFloat)defaultBaselineOffsetForFont:(NSFont *)font;
+- (CGFloat)defaultLineHeightForFont:(NSFont *)font;
+- (void)setHyphenationFactor:(float)factor;
+- (NSRect)usedRectForTextContainer:(NSTextContainer *)container;
+- (NSRect)extraLineFragmentRect;
+- (NSUInteger)glyphIndexForCharacterAtIndex:(NSUInteger)index;
 @property(readonly, assign) NSTextStorage *textStorage;
 @property(readonly, copy) NSArray<NSTextContainer *> *textContainers;
 - (void)addTextContainer:(NSTextContainer *)container;

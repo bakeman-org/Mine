@@ -121,3 +121,6 @@ OSStatus AudioDeviceDestroyIOProcID(AudioDeviceID device,AudioDeviceIOProcID pro
     OSStatus error=AudioDeviceStop(device,proc);if(error)return error;
     pthread_mutex_destroy(&proc->lock);free(proc);return 0;
 }
+OSStatus AudioDeviceDuck(AudioDeviceID device,float attenuation,AudioTimeStamp *start,uint32_t flags) {
+    (void)device;(void)attenuation;(void)start;(void)flags;return 0;
+}

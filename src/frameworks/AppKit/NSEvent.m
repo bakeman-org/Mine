@@ -88,6 +88,7 @@ static BOOL custom(NSEventType t) {
 - (void)dealloc { if (handler) Block_release(handler); [super dealloc]; }
 @end
 static NSMutableArray *localMonitors;
+static NSMutableArray *globalMonitors;
 static NSEventMask localMonitorMask;
 NSEvent *mineMonitorLocalEvent(NSEvent *event) {
     NSEventType type=event.type;
@@ -157,9 +158,21 @@ void mineAppKitSetPressedMouseButton(NSUInteger button,BOOL pressed) {
     }
     return monitor;
 }
++ (id)addGlobalMonitorForEventsMatchingMask:(NSEventMask)mask handler:(void (^)(NSEvent *))handler {
+    if (!handler) return nil;
+    MineLocalEventMonitor *monitor=[[[MineLocalEventMonitor alloc] init] autorelease];
+    monitor->mask=mask;
+    monitor->handler=(NSEvent *(^)(NSEvent *))Block_copy(handler);
+    @synchronized(MineLocalEventMonitor.class) {
+        if (!globalMonitors) globalMonitors=[NSMutableArray new];
+        [globalMonitors addObject:monitor];
+    }
+    return monitor;
+}
 + (void)removeMonitor:(id)monitor {
     @synchronized(MineLocalEventMonitor.class) {
         [localMonitors removeObjectIdenticalTo:monitor];
+        [globalMonitors removeObjectIdenticalTo:monitor];
         NSEventMask mask=0;
         for (MineLocalEventMonitor *active in localMonitors) mask|=active->mask;
         __atomic_store_n(&localMonitorMask,mask,__ATOMIC_RELEASE);

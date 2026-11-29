@@ -83,6 +83,8 @@
 #import <Foundation/NSSet.h>
 #import <Foundation/NSScanner.h>
 #import <Foundation/NSScriptCommand.h>
+#import <Foundation/NSScriptSuiteRegistry.h>
+#import <Foundation/NSPort.h>
 #import <Foundation/NSScriptClassDescription.h>
 #import <Foundation/NSScriptObjectSpecifier.h>
 #import <Foundation/NSScriptExecutionContext.h>

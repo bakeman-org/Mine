@@ -37,7 +37,7 @@ enum { NSManagedObjectValidationError=1550, NSValidationMissingMandatoryProperty
  NSMigrationManagerSourceStoreError=134150, NSMigrationManagerDestinationStoreError=134160,
  NSInferredMappingModelError=134190 };
 FOUNDATION_EXPORT NSString *const NSInMemoryStoreType;
-FOUNDATION_EXPORT NSString *const NSSQLiteStoreType, *const NSXMLStoreType, *const NSSQLitePragmasOption;
+FOUNDATION_EXPORT NSString *const NSSQLiteStoreType, *const NSXMLStoreType, *const NSSQLitePragmasOption, *const NSSQLiteManualVacuumOption;
 FOUNDATION_EXPORT NSString *const NSReadOnlyPersistentStoreOption;
 FOUNDATION_EXPORT NSString *const NSMigratePersistentStoresAutomaticallyOption, *const NSInferMappingModelAutomaticallyOption;
 FOUNDATION_EXPORT NSString *const NSPersistentStoreConnectionPoolMaxSizeKey;

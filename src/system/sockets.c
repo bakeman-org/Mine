@@ -1,5 +1,9 @@
 /* SPDX-License-Identifier: MIT */
 #include <netdb.h>
+#include <sys/uio.h>
+#include <errno.h>
+#include <unistd.h>
+#include <string.h>
 #include <arpa/inet.h>
 #include <pthread.h>
 extern int mine_host_socket(int family, int type, int proto);
@@ -103,4 +107,85 @@ ssize_t recvmsg(int fd, struct msghdr *message, int flags) {
 extern const char *mine_host_inet_ntop(int,const void *,char *,socklen_t);
 const char *inet_ntop(int family,const void *address,char *buffer,socklen_t size) {
     return mine_host_inet_ntop(family,address,buffer,size);
+}
+
+/* macOS sendfile(fd, socket, offset, &len, hdtr, flags): copies *len file
+ * bytes starting at offset to the socket, updating *len with the count sent. */
+struct MineSfHdtr { struct iovec *headers; int header_count;
+                    struct iovec *trailers; int trailer_count; };
+int sendfile(int fd,int s,off_t offset,off_t *len,struct MineSfHdtr *hdtr,int flags) {
+    (void)flags;
+    if (!len) {errno=EINVAL;return -1;}
+    off_t remaining=*len,sent=0;
+    char buffer[65536];
+    if (hdtr&&hdtr->header_count) {
+        ssize_t wrote=writev(s,hdtr->headers,hdtr->header_count);
+        if (wrote<0)return -1;
+    }
+    if (lseek(fd,offset,SEEK_SET)<0)return -1;
+    while (remaining>0) {
+        ssize_t got=read(fd,buffer,remaining<(off_t)sizeof(buffer)?(size_t)remaining:sizeof(buffer));
+        if (got<0){if(sent&&errno==EINTR)break;return -1;}
+        if (!got)break;
+        ssize_t put=0;
+        while (put<got) {
+            ssize_t wrote=write(s,buffer+put,(size_t)(got-put));
+            if (wrote<0){if(sent&&errno==EINTR)break;return -1;}
+            put+=wrote;sent+=wrote;
+        }
+        if (put<got)break;
+        remaining-=got;
+    }
+    if (hdtr&&hdtr->trailer_count) {
+        if (writev(s,hdtr->trailers,hdtr->trailer_count)<0)return -1;
+    }
+    *len=sent;
+    return 0;
+}
+
+/* Apple's extended gather socket I/O. The guest sends or receives the
+ * messages one at a time through the regular bridge and reports how many
+ * completed, matching the count semantics of theDarwin interface. */
+struct MineMsghdrX { void *msg_name; socklen_t msg_namelen; struct iovec *msg_iov;
+                     int msg_iovlen; void *msg_control; socklen_t msg_controllen; int msg_flags; };
+ssize_t sendmsg_x(int s,struct MineMsghdrX *messages,unsigned int count,int flags) {
+    ssize_t completed=0;
+    for (unsigned int i=0;i<count;i++) {
+        struct msghdr message;
+        memset(&message,0,sizeof(message));
+        message.msg_name=messages[i].msg_name;
+        message.msg_namelen=messages[i].msg_namelen;
+        message.msg_iov=messages[i].msg_iov;
+        message.msg_iovlen=(size_t)messages[i].msg_iovlen;
+        message.msg_control=messages[i].msg_control;
+        message.msg_controllen=messages[i].msg_controllen;
+        message.msg_flags=messages[i].msg_flags;
+        pthread_testcancel();
+        ssize_t result=mine_host_sendmsg(s,&message,flags);
+        if (result<0){if(!completed)return -1;break;}
+        pthread_testcancel();
+        completed++;
+    }
+    return completed;
+}
+ssize_t recvmsg_x(int s,struct MineMsghdrX *messages,unsigned int count,int flags) {
+    ssize_t completed=0;
+    for (unsigned int i=0;i<count;i++) {
+        struct msghdr message;
+        memset(&message,0,sizeof(message));
+        message.msg_name=messages[i].msg_name;
+        message.msg_namelen=messages[i].msg_namelen;
+        message.msg_iov=messages[i].msg_iov;
+        message.msg_iovlen=(size_t)messages[i].msg_iovlen;
+        message.msg_control=messages[i].msg_control;
+        message.msg_controllen=messages[i].msg_controllen;
+        message.msg_flags=0;
+        pthread_testcancel();
+        ssize_t result=mine_host_recvmsg(s,&message,flags);
+        pthread_testcancel();
+        if (result<0){if(!completed)return -1;break;}
+        messages[i].msg_flags=message.msg_flags;
+        completed++;
+    }
+    return completed;
 }

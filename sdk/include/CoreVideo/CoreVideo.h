@@ -195,6 +195,7 @@ IOSurfaceRef CVPixelBufferGetIOSurface(CVPixelBufferRef);
 CVBufferRef CVBufferRetain(CVBufferRef);
 void CVBufferRelease(CVBufferRef);
 CFTypeRef CVBufferCopyAttachment(CVBufferRef,CFStringRef,CVAttachmentMode *);
+Boolean CVBufferHasAttachment(CVBufferRef,CFStringRef);
 CFDictionaryRef CVBufferCopyAttachments(CVBufferRef,CVAttachmentMode);
 void CVBufferSetAttachment(CVBufferRef,CFStringRef,CFTypeRef,CVAttachmentMode);
 void CVBufferSetAttachments(CVBufferRef,CFDictionaryRef,CVAttachmentMode);

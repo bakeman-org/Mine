@@ -128,6 +128,38 @@ static malloc_zone_t purgeable_zone = {.size = zone_size,
 malloc_zone_t *malloc_default_purgeable_zone(void) {
     return &purgeable_zone;
 }
+kern_return_t malloc_get_all_zones(task_t task, memory_reader_t *reader,
+                                   vm_address_t **addresses, unsigned *count) {
+    (void)task; (void)reader;
+    if (!addresses || !count)
+        return KERN_INVALID_ARGUMENT;
+    static vm_address_t *snapshot;
+    static unsigned capacity;
+    pthread_mutex_lock(&zone_lock);
+    unsigned needed = 0;
+    for (ZoneEntry *entry = zones; entry; entry = entry->next)
+        if (entry->zone != &purgeable_zone)
+            ++needed;
+    if (needed > capacity) {
+        vm_address_t *resized = realloc(snapshot, needed * sizeof(*snapshot));
+        if (!resized) {
+            pthread_mutex_unlock(&zone_lock);
+            return KERN_RESOURCE_SHORTAGE;
+        }
+        snapshot = resized;
+        capacity = needed;
+    }
+    /* Public enumeration is oldest-first; the internal cursor list is newest-
+     * first. The purgeable default is obtained through its dedicated API. */
+    unsigned at = needed;
+    for (ZoneEntry *entry = zones; entry; entry = entry->next)
+        if (entry->zone != &purgeable_zone)
+            snapshot[--at] = (vm_address_t)entry->zone;
+    *addresses = snapshot;
+    *count = needed;
+    pthread_mutex_unlock(&zone_lock);
+    return KERN_SUCCESS;
+}
 static int update_purgeable_allocation(void *pointer, int state) {
     if (pointer && !((uintptr_t)pointer & vm_page_mask)) {
         const size_t size = malloc_size(pointer);
@@ -172,8 +204,6 @@ void malloc_zone_register(malloc_zone_t *zone) {
         abort();
 }
 void malloc_zone_unregister(malloc_zone_t *zone) {
-    if (zone == &default_zone || zone == &purgeable_zone)
-        abort();
     pthread_mutex_lock(&zone_lock);
     ZoneEntry **link = &zones;
     while (*link && (*link)->zone != zone)
@@ -184,7 +214,10 @@ void malloc_zone_unregister(malloc_zone_t *zone) {
     while (entry && entry->readers)
         pthread_cond_wait(&zone_changed, &zone_lock);
     pthread_mutex_unlock(&zone_lock);
-    free(entry);
+    /* PartitionAlloc temporarily unregisters the default zone to change the
+     * registry order. Its two built-in entries have static storage. */
+    if (entry != &default_entry && entry != &purgeable_entry)
+        free(entry);
 }
 malloc_zone_t *malloc_create_zone(vm_size_t initial, unsigned flags) {
     (void)initial; // Allocation arenas grow on demand.

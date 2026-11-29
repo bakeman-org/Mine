@@ -78,6 +78,7 @@ static void ensure(void) {
         add(@"com.apple.application-bundle",@[@"com.apple.package",@"com.apple.bundle",@"com.apple.application"],@{@"public.filename-extension":@[@"app"]},@"ApplicationBundle",NO,NO);
         add(@"public.text",@[@"public.data",@"public.content"],@{},@"Text",NO,NO);
         add(@"public.plain-text",@[@"public.text"],@{@"public.filename-extension":@[@"txt",@"text"],@"public.mime-type":@[@"text/plain"]},@"PlainText",NO,NO);
+        add(@"public.vcard",@[@"public.text"],@{@"public.filename-extension":@[@"vcf"],@"public.mime-type":@[@"text/vcard"]},@"VCard",NO,NO);
         add(@"public.utf8-plain-text", @[@"public.plain-text"], @{}, @"UTF-8 Plain Text", NO, NO);
         add(@"public.xml",@[@"public.text"],@{@"public.filename-extension":@[@"xml"],@"public.mime-type":@[@"application/xml",@"text/xml"]},@"XML",NO,NO);
         add(@"public.image",@[@"public.data",@"public.content"],@{},@"Image",NO,NO);

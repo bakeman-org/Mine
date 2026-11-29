@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: MIT */
 #pragma once
 #import <objc/NSObject.h>
-@class NSMutableDictionary;
+@class NSMutableDictionary, NSArray;
 
 @interface NSThread : NSObject
 + (NSThread *)currentThread;
@@ -18,4 +18,5 @@
 + (void)detachNewThreadWithBlock:(void (^)(void))block;
 #endif
 + (void)sleepForTimeInterval:(double)seconds;
++ (NSArray *)callStackSymbols;
 @end

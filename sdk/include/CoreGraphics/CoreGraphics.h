@@ -22,6 +22,10 @@ enum { kCGErrorSuccess=0,kCGErrorFailure=1000,kCGErrorIllegalArgument=1001,
        kCGErrorCannotComplete=1004,kCGErrorNotImplemented=1006 };
 typedef struct CGEvent *CGEventRef;
 typedef struct CGEventSource *CGEventSourceRef;
+typedef struct CGRegion *CGRegionRef;
+typedef uint32_t CGEventField;
+enum { kCGMouseEventClickState = 1, kCGMouseEventDeltaX = 6, kCGMouseEventDeltaY = 7,
+       kCGKeyboardEventKeycode = 9 };
 typedef uint32_t CGEventType;
 typedef uint32_t CGMouseButton;
 enum { kCGMouseButtonLeft = 0, kCGMouseButtonRight = 1, kCGMouseButtonCenter = 2 };
@@ -120,7 +124,15 @@ CGEventFlags CGEventGetFlags(CGEventRef);
 void CGEventSetTimestamp(CGEventRef, CGEventTimestamp);
 CGEventTimestamp CGEventGetTimestamp(CGEventRef);
 CGEventType CGEventGetType(CGEventRef);
+int64_t CGEventGetIntegerValueField(CGEventRef,CGEventField);
+CGEventRef CGEventCreateFromData(CGEventSourceRef,CFDataRef);
+CFTimeInterval CGEventSourceSecondsSinceLastEventType(CGEventSourceRef,CGEventType);
 void CGGetLastMouseDelta(int32_t *deltaX,int32_t *deltaY);
+#include <CoreGraphics/CGAffineTransform.h>
+void *_CGSDefaultConnection(void);
+CGError CGSSetDenyWindowServerConnections(void *,Boolean);
+CGError CGSSetWindowCaptureExcludeShape(void *,uint64_t,void *);
+CGError CGSSetWindowTransform(void *,uint64_t,CGAffineTransform);
 CGError CGAssociateMouseAndMouseCursorPosition(uint32_t connected);
 CGError CGWarpMouseCursorPosition(CGPoint point);
 CGError CGDisplayMoveCursorToPoint(CGDirectDisplayID display,CGPoint point);
@@ -214,4 +226,5 @@ CGColorRef CGColorCreateCopyByMatchingToColorSpace(CGColorSpaceRef,CGColorRender
 #include <CoreGraphics/CGResources.h>
 
 #include <CoreGraphics/CGWindow.h>
+#include <CoreGraphics/CGCompat.h>
 

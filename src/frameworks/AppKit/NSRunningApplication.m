@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #import <AppKit/NSRunningApplication.h>
+#import <AppKit/NSApplication.h>
 #include <mine/app_discovery.h>
 #include <string.h>
 @interface NSRunningApplication ()
@@ -40,6 +41,16 @@ static int collect(const char *path, int pid, void *p) {
         _bundle = [bundle retain];
     }
     return self;
+}
+- (BOOL)isActive {
+    return self.processIdentifier == NSProcessInfo.processInfo.processIdentifier && NSApplication.sharedApplication.active;
+}
+- (BOOL)activateWithOptions:(NSApplicationActivationOptions)options {
+    if (self.processIdentifier != NSProcessInfo.processInfo.processIdentifier) return NO;
+    NSApplication *application = NSApplication.sharedApplication;
+    if (!(options & NSApplicationActivateNoWindows)) [application unhide:nil];
+    [application activateIgnoringOtherApps:(options & NSApplicationActivateIgnoringOtherApps) != 0];
+    return YES;
 }
 + (NSRunningApplication *)currentApplication {
     static NSRunningApplication *current;

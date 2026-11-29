@@ -9,7 +9,7 @@
 extern "C" {
 #endif
 typedef struct __CFBundle *CFBundleRef;
-extern CFStringRef const kCFBundleIdentifierKey,kCFBundleNameKey,kCFBundleVersionKey;
+extern CFStringRef const kCFBundleIdentifierKey,kCFBundleNameKey,kCFBundleVersionKey,kCFBundleExecutableKey;
 CFBundleRef CFBundleGetBundleWithIdentifier(CFStringRef);
 CFDictionaryRef CFBundleGetInfoDictionary(CFBundleRef);
 CFBundleRef CFBundleCreate(CFAllocatorRef, CFURLRef);

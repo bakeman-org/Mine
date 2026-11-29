@@ -12,6 +12,9 @@
     BOOL _multiple;
 }
 @synthesize target = _target, selectedFont = _selectedFont, isMultiple = _multiple;
++ (void)setFontPanelFactory:(Class)factory { (void)factory; }
+- (NSInteger)weightOfFont:(NSFont *)font { (void)font; return 5; }
+- (NSFont *)convertWeight:(BOOL)up ofFont:(NSFont *)font { (void)up; return font; }
 + (NSFontManager *)sharedFontManager {
     static NSFontManager *manager;
     @synchronized(self) {

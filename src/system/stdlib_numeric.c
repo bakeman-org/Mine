@@ -18,6 +18,12 @@ float nanf(const char *tagp) {
     return nan.value;
 }
 
+double nan(const char *tagp) {
+    (void)tagp;
+    union { unsigned long long bits; double value; } nan = {0x7ff8000000000000ull};
+    return nan.value;
+}
+
 double atof(const char *s) {
     return strtod(s, NULL);
 }

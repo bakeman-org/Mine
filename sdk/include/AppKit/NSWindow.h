@@ -227,6 +227,7 @@ enum { NSWindowSharingNone=0, NSWindowSharingReadOnly=1, NSWindowSharingReadWrit
 - (void)displayIfNeeded;
 - (void)disableScreenUpdatesUntilFlush;
 @property BOOL viewsNeedDisplay;
+@property(nonatomic, assign) Class restorationClass;
 @end
 @interface NSWindow (NSSheets)
 @property(readonly,getter=isSheet) BOOL sheet;

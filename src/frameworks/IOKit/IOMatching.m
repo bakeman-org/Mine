@@ -236,6 +236,97 @@ kern_return_t IORegistryCreateIterator(mach_port_t port,const io_name_t plane,IO
     (void)options;
     return mine_iokit_query(NULL,NULL,out);
 }
+// Registry paths address the IOService plane, e.g. "IOService:/" for the
+// registry root or "IOService:/id" for an entry below it. Path segments are
+// matched against the real parent chain of catalog entries, so only entries
+// actually published by this registry resolve.
+static kern_return_t registryRoot(io_registry_entry_t *out) {
+    io_iterator_t iterator=IO_OBJECT_NULL;
+    if(mine_iokit_query(NULL,NULL,&iterator))return kIOReturnNoDevice;
+    kern_return_t status=kIOReturnNoDevice;
+    io_registry_entry_t candidate=IO_OBJECT_NULL;
+    for(;;){
+        candidate=IOIteratorNext(iterator);
+        if(candidate==IO_OBJECT_NULL)break;
+        struct mine_iokit_info info;
+        if(!mine_iokit_info(candidate,&info) && (info.flags&MINE_IOKIT_REGISTRY_ROOT)){
+            *out=candidate;
+            status=KERN_SUCCESS;
+            break;
+        }
+        IOObjectRelease(candidate);
+    }
+    IOObjectRelease(iterator);
+    return status;
+}
+static kern_return_t chainToRoot(io_registry_entry_t entry,NSMutableArray **chain) {
+    // Collect the names from the entry up to (but excluding) the root.
+    *chain=[NSMutableArray array];
+    io_registry_entry_t current=entry;
+    kern_return_t status=kIOReturnNoDevice;
+    for(;;){
+        struct mine_iokit_info info;
+        if(mine_iokit_info(current,&info)){IOObjectRelease(current);return status;}
+        if(info.flags&MINE_IOKIT_REGISTRY_ROOT){
+            IOObjectRelease(current);
+            return KERN_SUCCESS;
+        }
+        io_name_t name={0};
+        if(IORegistryEntryGetName(current,name)){IOObjectRelease(current);return status;}
+        [*chain addObject:[NSString stringWithUTF8String:name]];
+        io_registry_entry_t parent=IO_OBJECT_NULL;
+        if(IORegistryEntryGetParentEntry(current,"IOService",&parent)){IOObjectRelease(current);return status;}
+        IOObjectRelease(current);
+        current=parent;
+    }
+}
+kern_return_t IORegistryEntryFromPath(mach_port_t master,const io_string_t path,io_registry_entry_t *entry) {
+    if(entry)*entry=IO_OBJECT_NULL;
+    if(!entry || !path)return kIOReturnBadArgument;
+    if(master!=kIOMainPortDefault && !mine_iokit_valid_main(master))return KERN_INVALID_NAME;
+    const char *plane=strchr(path,':');
+    if(!plane || strncmp(path,"IOService",plane-path))return kIOReturnBadArgument;
+    const char *remainder=plane+1;
+    while(*remainder=='/')++remainder;
+    io_registry_entry_t root=IO_OBJECT_NULL;
+    kern_return_t status=registryRoot(&root);
+    if(status)return status;
+    if(!*remainder){
+        *entry=root;
+        return KERN_SUCCESS;
+    }
+    // Every path element below the root must name one entry of the parent
+    // chain, matching the registry's actual shape rather than fabricating one.
+    NSMutableArray *segments=[NSMutableArray array];
+    NSString *rest=[NSString stringWithUTF8String:remainder];
+    for(NSString *part in [rest componentsSeparatedByString:@"/"])
+        if(part.length) [segments addObject:part];
+    if(!segments.count){
+        IOObjectRelease(root);
+        return kIOReturnBadArgument;
+    }
+    io_iterator_t iterator=IO_OBJECT_NULL;
+    if(mine_iokit_query(NULL,NULL,&iterator)){
+        IOObjectRelease(root);
+        return kIOReturnNoDevice;
+    }
+    kern_return_t result=kIOReturnNoDevice;
+    io_registry_entry_t candidate=IO_OBJECT_NULL;
+    for(;;){
+        candidate=IOIteratorNext(iterator);
+        if(candidate==IO_OBJECT_NULL)break;
+        NSMutableArray *chain=nil;
+        if(!chainToRoot(candidate,&chain) && [chain isEqualToArray:segments]){
+            *entry=candidate;
+            result=KERN_SUCCESS;
+            break;
+        }
+        IOObjectRelease(candidate);
+    }
+    IOObjectRelease(iterator);
+    IOObjectRelease(root);
+    return result;
+}
 kern_return_t IOServiceOpen(io_service_t service,task_t task,uint32_t type,io_connect_t *connection) {
     if(!connection)return kIOReturnBadArgument;*connection=IO_OBJECT_NULL;
     if(task!=mach_task_self())return KERN_INVALID_TASK;

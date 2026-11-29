@@ -3,8 +3,11 @@
 #include <CoreGraphics/CoreGraphics.h>
 #include <CoreText/CoreText.h>
 #include <ApplicationServices/Processes.h>
+#include <ApplicationServices/PMCore.h>
 #include <ApplicationServices/Icons.h>
 #include <ApplicationServices/Pasteboard.h>
+#include <ApplicationServices/Accessibility.h>
+#include <ApplicationServices/UniversalAccess.h>
 #ifdef __cplusplus
 extern "C" {
 #endif

@@ -1095,3 +1095,7 @@ CVReturn mine_cv_pixel_transfer_nv12(CVPixelBufferRef source,CVPixelBufferRef de
     }
     return result;
 }
+KEY(kCVImageBufferAmbientViewingEnvironmentKey,"CVImageBufferAmbientViewingEnvironment");
+Boolean CVBufferHasAttachment(CVBufferRef value,CFStringRef key) {
+    return attachment(value,key,NULL,NO)!=NULL;
+}

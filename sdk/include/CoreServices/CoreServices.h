@@ -10,6 +10,7 @@
 #include <CoreServices/Folders.h>
 #include <CoreServices/AEDataModel.h>
 #include <CoreServices/Backup.h>
+#include <CoreServices/CarbonLegacy.h>
 #include <CoreServices/Resources.h>
 #include <CoreServices/IconsCore.h>
 #include <CoreServices/Components.h>

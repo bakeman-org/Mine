@@ -254,3 +254,9 @@ OSStatus SecPKCS12Import(CFDataRef encoded, CFDictionaryRef rawOptions, CFArrayR
     CFRelease(identity);
     return 0;
 }
+
+OSStatus SecIdentityCopyPreferred(CFStringRef name, SecCertificateRef preferred, CFArrayRef chain) {
+    (void)preferred; (void)chain;
+    if (!name) return errSecParam;
+    return errSecItemNotFound;
+}

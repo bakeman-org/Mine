@@ -47,7 +47,7 @@
     copy.leaf=self.leaf;copy.loaded=self.loaded;copy.alternateImage=self.alternateImage;copy.representedObject=self.representedObject;
     return copy;
 }
-- (void)dealloc { [_alternateImage release];[_representedObject release];[super dealloc]; }
+- (void)dealloc { [_alternateImage release];[super dealloc]; }
 @end
 
 @interface MineBrowserColumn : NSObject {

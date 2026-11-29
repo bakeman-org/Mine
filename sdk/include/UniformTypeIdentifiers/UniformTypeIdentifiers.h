@@ -58,5 +58,7 @@ extern UTType *const UTTypeAIFF;
 extern UTType *const UTTypeWAV;
 extern UTType *const UTTypePDF;
 extern UTType *const UTType3DContent;
+extern UTType *const UTTypeBundle,*const UTTypeExecutable,*const UTTypeDirectory,*const UTTypeApplication,*const UTTypeApplicationBundle;
+extern UTType *const UTTypeFileURL,*const UTTypeVCard;
 extern NSString *const UTTagClassFilenameExtension,*const UTTagClassMIMEType,*const UTTagClassOSType;
 #endif

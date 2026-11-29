@@ -12,6 +12,8 @@ FOUNDATION_EXPORT NSString *const kODAttributeTypeAllAttributes;
 FOUNDATION_EXPORT NSString *const kODAttributeTypeAltSecurityIdentities;
 FOUNDATION_EXPORT NSString *const kODAttributeTypeMetaRecordName;
 FOUNDATION_EXPORT NSString *const kODAttributeTypeRecordName;
+FOUNDATION_EXPORT NSString *const kODAttributeTypeStandardOnly;
+FOUNDATION_EXPORT NSString *const kODAttributeTypeUserShell;
 FOUNDATION_EXPORT NSString *const kODRecordTypeUsers;
 @class ODNode, ODQuery, ODRecord;
 @interface ODSession : NSObject
