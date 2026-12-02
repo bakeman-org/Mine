@@ -524,7 +524,7 @@ def build_frameworks(root, build, compile_file, run, linker, system, objc_runtim
             link_flags += ['-compatibility_version', '2.0', '-current_version', '2.0']
         if name in ('Carbon', 'GameController'):
             tis_stub=build/'guest-objects/libTISHost.tbd'
-            tis_stub.write_text("--- !tapi-tbd-v3\narchs: [ x86_64 ]\nplatform: macosx\ninstall-name: '/usr/lib/mine/libHost.dylib'\nexports:\n  - archs: [ x86_64 ]\n    symbols: [ _mine_host_window_keyboard_snapshot ]\n...\n")
+            tis_stub.write_text("--- !tapi-tbd-v3\narchs: [ x86_64 ]\nplatform: macosx\ninstall-name: '/usr/lib/mine/libHost.dylib'\nexports:\n  - archs: [ x86_64 ]\n    symbols: [ _mine_host_window_keyboard_snapshot, _mine_window_key_is_pressed ]\n...\n")
             link_flags.append(str(tis_stub))
         if name in ('CoreData', 'AppKit', 'Photos', 'Cinematic', 'SystemConfiguration', 'Network', 'CoreFoundation', 'IOKit', 'LocalAuthentication', 'CoreBluetooth', 'IOBluetooth', 'CoreMIDI', 'CryptoTokenKit'):
             compile_flags += ['-I', str(build/'dispatch-source')]

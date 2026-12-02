@@ -11,6 +11,7 @@ NSString *const MPMediaItemPropertyArtwork = @"artwork";
 NSString *const MPMediaItemPropertyPlaybackDuration = @"playbackDuration";
 NSString *const MPMediaItemPropertyTitle = @"title";
 NSString *const MPNowPlayingInfoPropertyElapsedPlaybackTime = @"elapsedPlaybackTime";
+NSString *const MPNowPlayingInfoPropertyCurrentPlaybackDate = @"currentPlaybackDate";
 NSString *const MPNowPlayingInfoPropertyIsLiveStream = @"isLiveStream";
 NSString *const MPNowPlayingInfoPropertyPlaybackProgress = @"playbackProgress";
 NSString *const MPNowPlayingInfoPropertyPlaybackRate = @"playbackRate";

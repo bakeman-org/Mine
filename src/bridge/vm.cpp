@@ -1368,7 +1368,7 @@ static int posix_lock(const void *address, size_t size, int lock) {
 }
 static void *posix_map_impl(void *hint, size_t size, int prot, int flags, int fd, int64_t offset, bool translated) {
     constexpr int shared = 1, private_map = 2, fixed = 0x10, noreserve = 0x40,
-                  anonymous = 0x1000;
+                  jit = 0x800, anonymous = 0x1000;
     const bool trace = std::getenv("MINE_TRACE_MMAP");
     if (trace)
         std::fprintf(stderr, "mine: V8 mmap hint=%p size=%#zx prot=%#x flags=%#x fd=%#x offset=%#llx\n",
@@ -1386,7 +1386,7 @@ static void *posix_map_impl(void *hint, size_t size, int prot, int flags, int fd
     rounded = (size + alignment_mask) & ~alignment_mask;
     if (translated && (prot & (VM_PROT_WRITE | VM_PROT_EXECUTE)) == (VM_PROT_WRITE | VM_PROT_EXECUTE))
         return fail(EACCES);
-    if (flags & ~(shared | private_map | fixed | anonymous)) return fail(ENOTSUP);
+    if (flags & ~(shared | private_map | fixed | anonymous | noreserve | jit)) return fail(ENOTSUP);
     int native = flags & shared ? MAP_SHARED : MAP_PRIVATE;
     unsigned tag = 0;
     if (flags & anonymous) {

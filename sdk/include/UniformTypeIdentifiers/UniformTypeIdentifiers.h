@@ -31,6 +31,10 @@ __attribute__((swift_name("UTTypeReference")))
 @end
 #ifndef MINE_UTTYPE_DEFINE_GLOBALS
 extern UTType *const UTTypeItem;
+extern UTType *const UTTypeContent;
+extern UTType *const UTTypeUTF8PlainText;
+extern UTType *const UTTypeInternetLocation;
+extern UTType *const UTTypeInternetShortcut;
 extern UTType *const UTTypeData;
 extern UTType *const UTTypePackage;
 extern UTType *const UTTypeImage;

@@ -185,9 +185,13 @@ Examples:
         std::string extension = input_path.extension().string();
         for (auto &c : extension) c = char(std::tolower((unsigned char)c));
         const bool from_image = fs::is_regular_file(input_path) && extension == ".dmg";
+        // Attachments exist only for the duration of the launch: the guard
+        // detaches the mounted volume once the guest exits, so repeated
+        // launches stop leaving /dev/loop* and /media entries behind.
+        AttachmentGuard image_mounts;
         if (from_image)
             input_path = resolve_disk_image(
-                input_path, (saw_runtime ? runtime : runtime_path()) / "usr/libexec/mine/apfs-fuse");
+                input_path, (saw_runtime ? runtime : runtime_path()) / "usr/libexec/mine/apfs-fuse", image_mounts);
         std::string bundle_minimum;
         auto path = application(input_path, &bundle_minimum);
         verbose_event("bundle", "guest executable " + path.string() +

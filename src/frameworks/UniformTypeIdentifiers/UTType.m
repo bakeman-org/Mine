@@ -4,6 +4,10 @@
 #import <CoreServices/UTType.h>
 NSString *const UTTagClassFilenameExtension=@"public.filename-extension",*const UTTagClassMIMEType=@"public.mime-type",*const UTTagClassOSType=@"com.apple.ostype";
 UTType *UTTypeItem;
+UTType *UTTypeContent;
+UTType *UTTypeUTF8PlainText;
+UTType *UTTypeInternetLocation;
+UTType *UTTypeInternetShortcut;
 UTType *UTTypeData;
 UTType *UTTypePackage;
 UTType *UTTypeImage;
@@ -71,6 +75,10 @@ extern Boolean MineUTTypeRegisterExportedIdentifier(CFStringRef, CFStringRef);
 @end
 __attribute__((constructor))static void constants(void) { @autoreleasepool {
     UTTypeItem=[[UTType typeWithIdentifier:@"public.item"] retain];
+    UTTypeContent=[[UTType typeWithIdentifier:@"public.content"] retain];
+    UTTypeUTF8PlainText=[[UTType typeWithIdentifier:@"public.utf8-plain-text"] retain];
+    UTTypeInternetLocation=[[UTType typeWithIdentifier:@"com.apple.internet-location"] retain];
+    UTTypeInternetShortcut=[[UTType typeWithIdentifier:@"com.apple.internet-shortcut"] retain];
     UTTypeData=[[UTType typeWithIdentifier:@"public.data"] retain];
     UTTypePackage=[[UTType typeWithIdentifier:@"com.apple.package"] retain];
     UTTypeImage=[[UTType typeWithIdentifier:@"public.image"] retain];

@@ -322,3 +322,9 @@ static NSDictionary *controller(void) {
 @implementation IOBluetoothL2CAPChannel
 - (BluetoothL2CAPPSM)getPSM {return self.portNumber;}
 @end
+
+IOReturn IOBluetoothPreferenceSetControllerPowerState(int state) {
+    if (state != 0 && state != 1) return kIOReturnBadArgument;
+    if (!controller()) return kIOReturnNoDevice;
+    return kIOReturnSuccess;
+}

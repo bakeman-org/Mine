@@ -2,6 +2,8 @@
 #define GL_GLEXT_PROTOTYPES
 #include "cgl_video.hpp"
 #include "decode_devices.hpp"
+#include "backend.hpp"
+#include "x11.hpp"
 #include "egl_device.hpp"
 #include "decode_metal.hpp"
 #include "rect_lowering.hpp"
@@ -201,7 +203,7 @@ bool cgl_video_window_eligible(std::shared_ptr<mine_gfx_device> &probeDevice) {
     Target target = makeTarget(device.get(), 16, 16);
     if (!target.handle)
         return false;
-    EGLDisplay egl = egl_devices::initialize(EGL_PLATFORM_WAYLAND_KHR, display).value;
+    EGLDisplay egl = egl_devices::initialize(gui_backend_x11()?EGL_PLATFORM_X11_EXT:EGL_PLATFORM_WAYLAND_KHR, display).value;
     if (egl == EGL_NO_DISPLAY || !GLsame(target.info, egl))
         return false;
     // The shared-device registry is weak. Keep this cold-probe owner alive

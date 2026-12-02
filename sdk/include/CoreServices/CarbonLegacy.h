@@ -25,3 +25,4 @@ OSErr PtrToHand(const void *source,Handle *destination,Size size);
 #ifdef __cplusplus
 }
 #endif
+void _CSCheckFixDisable(uint64_t);

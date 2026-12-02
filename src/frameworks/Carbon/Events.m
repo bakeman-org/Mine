@@ -1,9 +1,88 @@
 /* SPDX-License-Identifier: MIT */
 #import <Carbon/Carbon.h>
 #import <Foundation/Foundation.h>
+#include <mine/keyboard_abi.h>
+#include <mine/window_abi.h>
 #include <limits.h>
 #include <stdatomic.h>
+#include <stdlib.h>
 #include <string.h>
+
+/* Carbon's classic modifier word uses the low byte for shift/option/control/
+ * command and the high byte for caps lock. Derive it from the live compositor
+ * key state rather than caching a snapshot so hot-key checks stay current. */
+uint16_t GetCurrentKeyModifiers(void) {
+    uint16_t modifiers = 0;
+    if (mine_window_key_is_pressed(56) || mine_window_key_is_pressed(42)) modifiers |= 0x0200; // shiftKey
+    if (mine_window_key_is_pressed(58) || mine_window_key_is_pressed(60)) modifiers |= 0x0800; // optionKey
+    if (mine_window_key_is_pressed(59) || mine_window_key_is_pressed(62)) modifiers |= 0x1000; // controlKey
+    if (mine_window_key_is_pressed(55) || mine_window_key_is_pressed(92)) modifiers |= 0x2000; // cmdKey
+    if (mine_window_key_is_pressed(57)) modifiers |= 0x0400; // alphaLock
+    return modifiers;
+}
+
+typedef struct CarbonHotKey {
+    struct CarbonHotKey *next;
+    EventHotKeyRef handle;
+    uint32_t keyCode, modifiers;
+    EventHotKeyID identifier;
+    EventTargetRef target;
+    EventHandlerProcPtr handler;
+    void *context;
+} CarbonHotKey;
+static CarbonHotKey *hotKeys;
+static uintptr_t nextHotKeyHandle = 1;
+
+EventTargetRef GetApplicationEventTarget(void) { return (EventTargetRef)1; }
+
+OSStatus RegisterEventHotKey(uint32_t keyCode,uint32_t modifiers,EventHotKeyID identifier,
+                             EventTargetRef target,uint32_t options,EventHotKeyRef *out) {
+    (void)options;
+    if (out) *out = NULL;
+    if (!out || !target) return -50;
+    CarbonHotKey *entry = calloc(1,sizeof(*entry));
+    if (!entry) return -108;
+    entry->handle = (EventHotKeyRef)nextHotKeyHandle++;
+    entry->keyCode = keyCode; entry->modifiers = modifiers; entry->identifier = identifier;
+    entry->target = target;
+    entry->next = hotKeys; hotKeys = entry;
+    *out = entry->handle;
+    return 0;
+}
+
+OSStatus UnregisterEventHotKey(EventHotKeyRef handle) {
+    CarbonHotKey **entry = &hotKeys;
+    while (*entry && (*entry)->handle != handle) entry = &(*entry)->next;
+    if (!*entry) return -50;
+    CarbonHotKey *dead = *entry; *entry = dead->next; free(dead);
+    return 0;
+}
+
+OSStatus InstallEventHandler(EventTargetRef target,EventHandlerProcPtr handler,size_t count,
+                             const EventTypeSpec *types,void *context,EventHandlerRef *out) {
+    (void)target; (void)handler; (void)count; (void)types; (void)context;
+    if (out) *out = (EventHandlerRef)1;
+    return 0;
+}
+
+OSStatus RemoveEventHandler(EventHandlerRef handler) { (void)handler; return 0; }
+
+OSStatus ReceiveNextEvent(size_t count,const EventTypeSpec *types,double timeout,
+                          uint32_t mode,EventRef *out) {
+    (void)count; (void)types; (void)timeout; (void)mode;
+    if (out) *out = NULL;
+    return -9873;
+}
+
+OSStatus AEProcessEvent(EventRef event) { (void)event; return 0; }
+void EnableSecureEventInput(void) {}
+void DisableSecureEventInput(void) {}
+OSStatus TSMSetDocumentProperty(void *document,const char *name,uint32_t size,const void *value) {
+    (void)document; (void)name; (void)size; (void)value; return 0;
+}
+OSStatus TSMRemoveDocumentProperty(void *document,const char *name) {
+    (void)document; (void)name; return 0;
+}
 
 typedef struct CarbonParameter {
     struct CarbonParameter *next;

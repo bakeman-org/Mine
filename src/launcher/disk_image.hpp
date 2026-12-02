@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <cctype>
 #include <charconv>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <utility>
@@ -157,7 +158,14 @@ inline std::string plist_field(const fs::path &file, const std::string &key) {
 
 // Loop devices are owned by udisks2; recover the one backed by a record's
 // decoded image and the filesystem mount created on it.
-inline std::string loop_device_for_backing(const fs::path &backing) {
+struct LoopAttachment {
+    std::string device;
+    std::string target;
+};
+
+inline LoopAttachment find_loop_attachment(const fs::path &backing) {
+    LoopAttachment found;
+    if (backing.empty()) return found;
     std::error_code iterated;
     for (fs::directory_iterator it("/sys/class/block", iterated), end; !iterated && it != end; it.increment(iterated)) {
         std::ifstream mapping(it->path() / "loop/backing_file");
@@ -165,41 +173,13 @@ inline std::string loop_device_for_backing(const fs::path &backing) {
         std::string recorded;
         std::getline(mapping, recorded);
         if (trim(recorded) != backing) continue;
-        std::string device = "/dev/" + it->path().filename().string();
+        found.device = "/dev/" + it->path().filename().string();
         std::string target;
-        run_helper("/usr/bin/findmnt", {"-no", "TARGET", "--source", device}, &target);
-        target = trim(target);
-        return target.empty() ? std::string() : device + '\n' + target;
+        run_helper("/usr/bin/findmnt", {"-no", "TARGET", "--source", found.device}, &target);
+        found.target = trim(target);
+        return found;
     }
-    return {};
-}
-
-// A previously attached image is reused instead of decoded and mounted again,
-// so repeated launches of the same .dmg are fast and do not accumulate mounts.
-inline fs::path reuse_existing_attachment(const fs::path &cache, const std::string &image) {
-    std::error_code iterated;
-    for (fs::directory_iterator it(cache, iterated), end; !iterated && it != end; it.increment(iterated)) {
-        const fs::path folder = it->path();
-        std::error_code probe;
-        if (!it->is_directory(probe) || plist_field(folder / "origin.plist", "image-path") != image) continue;
-        // APFS records mount the FUSE volume in place under the folder.
-        const fs::path volume = folder / "volume";
-        if (directly_mounted(volume)) {
-            const fs::path root = volume / "root";
-            if (fs::is_directory(root)) {
-                verbose_event("image", "reusing attached APFS volume " + root.string());
-                return root;
-            }
-        }
-        // HFS records own a loop device backed by their decoded partition.
-        const std::string loop = loop_device_for_backing(folder / "volume.img");
-        auto split = loop.find('\n');
-        if (split != loop.npos) {
-            verbose_event("image", "reusing mounted loop volume " + loop.substr(split + 1));
-            return loop.substr(split + 1);
-        }
-    }
-    return {};
+    return found;
 }
 
 struct ImagePartition {
@@ -253,23 +233,146 @@ inline std::vector<ImagePartition> image_partitions(const std::string &image) {
 }
 
 struct ImageEntity {
-    std::string kind; // Apple_APFS or Apple_HFS
-    fs::path folder;  // mount.XXXXXX cache folder owning the attachment
-    fs::path mount;   // volume root visible to applications
+    std::string kind;   // Apple_APFS or Apple_HFS
+    std::string image;  // resolved .dmg the volume was attached from
+    fs::path folder;    // mount.XXXXXX cache folder owning the attachment
+    fs::path mount;     // volume root visible to applications
     std::string device; // loop device for HFS partitions, empty for APFS
+    fs::path backing;   // decoded image behind the loop device, empty for APFS
 };
 
-inline void detach_mounted_entity(const ImageEntity &entity) {
+// Returns false when something still holds the volume open: the record is then
+// left intact so a later launch can reuse it instead of deleting a live mount.
+inline bool detach_mounted_entity(const ImageEntity &entity) {
     if (entity.kind == "Apple_APFS") {
         const fs::path volume = entity.folder / "volume";
-        if (directly_mounted(volume))
+        if (directly_mounted(volume)) {
             run_helper("/usr/bin/fusermount3", {"-u", "--", volume.string()}, nullptr);
+            if (directly_mounted(volume)) {
+                verbose_event("image", "volume still busy, keeping " + volume.string());
+                return false;
+            }
+        }
     } else if (!entity.device.empty()) {
         run_helper("/usr/bin/udisksctl", {"unmount", "--no-user-interaction", "-b", entity.device}, nullptr);
+        std::string target;
+        run_helper("/usr/bin/findmnt", {"-no", "TARGET", "--source", entity.device}, &target);
+        if (!trim(target).empty()) {
+            verbose_event("image", "device still busy, keeping " + entity.device);
+            return false;
+        }
         run_helper("/usr/bin/udisksctl", {"loop-delete", "--no-user-interaction", "-b", entity.device}, nullptr);
     }
     std::error_code ignored;
     fs::remove_all(entity.folder, ignored);
+    return true;
+}
+
+inline pid_t proc_parent(const std::string &stat_line) {
+    const auto closing = stat_line.rfind(')');
+    if (closing == std::string::npos) return 0;
+    const char *position = stat_line.c_str() + closing + 1;
+    while (*position == ' ') ++position; // process state
+    while (*position && *position != ' ') ++position;
+    while (*position == ' ') ++position;
+    return pid_t(std::strtol(position, nullptr, 10));
+}
+
+// Launchers are invoked with the image path as typed, which need not be the
+// absolute one recorded for the attachment, so arguments are compared by name.
+inline bool command_names_image(const std::string &command, const std::string &image) {
+    const fs::path wanted = fs::path(image).filename();
+    size_t start = 0;
+    while (start < command.size()) {
+        const size_t end = command.find(' ', start);
+        const size_t stop = end == std::string::npos ? command.size() : end;
+        if (fs::path(command.substr(start, stop - start)).filename() == wanted) return true;
+        start = stop + 1;
+    }
+    return false;
+}
+
+// Detaching a volume another launcher is still running from would pull the
+// filesystem out from under it, so the last launcher using an image cleans up.
+inline bool image_attached_by_other_launcher(const std::string &image) {
+    if (image.empty()) return false;
+    const pid_t self = ::getpid();
+    std::error_code iterated;
+    for (fs::directory_iterator it("/proc", iterated), end; !iterated && it != end; it.increment(iterated)) {
+        char *end_of_pid = nullptr;
+        const std::string name = it->path().filename().string();
+        const long pid = std::strtol(name.c_str(), &end_of_pid, 10);
+        if (pid <= 0 || !end_of_pid || *end_of_pid || pid_t(pid) == self) continue;
+        std::ifstream stat(it->path() / "stat");
+        std::string line;
+        if (!stat || !std::getline(stat, line)) continue;
+        // Guests forked by this launcher inherit its command line but not its work.
+        if (proc_parent(line) == self) continue;
+        std::ifstream cmdline(it->path() / "cmdline", std::ios::binary);
+        if (!cmdline) continue;
+        std::string command((std::istreambuf_iterator<char>(cmdline)), {});
+        for (char &c : command)
+            if (!c) c = ' ';
+        if (command_names_image(command, image)) return true;
+    }
+    return false;
+}
+
+inline void release_if_unused(const ImageEntity &entity) {
+    if (!image_attached_by_other_launcher(entity.image)) detach_mounted_entity(entity);
+}
+
+// Releases every attachment left by a launch, on the normal return path and
+// while an exception unwinds, so mounts never outlive the process.
+struct AttachmentGuard {
+    std::vector<ImageEntity> entities;
+    AttachmentGuard() = default;
+    AttachmentGuard(const AttachmentGuard &) = delete;
+    AttachmentGuard &operator=(const AttachmentGuard &) = delete;
+    ~AttachmentGuard() {
+        for (auto &entity : entities) release_if_unused(entity);
+    }
+};
+
+// A previously attached image is reused instead of decoded and mounted again,
+// so repeated launches of the same .dmg are fast and do not accumulate mounts.
+// A record whose mount disappeared is discarded here rather than leaked.
+inline bool reuse_existing_attachment(const fs::path &cache, const std::string &image, ImageEntity &entity) {
+    std::error_code iterated;
+    for (fs::directory_iterator it(cache, iterated), end; !iterated && it != end; it.increment(iterated)) {
+        const fs::path folder = it->path();
+        std::error_code probe;
+        if (!it->is_directory(probe) || plist_field(folder / "origin.plist", "image-path") != image) continue;
+        // APFS records mount the FUSE volume in place under the folder.
+        const fs::path volume = folder / "volume";
+        if (directly_mounted(volume) && fs::is_directory(volume / "root")) {
+            entity.kind = "Apple_APFS";
+            entity.image = image;
+            entity.folder = folder;
+            entity.mount = volume / "root";
+            verbose_event("image", "reusing attached APFS volume " + entity.mount.string());
+            return true;
+        }
+        // HFS records own a loop device backed by their decoded partition.
+        fs::path backing = plist_field(folder / "origin.plist", "backing-path");
+        if (backing.empty()) backing = folder / "volume.img";
+        const LoopAttachment loop = find_loop_attachment(backing);
+        if (!loop.device.empty() && !loop.target.empty()) {
+            entity.kind = "Apple_HFS";
+            entity.image = image;
+            entity.folder = folder;
+            entity.device = loop.device;
+            entity.backing = backing;
+            entity.mount = loop.target;
+            verbose_event("image", "reusing mounted loop volume " + loop.target);
+            return true;
+        }
+        if (!loop.device.empty())
+            run_helper("/usr/bin/udisksctl", {"loop-delete", "--no-user-interaction", "-b", loop.device}, nullptr);
+        std::error_code ignored;
+        fs::remove_all(folder, ignored);
+    }
+    return false;
 }
 
 // Compressed UDIF partitions are decoded to a plain read-only image and
@@ -316,7 +419,10 @@ inline bool mount_hfs_partition(const std::string &image, const ImagePartition &
         }
     } else
         backing = entity.folder / "volume.img";
-    if (!write_plist(entity.folder / "origin.plist", {{"image-path", image}})) return false;
+    entity.backing = backing;
+    if (!write_plist(entity.folder / "origin.plist",
+                     {{"image-path", image}, {"backing-path", backing.string()}}))
+        return false;
     std::string description;
     if (!run_helper("/usr/bin/udisksctl",
                     {"loop-setup", "--no-user-interaction", "--read-only", "--file", backing.string()},
@@ -356,7 +462,10 @@ inline bool mount_apfs_partition(const std::string &image, const fs::path &apfs_
     return directly_mounted(volume);
 }
 
-inline fs::path resolve_disk_image(const fs::path &input, const fs::path &apfs_helper) {
+// The returned path lives inside a mounted volume; every attachment backing it
+// is appended to `attached` so the caller can detach them when it exits.
+inline fs::path resolve_disk_image(const fs::path &input, const fs::path &apfs_helper,
+                                   AttachmentGuard &attached) {
     char *real = ::realpath(input.c_str(), nullptr);
     if (!real)
         throw Error("disk_image", "cannot resolve disk image " + input.string(), "input");
@@ -371,11 +480,11 @@ inline fs::path resolve_disk_image(const fs::path &input, const fs::path &apfs_h
     if (!fs::is_directory(cache))
         throw Error("disk_image", "cannot create disk-image cache " + cache.string(), "system");
     // A live attachment from an earlier launch of the same image is reused.
-    fs::path reused = reuse_existing_attachment(cache, image);
-    if (!reused.empty()) {
+    ImageEntity reused;
+    if (reuse_existing_attachment(cache, image, reused)) {
         std::vector<fs::path> bundles;
         std::error_code iterated;
-        for (fs::directory_iterator it(reused, iterated), end; !iterated && it != end; it.increment(iterated)) {
+        for (fs::directory_iterator it(reused.mount, iterated), end; !iterated && it != end; it.increment(iterated)) {
             std::error_code probe;
             if (it->path().extension() == ".app" && fs::is_directory(it->path(), probe))
                 bundles.push_back(it->path());
@@ -383,9 +492,11 @@ inline fs::path resolve_disk_image(const fs::path &input, const fs::path &apfs_h
         if (!iterated && !bundles.empty()) {
             std::sort(bundles.begin(), bundles.end());
             verbose_event("image", "reused attachment provides " + bundles.front().string());
+            attached.entities.push_back(std::move(reused));
             return bundles.front();
         }
         verbose_event("image", "existing attachment has no usable .app, attaching again");
+        release_if_unused(reused);
     }
     std::vector<ImageEntity> mounted;
     auto fail = [&](const std::string &message) -> fs::path {
@@ -395,6 +506,7 @@ inline fs::path resolve_disk_image(const fs::path &input, const fs::path &apfs_h
     for (const auto &part : image_partitions(image)) {
         ImageEntity entity;
         entity.kind = part.path.find("Apple_APFS") != part.path.npos ? "Apple_APFS" : "Apple_HFS";
+        entity.image = image;
         entity.folder = make_mount_folder(cache);
         bool ok = false;
         if (entity.kind == "Apple_APFS") {
@@ -424,6 +536,7 @@ inline fs::path resolve_disk_image(const fs::path &input, const fs::path &apfs_h
         if (bundles.empty()) continue;
         std::sort(bundles.begin(), bundles.end());
         verbose_event("image", "selected bundle " + bundles.front().string());
+        attached.entities = std::move(mounted);
         return bundles.front();
     }
     return fail("no .app bundle at the root of any mounted image volume");

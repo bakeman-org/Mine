@@ -69,6 +69,8 @@ OSStatus LSSetDefaultRoleHandlerForContentType(CFStringRef contentType, LSRolesM
     return 0;
 }
 
+void _CSCheckFixDisable(uint64_t flags) { (void)flags; }
+
 OSErr AESendMessage(void) { return -1; }
 OSErr AEStreamCreateEvent(void) { return -1; }
 OSErr AEStreamWriteKeyDesc(void) { return -1; }

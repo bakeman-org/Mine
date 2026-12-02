@@ -306,3 +306,8 @@ OSStatus LSOpenCFURLRef(CFURLRef url, CFURLRef *launched) {
         return LSOpenFromURLSpec(&spec, launched);
     }
 }
+
+OSStatus _LSSetApplicationLaunchServicesServerConnectionStatus(uint64_t flags, void *connection) {
+    (void)flags; (void)connection;
+    return 0;
+}

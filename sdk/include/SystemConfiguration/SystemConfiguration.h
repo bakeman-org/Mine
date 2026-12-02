@@ -38,6 +38,7 @@ extern CFStringRef const kSCPropNetProxiesProxyAutoConfigEnable;
 extern CFStringRef const kSCPropNetProxiesProxyAutoConfigURLString;
 extern CFStringRef const kSCPropNetProxiesProxyAutoDiscoveryEnable;
 extern CFStringRef const kSCDynamicStoreDomainState;
+extern CFStringRef const kSCDynamicStorePropNetPrimaryInterface;
 extern CFStringRef const kSCEntNetIPv4, kSCEntNetIPv6, kSCEntNetInterface;
 extern CFStringRef const kSCEntNetDNS, kSCPropNetDNSServerAddresses, kSCPropNetDNSSearchDomains, kSCPropNetDNSDomainName;
 extern CFStringRef const kSCPropNetProxiesSOCKSEnable;

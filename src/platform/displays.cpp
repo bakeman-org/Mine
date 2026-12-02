@@ -2,6 +2,8 @@
 #include "../../sdk/include/mine/display_abi.h"
 #include "iokit.hpp"
 #include "window_gl.hpp"
+#include "backend.hpp"
+#include "x11.hpp"
 #include "mine-xdg-output-client.h"
 #include <algorithm>
 #include <array>
@@ -405,6 +407,8 @@ bool display_registry_lookup(uint32_t id, mine_iokit_display_info &out, std::fil
 int pick_screen_color(double rgb[3]);
 
 uintptr_t displays_symbol(const std::string &name) {
+    if (gui_backend_x11())
+        return x11_displays_symbol(name);
     if(name=="_mine_host_visit_display_timings")return reinterpret_cast<uintptr_t>(&visitTimings);
     if(name=="_mine_host_get_display_mode")return reinterpret_cast<uintptr_t>(&currentMode);
     if (name == "_mine_host_copy_display_uuid") return reinterpret_cast<uintptr_t>(&copyDisplayUuid);

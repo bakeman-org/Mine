@@ -1139,9 +1139,10 @@ static void validateMaximum(NSSize size) {
     [self setViewsNeedDisplay:YES];
 }
 - (void)setFrame:(NSRect)frame display:(BOOL)display {
-    if (!isfinite(frame.size.width) || !isfinite(frame.size.height) || frame.size.width < 0 ||
-        frame.size.height < 0)
+    if (!isfinite(frame.size.width) || !isfinite(frame.size.height) ||
+        !isfinite(frame.origin.x) || !isfinite(frame.origin.y))
         mineRaise(NSInvalidArgumentException, @"Invalid window frame");
+    frame = CGRectStandardize(frame);
     if (_visible&&!emptyWindowSize(frame.size))
         pixelSize(frame.size);
     BOOL resized = !NSEqualSizes(_frame.size, frame.size),

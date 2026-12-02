@@ -3,6 +3,8 @@
 // their isolated pbuffer/readback path when native child composition is absent.
 #include "../../sdk/include/mine/opengl_abi.h"
 #include "window_gl.hpp"
+#include "backend.hpp"
+#include "x11.hpp"
 #include "decode_surface.hpp"
 #include "decode_devices.hpp"
 #include "egl_device.hpp"
@@ -122,7 +124,7 @@ struct Backend {
     Backend(bool window=false) {
         void *native=window?wayland_gl_display():nullptr;
         if(window && !native)return;
-        auto selected=egl_devices::initialize(window?EGL_PLATFORM_WAYLAND_KHR:EGL_PLATFORM_SURFACELESS_MESA,native);
+        auto selected=egl_devices::initialize(window?(gui_backend_x11()?EGL_PLATFORM_X11_EXT:EGL_PLATFORM_WAYLAND_KHR):EGL_PLATFORM_SURFACELESS_MESA,native);
         display=selected.value;
         ready = display != EGL_NO_DISPLAY && (selected.major > 1 || (selected.major == 1 && selected.minor >= 5));
         if (ready) {
@@ -601,8 +603,12 @@ int window_drawable(CGLContextObj c,int64_t window,int32_t x,int32_t y,int32_t w
     auto child=wayland_gl_create(window,x,y,width,height,scale,externalVideo);if(!child)return fallback();
     EGLAttrib opaque[]={EGL_PRESENT_OPAQUE_EXT,EGL_TRUE,EGL_NONE};
     const char *extensions=eglQueryString(c->format->display,EGL_EXTENSIONS);
-    EGLSurface surface=eglCreatePlatformWindowSurface(c->format->display,c->format->config,child->window,
-        extensions && std::strstr(extensions,"EGL_EXT_present_opaque")?opaque:nullptr);
+    if(getenv("MINE_TRACE_EGL"))fprintf(stderr,"mine: cgl surface x11=%d\n",int(gui_backend_x11()));
+    EGLSurface surface=gui_backend_x11()
+        ? eglCreateWindowSurface(c->format->display,c->format->config,
+              reinterpret_cast<EGLNativeWindowType>(child->window),nullptr)
+        : eglCreatePlatformWindowSurface(c->format->display,c->format->config,child->window,
+              extensions && std::strstr(extensions,"EGL_EXT_present_opaque")?opaque:nullptr);
     if(surface==EGL_NO_SURFACE){eglGetError();return fallback();}
     CGLError error=change_surface(c,surface);
     if(error){eglDestroySurface(c->format->display,surface);return -int(error);}

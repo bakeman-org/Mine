@@ -8,6 +8,7 @@ CFStringRef const kCFPreferencesAnyApplication=(CFStringRef)@"kCFPreferencesAnyA
 CFStringRef const kCFPreferencesAnyUser=(CFStringRef)@"kCFPreferencesAnyUser";
 CFStringRef const kCFPreferencesCurrentHost=(CFStringRef)@"kCFPreferencesCurrentHost";
 CFStringRef const kCFURLIsAliasFileKey=(CFStringRef)@"NSURLIsAliasFileKey";
+CFStringRef const NSURLContentTypeKey=(CFStringRef)@"NSURLContentTypeKey";
 CFStringRef const kCFURLIsHiddenKey=(CFStringRef)@"NSURLIsHiddenKey";
 CFStringRef const kCFURLIsPackageKey=(CFStringRef)@"NSURLIsPackageKey";
 CFStringRef const kCFURLLocalizedNameKey=(CFStringRef)@"NSURLLocalizedNameKey";

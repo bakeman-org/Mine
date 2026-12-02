@@ -4,6 +4,8 @@
 #include "ui_gpu.hpp"
 #include "web_frame.hpp"
 #include "window_gl.hpp"
+#include "backend.hpp"
+#include "x11.hpp"
 #include "screen_window.hpp"
 #include "decode_devices.hpp"
 #include "egl_device.hpp"
@@ -37,7 +39,7 @@ struct Backend {
     explicit Backend(bool window) {
         void *native=window?wayland_gl_display():nullptr;
         if(window && !native)return;
-        display=egl_devices::initialize(window?EGL_PLATFORM_WAYLAND_KHR:EGL_PLATFORM_SURFACELESS_MESA,native).value;
+        display=egl_devices::initialize(window?(gui_backend_x11()?EGL_PLATFORM_X11_EXT:EGL_PLATFORM_WAYLAND_KHR):EGL_PLATFORM_SURFACELESS_MESA,native).value;
     }
 };
 Backend &backend(bool window) {
@@ -457,7 +459,12 @@ uint64_t create(uint32_t width,uint32_t height,uint32_t samples,int64_t window=0
     if(ui->context==EGL_NO_CONTEXT)return 0;
     if(window) {
         ui->window=wayland_ui_create(window,width,height,scale);if(!ui->window)return 0;
-        ui->surface=eglCreatePlatformWindowSurface(ui->display,config,ui->window->window,nullptr);
+        if(getenv("MINE_TRACE_EGL"))fprintf(stderr,"mine: ui surface x11=%d\n",int(gui_backend_x11()));
+        ui->surface=gui_backend_x11()
+            ? eglCreateWindowSurface(ui->display,config,
+                  reinterpret_cast<EGLNativeWindowType>(ui->window->window),nullptr)
+            : eglCreatePlatformWindowSurface(ui->display,config,ui->window->window,nullptr);
+        if(getenv("MINE_TRACE_EGL"))fprintf(stderr,"mine: ui surface created %p err=%#x\n",(void*)ui->surface,eglGetError());
     } else {
         const EGLint pbuffer[]={EGL_WIDTH,1,EGL_HEIGHT,1,EGL_NONE};
         ui->surface=eglCreatePbufferSurface(ui->display,config,pbuffer);

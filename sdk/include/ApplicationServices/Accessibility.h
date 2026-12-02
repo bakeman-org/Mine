@@ -24,6 +24,33 @@ AXError AXUIElementGetAttributeValueCount(AXUIElementRef element, CFStringRef at
 AXError AXUIElementPerformAction(AXUIElementRef element, CFStringRef action);
 Boolean AXValueGetValue(AXValueRef value, AXValueType type, void *out);
 
+typedef CFTypeRef AXObserverRef;
+typedef CFTypeRef AXTextMarkerRef, *AXTextMarkerMutableRef;
+typedef CFTypeRef AXTextMarkerRangeRef;
+typedef void (*AXObserverCallback)(AXObserverRef,AXUIElementRef,CFStringRef,void *);
+typedef void (*AXObserverCallbackWithInfo)(AXObserverRef,AXUIElementRef,CFStringRef,CFDictionaryRef,void *);
+CFTypeID AXUIElementGetTypeID(void);
+CFTypeID AXValueGetTypeID(void);
+CFTypeID AXTextMarkerGetTypeID(void);
+CFTypeID AXTextMarkerRangeGetTypeID(void);
+AXValueRef AXValueCreate(AXValueType type,const void *value);
+AXValueType AXValueGetType(AXValueRef value);
+AXError AXUIElementCopyActionNames(AXUIElementRef,CFArrayRef *);
+AXError AXUIElementCopyAttributeNames(AXUIElementRef,CFArrayRef *);
+AXError AXUIElementCopyParameterizedAttributeNames(AXUIElementRef,CFArrayRef *);
+AXError AXUIElementCopyParameterizedAttributeValue(AXUIElementRef,CFStringRef,CFTypeRef,CFTypeRef *);
+AXError AXUIElementSetAttributeValue(AXUIElementRef,CFStringRef,CFTypeRef);
+AXError AXObserverCreateWithInfoCallback(pid_t,AXObserverCallbackWithInfo,AXObserverRef *);
+AXError AXObserverAddNotification(AXObserverRef,AXUIElementRef,CFStringRef,void *);
+CFRunLoopSourceRef AXObserverGetRunLoopSource(AXObserverRef);
+AXTextMarkerRef AXTextMarkerCreate(CFAllocatorRef,const uint8_t *,CFIndex);
+const uint8_t *AXTextMarkerGetBytePtr(AXTextMarkerRef);
+size_t AXTextMarkerGetLength(AXTextMarkerRef);
+AXTextMarkerRangeRef AXTextMarkerRangeCreate(CFAllocatorRef,AXTextMarkerRef,AXTextMarkerRef);
+AXTextMarkerRef AXTextMarkerRangeCopyStartMarker(AXTextMarkerRangeRef);
+AXTextMarkerRef AXTextMarkerRangeCopyEndMarker(AXTextMarkerRangeRef);
+Boolean SetApplicationIsDaemon(Boolean);
+
 #ifdef __cplusplus
 }
 #endif

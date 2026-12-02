@@ -10,6 +10,8 @@ extern "C" {
 #endif
 typedef struct __CFBundle *CFBundleRef;
 extern CFStringRef const kCFBundleIdentifierKey,kCFBundleNameKey,kCFBundleVersionKey,kCFBundleExecutableKey;
+extern CFStringRef const kCFBundleNumericVersionKey;
+extern CFStringRef const _kCFBundleNumericVersionKey;
 CFBundleRef CFBundleGetBundleWithIdentifier(CFStringRef);
 CFDictionaryRef CFBundleGetInfoDictionary(CFBundleRef);
 CFBundleRef CFBundleCreate(CFAllocatorRef, CFURLRef);
@@ -25,6 +27,7 @@ CFArrayRef CFBundleCopyLocalizationsForPreferences(CFArrayRef, CFArrayRef);
 CFArrayRef CFBundleCopyPreferredLocalizationsFromArray(CFArrayRef);
 CFDictionaryRef CFBundleCopyInfoDictionaryForURL(CFURLRef);
 Boolean CFBundleGetPackageInfoInDirectory(CFURLRef, uint32_t *, uint32_t *);
+Boolean CFBundleGetPackageInfo(CFBundleRef, uint32_t *, uint32_t *);
 CFStringRef CFBundleCopyLocalizedString(CFBundleRef, CFStringRef, CFStringRef, CFStringRef);
 CFArrayRef CFBundleCreateBundlesFromDirectory(CFAllocatorRef, CFURLRef, CFStringRef);
 void *CFBundleGetFunctionPointerForName(CFBundleRef, CFStringRef);

@@ -106,6 +106,7 @@ CFStringRef LSCopyDefaultHandlerForURLScheme(CFStringRef scheme);
 CFStringRef LSCopyDefaultRoleHandlerForContentType(CFStringRef contentType, LSRolesMask roles);
 OSStatus LSSetDefaultHandlerForURLScheme(CFStringRef scheme, CFStringRef handler);
 OSStatus LSSetDefaultRoleHandlerForContentType(CFStringRef contentType, LSRolesMask roles, CFStringRef handler);
+OSStatus _LSSetApplicationLaunchServicesServerConnectionStatus(uint64_t flags, void *connection);
 #ifdef __cplusplus
 }
 #endif

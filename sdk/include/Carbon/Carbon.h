@@ -37,6 +37,33 @@ TISInputSourceRef TISCopyInputMethodKeyboardLayoutOverride(void);
 CFTypeRef TISGetInputSourceProperty(TISInputSourceRef,CFStringRef);
 CFArrayRef TISCreateInputSourceList(CFDictionaryRef, Boolean);
 uint8_t LMGetKbdType(void);
+uint8_t LMGetKbdLast(void);
+uint16_t GetCurrentKeyModifiers(void);
+typedef struct OpaqueEventTargetRef *EventTargetRef;
+typedef struct OpaqueEventHandlerRef *EventHandlerRef;
+typedef struct OpaqueEventHotKeyRef *EventHotKeyRef;
+typedef uint32_t EventHotKeyID;
+typedef void (*EventHandlerProcPtr)(void);
+typedef struct { OSType eventClass; uint32_t eventID; } EventTypeSpec;
+enum {
+    kEventClassApplication = 'app',
+    kEventParamDirectObject = '----',
+    typeEventHotKeyID = 'hkid',
+    kEventHotKeyPressed = 6,
+    kEventHotKeyReleased = 7,
+};
+EventTargetRef GetApplicationEventTarget(void);
+OSStatus RegisterEventHotKey(uint32_t,uint32_t,EventHotKeyID,EventTargetRef,uint32_t,EventHotKeyRef *);
+OSStatus UnregisterEventHotKey(EventHotKeyRef);
+OSStatus InstallEventHandler(EventTargetRef,EventHandlerProcPtr,size_t,const EventTypeSpec *,void *,EventHandlerRef *);
+OSStatus RemoveEventHandler(EventHandlerRef);
+OSStatus ReceiveNextEvent(size_t,const EventTypeSpec *,double,uint32_t,EventRef *);
+OSStatus AEProcessEvent(EventRef);
+void EnableSecureEventInput(void);
+void DisableSecureEventInput(void);
+OSStatus TSMSetDocumentProperty(void *,const char *,uint32_t,const void *);
+OSStatus TSMRemoveDocumentProperty(void *,const char *);
+CFArrayRef TISCreateASCIICapableInputSourceList(void);
 OSStatus CreateEvent(CFAllocatorRef, OSType, uint32_t, EventTime, EventAttributes, EventRef *);
 EventRef RetainEvent(EventRef);
 void ReleaseEvent(EventRef);

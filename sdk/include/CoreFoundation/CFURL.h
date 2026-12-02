@@ -6,6 +6,7 @@
 extern "C" {
 #endif
 extern CFStringRef const kCFURLIsAliasFileKey;
+extern CFStringRef const NSURLContentTypeKey;
 extern CFStringRef const kCFURLIsHiddenKey;
 extern CFStringRef const kCFURLIsPackageKey;
 extern CFStringRef const kCFURLLocalizedNameKey;

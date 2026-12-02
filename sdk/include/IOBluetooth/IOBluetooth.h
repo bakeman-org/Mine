@@ -6,6 +6,13 @@ typedef uint8_t BluetoothRFCOMMChannelID, BluetoothHCIInquiryLength;
 typedef uint16_t BluetoothL2CAPPSM;
 typedef uint32_t BluetoothClassOfDevice;
 typedef struct { uint8_t data[6]; } BluetoothDeviceAddress;
+#ifdef __cplusplus
+extern "C" {
+#endif
+IOReturn IOBluetoothPreferenceSetControllerPowerState(int state);
+#ifdef __cplusplus
+}
+#endif
 @class IOBluetoothDevice,IOBluetoothL2CAPChannel,IOBluetoothRFCOMMChannel,IOBluetoothSDPServiceRecord;
 @interface IOBluetoothHostController : NSObject
 + (instancetype)defaultController;

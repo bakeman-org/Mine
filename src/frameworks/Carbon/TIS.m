@@ -88,6 +88,8 @@ TISInputSourceRef TISCopyCurrentKeyboardLayoutInputSource(void){return copySourc
 TISInputSourceRef TISCopyCurrentASCIICapableKeyboardLayoutInputSource(void){return copySource(MINE_KEYBOARD_ASCII);}
 TISInputSourceRef TISCopyInputMethodKeyboardLayoutOverride(void){return NULL;}
 uint8_t LMGetKbdType(void){return MINE_KEYBOARD_UNKNOWN_TYPE;}
+uint8_t LMGetKbdLast(void){return 0;}
+CFArrayRef TISCreateASCIICapableInputSourceList(void){return TISCreateInputSourceList(NULL,false);}
 CFTypeRef TISGetInputSourceProperty(TISInputSourceRef value,CFStringRef property){
  if(![(id)value isKindOfClass:MineTISSource.class]||!property)return NULL;MineTISSource *source=(id)value;
  if([(id)property isEqual:(id)kTISPropertyInputSourceType])return kTISTypeKeyboardLayout;

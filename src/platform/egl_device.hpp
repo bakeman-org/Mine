@@ -63,7 +63,8 @@ inline Display initialize(EGLenum platform,void *native) {
     mine_gfx_adapter adapter{};
     const bool selected=metal_default_graphics_adapter(adapter);
     const char *reason=selected?"explicit-device-extension-unavailable":"no-compatible-Metal-adapter";
-    if(selected&&extension(eglQueryString(EGL_NO_DISPLAY,EGL_EXTENSIONS),"EGL_EXT_explicit_device")) {
+    if(selected&&platform!=EGL_PLATFORM_X11_EXT&&
+       extension(eglQueryString(EGL_NO_DISPLAY,EGL_EXTENSIONS),"EGL_EXT_explicit_device")) {
         auto query=reinterpret_cast<PFNEGLQUERYDEVICESEXTPROC>(eglGetProcAddress("eglQueryDevicesEXT"));
         EGLint count=0;reason="matching-EGL-device-unavailable";
         if(query&&query(0,nullptr,&count)&&count>0) {
@@ -87,7 +88,9 @@ inline Display initialize(EGLenum platform,void *native) {
     // Driver restrictions or unsupported native-display/device combinations
     // retain working presentation. Imports still enforce the actual DRM GPU
     // match and choose the existing explicit CPU fallback when necessary.
-    result.value=eglGetPlatformDisplay(platform,native,nullptr);
+    result.value=platform==EGL_PLATFORM_X11_EXT
+        ? eglGetDisplay(reinterpret_cast<EGLNativeDisplayType>(native))
+        : eglGetPlatformDisplay(platform,native,nullptr);
     if(result.value==EGL_NO_DISPLAY||!eglInitialize(result.value,&result.major,&result.minor))result.value=EGL_NO_DISPLAY;
     if(trace)std::fprintf(stderr,"mine: EGL renderer uses driver default platform=0x%x reason=%s Metal-physical-GPU-match=%s\n",
         unsigned(platform),reason,selected&&result.value!=EGL_NO_DISPLAY&&displayMatches(result.value,adapter)?"verified":"unavailable");

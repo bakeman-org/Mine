@@ -23,10 +23,10 @@ namespace mine {
 extern thread_local int guest_errno;
 namespace {
 constexpr std::array<int, 32> signal_map = {
-    0,       SIGHUP,  SIGINT,    SIGQUIT, SIGILL,   SIGTRAP, SIGABRT, -1,
+    0,       SIGHUP,  SIGINT,    SIGQUIT, SIGILL,   SIGTRAP, SIGABRT, SIGPWR,
     SIGFPE,  SIGKILL, SIGBUS,    SIGSEGV, SIGSYS,   SIGPIPE, SIGALRM, SIGTERM,
     SIGURG,  SIGSTOP, SIGTSTP,   SIGCONT, SIGCHLD,  SIGTTIN, SIGTTOU, SIGIO,
-    SIGXCPU, SIGXFSZ, SIGVTALRM, SIGPROF, SIGWINCH, -1,      SIGUSR1, SIGUSR2};
+    SIGXCPU, SIGXFSZ, SIGVTALRM, SIGPROF, SIGWINCH, 36 /* SIGRTMIN + 2 */, SIGUSR1, SIGUSR2};
 using Handler = void (*)(int);
 using InfoHandler = void (*)(int, void *, void *);
 std::array<std::atomic<Handler>, 32> handlers{};

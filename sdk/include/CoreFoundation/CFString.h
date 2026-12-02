@@ -94,12 +94,19 @@ extern CFStringRef const kCFStringTransformLatinKatakana, kCFStringTransformLati
 extern CFStringRef const kCFStringTransformLatinHangul, kCFStringTransformLatinArabic, kCFStringTransformLatinHebrew;
 extern CFStringRef const kCFStringTransformLatinThai, kCFStringTransformLatinCyrillic, kCFStringTransformLatinGreek;
 extern CFStringRef const kCFStringTransformToXMLHex, kCFStringTransformToUnicodeName;
+extern CFStringRef const kCFSystemVersionBuildVersionKey, kCFSystemVersionProductNameKey;
+extern CFStringRef const kCFSystemVersionProductVersionKey, kCFSystemVersionProductVersionExtraKey;
+extern CFStringRef const _kCFSystemVersionBuildVersionKey, _kCFSystemVersionProductNameKey;
+extern CFStringRef const _kCFSystemVersionProductVersionKey, _kCFSystemVersionProductVersionExtraKey;
+CFDictionaryRef CFCopySystemVersionDictionary(void);
 void CFStringDelete(CFMutableStringRef, CFRange);
 void CFStringInsert(CFMutableStringRef, CFIndex, CFStringRef);
 CFArrayRef CFStringCreateArrayBySeparatingStrings(CFAllocatorRef, CFStringRef, CFStringRef);
 CFStringRef CFStringCreateByCombiningStrings(CFAllocatorRef, CFArrayRef, CFStringRef);
 SInt32 CFStringGetIntValue(CFStringRef);
 double CFStringGetDoubleValue(CFStringRef);
+Boolean CFStringIsHyphenationAvailableForLocale(CFLocaleRef);
+CFIndex CFStringGetHyphenationLocationBeforeIndex(CFStringRef,CFIndex,CFRange,CFOptionFlags,CFLocaleRef,uint32_t *);
 CFStringRef CFCopyDescription(CFTypeRef value);
 #ifdef __cplusplus
 }

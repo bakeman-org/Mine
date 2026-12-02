@@ -73,3 +73,8 @@ double sqrt(double value) {
 long double ldexpl(long double value, int power) { return scalbnl(value, power); }
 struct __double2 __sincos_stret(double angle) { return (struct __double2){sin(angle), cos(angle)}; }
 struct __float2 __sincosf_stret(float angle) { return (struct __float2){sinf(angle), cosf(angle)}; }
+
+/* Private symbols imported binaries bind against directly, as on x86_64. */
+static int mine_math_errhandling_value = 2;
+int *__math_errhandling(void) { return &mine_math_errhandling_value; }
+int signgam;

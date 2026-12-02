@@ -95,6 +95,7 @@ static void ensure(void) {
         add(@"com.apple.icns",@[@"public.image"],@{@"public.filename-extension":@[@"icns"],@"public.mime-type":@[@"image/x-icns"]},@"ICNS",NO,NO);
         add(@"public.html",@[@"public.text"],@{@"public.filename-extension":@[@"html",@"htm"],@"public.mime-type":@[@"text/html"]},@"HTML Document",NO,NO);
         add(@"com.apple.internet-location",@[@"public.data"],@{@"public.filename-extension":@[@"webloc"]},@"Internet Location",NO,NO);
+        add(@"com.apple.internet-shortcut",@[@"public.data"],@{@"public.filename-extension":@[@"url",@"webloc"]},@"Internet Shortcut",NO,NO);
         add(@"public.svg-image",@[@"public.image",@"public.xml"],@{@"public.filename-extension":@[@"svg",@"svgz"],@"public.mime-type":@[@"image/svg+xml"]},@"SVG",NO,NO);
         add(@"public.heif",@[@"public.image"],@{@"public.filename-extension":@[@"heif"],@"public.mime-type":@[@"image/heif"]},@"HEIF",NO,NO);
         add(@"public.heif-standard",@[@"public.heif"],@{},@"HEIFStandard",NO,NO);

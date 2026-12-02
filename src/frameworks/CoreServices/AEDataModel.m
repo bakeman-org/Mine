@@ -76,3 +76,45 @@ OSErr AEReplaceDescData(DescType type,const void *bytes,Size length,AEDesc *desc
     *desc=replacement;
     return 0;
 }
+
+OSErr AECreateAppleEvent(AEEventClass eventClass,AEEventID eventID,const AEDesc *target,
+    int16_t returnID,int32_t transactionID,AppleEvent *result) {
+    (void)returnID; (void)transactionID;
+    if (!result) return badParameter;
+    empty(result);
+    AEDesc eventClassDesc, eventIDDesc;
+    OSErr status = AECreateDesc('evcl',&eventClass,sizeof(eventClass),&eventClassDesc);
+    if (status) return status;
+    status = AECreateDesc('evid',&eventID,sizeof(eventID),&eventIDDesc);
+    if (status) { AEDisposeDesc(&eventClassDesc); return status; }
+    NSMutableDictionary *attributes = [NSMutableDictionary dictionary];
+    attributes[@"eventClass"] = (id)eventClassDesc.dataHandle;
+    attributes[@"eventID"] = (id)eventIDDesc.dataHandle;
+    if (target && target->dataHandle)
+        attributes[@"target"] = (id)target->dataHandle;
+    NSData *encoded = [NSKeyedArchiver archivedDataWithRootObject:attributes];
+    status = AECreateDesc(typeAppleEvent,encoded.bytes,(Size)encoded.length,result);
+    AEDisposeDesc(&eventClassDesc);
+    AEDisposeDesc(&eventIDDesc);
+    return status;
+}
+OSErr AEGetParamDesc(const AppleEvent *event,AEKeyword keyword,DescType desiredType,AEDesc *result) {
+    (void)event; (void)keyword; (void)desiredType;
+    if (!result) return badParameter;
+    empty(result);
+    return descriptorNotFound;
+}
+OSErr AEPutParamDesc(AppleEvent *event,AEKeyword keyword,const AEDesc *value) {
+    (void)event; (void)keyword; (void)value;
+    return value ? 0 : badParameter;
+}
+OSErr AEInstallEventHandler(AEEventClass eventClass,AEEventID eventID,
+    AEEventHandlerProcPtr handler,int32_t userRef,Boolean isSystem) {
+    (void)eventClass; (void)eventID; (void)handler; (void)userRef; (void)isSystem;
+    return handler ? 0 : badParameter;
+}
+OSErr AERemoveEventHandler(AEEventClass eventClass,AEEventID eventID,
+    AEEventHandlerProcPtr handler,Boolean isSystem) {
+    (void)eventClass; (void)eventID; (void)handler; (void)isSystem;
+    return 0;
+}

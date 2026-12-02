@@ -18,6 +18,8 @@
 #endif
 #include "window_gl.hpp"
 #include "screen_window.hpp"
+#include "backend.hpp"
+#include "x11.hpp"
 #include <mine_gfx.h>
 #include "keyboard_layout.hpp"
 #include "input_queue_time.hpp"
@@ -2408,6 +2410,7 @@ static int present(int64_t id,int32_t width,int32_t height,const uint32_t *pixel
 }
 } // namespace
 std::shared_ptr<WindowCaptureSource> wayland_capture_window(int64_t number) {
+    if (gui_backend_x11()) return x11_capture_window(number);
     std::lock_guard lock(connectionMutex);
     auto *window = windowFor(number);
     if (!window || window->closing || hasIndependentGLSurface(*window))
@@ -2422,6 +2425,7 @@ std::shared_ptr<WindowCaptureSource> wayland_capture_window(int64_t number) {
 }
 void wayland_publish_window_frame(const std::shared_ptr<WindowCaptureSource> &source,
                                   std::shared_ptr<WindowCaptureFrame> frame) {
+    if (gui_backend_x11()) return x11_publish_window_frame(source, std::move(frame));
     frame->pts = host_nanoseconds(CLOCK_MONOTONIC_RAW);
     {
         std::lock_guard lock(source->mutex);
@@ -2430,12 +2434,16 @@ void wayland_publish_window_frame(const std::shared_ptr<WindowCaptureSource> &so
     }
     source->changed.notify_all();
 }
-void wayland_close_window(int64_t id) { closeWindow(id); }
+void wayland_close_window(int64_t id) { if (gui_backend_x11()) return x11_close_window(id); closeWindow(id); }
 void WaylandGLWindow::hideVideo() {
     if(videoSurface && videoVisible){wl_surface_attach(videoSurface,nullptr,0,0);wl_surface_commit(videoSurface);videoVisible=false;}
 }
 WaylandGLWindow::~WaylandGLWindow() {
     std::lock_guard guard(mutex);
+    if (gui_backend_x11()) {
+        x11_destroy_drawable(surface);
+        return;
+    }
     std::lock_guard connectionGuard(connectionMutex);
     if(window)wl_egl_window_destroy(window);
     if(videoRole)wl_subsurface_destroy(videoRole);
@@ -2446,12 +2454,17 @@ WaylandGLWindow::~WaylandGLWindow() {
 }
 WaylandUIWindow::~WaylandUIWindow() {
     std::lock_guard guard(mutex);
+    if (gui_backend_x11()) {
+        x11_destroy_drawable(window);
+        return;
+    }
     std::lock_guard connectionGuard(connectionMutex);
     if(window)wl_egl_window_destroy(window);
     auto *owner=windowFor(parent);
     if(owner && owner->uiDrawable.expired()){owner->gpuUI=false;owner->peerProducers.clear();}
 }
 std::shared_ptr<WaylandUIWindow> wayland_ui_create(int64_t parent,int width,int height,int scale) {
+    if (gui_backend_x11()) return x11_ui_create(parent, width, height, scale);
     std::lock_guard guard(connectionMutex);
     auto *owner=windowFor(parent);
     if(!owner || owner->closing || !owner->uiDrawable.expired() || width<=0 || height<=0 ||
@@ -2473,6 +2486,7 @@ std::shared_ptr<WaylandUIWindow> wayland_ui_create(int64_t parent,int width,int 
     flush();return drawable;
 }
 void wayland_ui_remember_peer(const std::shared_ptr<WaylandUIWindow>& drawable,const std::shared_ptr<mine_gfx_peer_wake>& wake) {
+    if (gui_backend_x11()) return x11_ui_remember_peer(drawable, wake);
     std::lock_guard guard(connectionMutex);
     auto *owner=windowFor(drawable->parent);
     if (!owner || owner->closing || owner->uiDrawable.lock()!=drawable) return;
@@ -2485,6 +2499,7 @@ void wayland_ui_remember_peer(const std::shared_ptr<WaylandUIWindow>& drawable,c
     producers.emplace_back(wake);
 }
 bool wayland_ui_has_focus(const std::shared_ptr<WaylandUIWindow>& drawable) {
+    if (gui_backend_x11()) return x11_ui_has_focus(drawable);
     if (!drawable || !drawable->alive.load()) return false;
     std::lock_guard guard(connectionMutex);
     auto *owner = windowFor(drawable->parent);
@@ -2493,6 +2508,7 @@ bool wayland_ui_has_focus(const std::shared_ptr<WaylandUIWindow>& drawable) {
            documentWindow(owner) == documentWindow(focus);
 }
 bool wayland_ui_update(const std::shared_ptr<WaylandUIWindow>& drawable,int width,int height,int scale) {
+    if (gui_backend_x11()) return x11_ui_update(drawable, width, height, scale);
     if(!drawable || width<=0 || height<=0 || scale<1 || scale>8 || width>INT_MAX/scale ||
        height>INT_MAX/scale || !validSize(width*scale,height*scale))return false;
     std::lock_guard guard(drawable->mutex);std::lock_guard connectionGuard(connectionMutex);
@@ -2511,6 +2527,7 @@ bool wayland_ui_update(const std::shared_ptr<WaylandUIWindow>& drawable,int widt
 }
 bool wayland_ui_before_present(const std::shared_ptr<WaylandUIWindow>& drawable, uint64_t *serial,
                                std::shared_ptr<WaylandUISwapTrace> *trace) {
+    if (gui_backend_x11()) return x11_ui_before_present(drawable, serial, trace);
     if(!drawable || !serial)return false;
     std::lock_guard guard(connectionMutex);
     auto *owner=windowFor(drawable->parent);
@@ -2534,10 +2551,12 @@ bool wayland_ui_before_present(const std::shared_ptr<WaylandUIWindow>& drawable,
     return true;
 }
 uint64_t wayland_ui_trace_now() {
+    if (gui_backend_x11()) return x11_ui_trace_now();
     return host_nanoseconds(CLOCK_MONOTONIC_RAW);
 }
 void wayland_ui_record_swap(const std::shared_ptr<WaylandUISwapTrace> &trace, uint64_t begin,
                             uint64_t end, int fence, bool swapped) {
+    if (gui_backend_x11()) return x11_ui_record_swap(trace, begin, end, fence, swapped);
 #ifdef MINE_HAVE_PRESENTATION_TIME
     if (fence >= 0) {
         // Arm kernel fence notification even if the fence is still pending.
@@ -2561,6 +2580,7 @@ void wayland_ui_record_swap(const std::shared_ptr<WaylandUISwapTrace> &trace, ui
 }
 bool wayland_ui_after_present(const std::shared_ptr<WaylandUIWindow>& drawable, uint64_t serial,
                               std::shared_ptr<WindowCaptureSource> *capture) {
+    if (gui_backend_x11()) return x11_ui_after_present(drawable, serial, capture);
     if(!drawable)return false;
     std::lock_guard guard(connectionMutex);
     auto *owner=windowFor(drawable->parent);
@@ -2571,8 +2591,9 @@ bool wayland_ui_after_present(const std::shared_ptr<WaylandUIWindow>& drawable, 
     bool changed=release_pending_children(*owner,serial);
     return !changed || flush()==0;
 }
-void wayland_note_application_launch() { applicationLaunch.store(true); }
+void wayland_note_application_launch() { if (gui_backend_x11()) return x11_note_application_launch(); applicationLaunch.store(true); }
 void wayland_request_presentation(wl_surface *surface, int64_t window, const char *route) {
+    if (gui_backend_x11()) return x11_request_presentation(surface, window, route);
 #ifdef MINE_HAVE_PRESENTATION_TIME
     if (!surface) return;
     const bool videoTrace = tracesVideoPresentation();
@@ -2586,6 +2607,7 @@ void wayland_request_presentation(wl_surface *surface, int64_t window, const cha
 #endif
 }
 int wayland_copy_display_presentation(uint32_t id, mine_display_presentation *out) {
+    if (gui_backend_x11()) return x11_copy_display_presentation(id, out);
 #ifdef MINE_HAVE_PRESENTATION_TIME
     if (!out || !id) return -1;
     const uint64_t now = host_nanoseconds(CLOCK_MONOTONIC_RAW);
@@ -2606,6 +2628,7 @@ int wayland_copy_display_presentation(uint32_t id, mine_display_presentation *ou
     return -1;
 }
 wl_display *wayland_display_for_adapter() {
+    if (gui_backend_x11()) return x11_display_for_adapter();
     // Plain compute tools may inherit a desktop environment without using a display.
     if(!displayConnected.load()&&(!applicationLaunch.load()||(!std::getenv("WAYLAND_DISPLAY")&&!std::getenv("WAYLAND_SOCKET"))))
         return nullptr;
@@ -2613,10 +2636,12 @@ wl_display *wayland_display_for_adapter() {
     return connectDisplay()==0?display.display:nullptr;
 }
 wl_display *wayland_gl_display() {
+    if (gui_backend_x11()) return x11_gl_display();
     std::lock_guard guard(connectionMutex);
     return !connectDisplay() && display.subcompositor?display.display:nullptr;
 }
 std::shared_ptr<WaylandGLWindow> wayland_gl_create(int64_t parent,int x,int y,int width,int height,int scale,bool externalVideo) {
+    if (gui_backend_x11()) return x11_gl_create(parent, x, y, width, height, scale, externalVideo);
     std::lock_guard guard(connectionMutex);
     auto *owner=windowFor(parent);
     if(!owner || owner->closing || !display.subcompositor || width<=0 || height<=0 || scale<1 || scale>8 || width>INT_MAX/scale || height>INT_MAX/scale || !validSize(width*scale,height*scale))return {};
@@ -2651,6 +2676,7 @@ std::shared_ptr<WaylandGLWindow> wayland_gl_create(int64_t parent,int x,int y,in
     flush();return child;
 }
 bool wayland_gl_update(const std::shared_ptr<WaylandGLWindow>& child,int x,int y,int width,int height,int scale) {
+    if (gui_backend_x11()) return x11_gl_update(child, x, y, width, height, scale);
     if(!child || width<=0 || height<=0 || scale<1 || scale>8 || width>INT_MAX/scale || height>INT_MAX/scale || !validSize(width*scale,height*scale))return false;
     std::lock_guard childGuard(child->mutex);std::lock_guard guard(connectionMutex);
     auto *owner=windowFor(child->parent);if(!child->alive || !owner || owner->closing)return false;
@@ -2679,6 +2705,7 @@ bool wayland_gl_update(const std::shared_ptr<WaylandGLWindow>& child,int x,int y
     }return true;
 }
 uintptr_t window_symbol(const std::string &symbol) {
+    if (gui_backend_x11()) return x11_window_symbol(symbol);
 #define ENTRY(name, fn)                                                                            \
     if (symbol == "_mine_host_window_" #name)                                                      \
     return reinterpret_cast<uintptr_t>(&fn)

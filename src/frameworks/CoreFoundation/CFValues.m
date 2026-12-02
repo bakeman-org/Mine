@@ -364,7 +364,9 @@ CFStringRef const kCFPreferencesCurrentApplication =
 CFStringRef const kCFPreferencesCurrentUser=(CFStringRef)@"kCFPreferencesCurrentUser",
     kCFPreferencesAnyHost=(CFStringRef)@"kCFPreferencesAnyHost",
     kCFBundleIdentifierKey=(CFStringRef)@"CFBundleIdentifier",
-    kCFBundleNameKey=(CFStringRef)@"CFBundleName",kCFBundleVersionKey=(CFStringRef)@"CFBundleVersion";
+    kCFBundleNameKey=(CFStringRef)@"CFBundleName",kCFBundleVersionKey=(CFStringRef)@"CFBundleVersion",
+    kCFBundleNumericVersionKey=(CFStringRef)@"CFBundleNumericVersion",
+    _kCFBundleNumericVersionKey=(CFStringRef)@"CFBundleNumericVersion";
 static NSUserDefaults *preferences(CFStringRef app) {
     if (![(id)app isKindOfClass:NSString.class] || ![(NSString *)app length]) return nil;
     if ([(id)app isEqual:(id)kCFPreferencesCurrentApplication]) return NSUserDefaults.standardUserDefaults;
@@ -1081,10 +1083,32 @@ CFDictionaryRef CFBundleCopyInfoDictionaryForURL(CFURLRef url) {
     NSDictionary *info = bundle.infoDictionary;
     return info ? (CFDictionaryRef)[info copy] : NULL;
 }
+static Boolean mineBundlePackageInfo(NSDictionary *info, uint32_t *type, uint32_t *creator) {
+    uint32_t packageType = 0, packageCreator = 0;
+    id value = info[@"CFBundlePackageType"];
+    if ([value isKindOfClass:NSString.class] && [value length] >= 4) {
+        const char *bytes = [value UTF8String];
+        packageType = ((uint32_t)(unsigned char)bytes[0] << 24) | ((uint32_t)(unsigned char)bytes[1] << 16) |
+                      ((uint32_t)(unsigned char)bytes[2] << 8) | (uint32_t)(unsigned char)bytes[3];
+    }
+    value = info[@"CFBundleSignature"];
+    if ([value isKindOfClass:NSString.class] && [value length] >= 4) {
+        const char *bytes = [value UTF8String];
+        packageCreator = ((uint32_t)(unsigned char)bytes[0] << 24) | ((uint32_t)(unsigned char)bytes[1] << 16) |
+                         ((uint32_t)(unsigned char)bytes[2] << 8) | (uint32_t)(unsigned char)bytes[3];
+    }
+    if (type) *type = packageType;
+    if (creator) *creator = packageCreator;
+    return YES;
+}
 Boolean CFBundleGetPackageInfoInDirectory(CFURLRef url, uint32_t *type, uint32_t *creator) {
-    if (type) *type = 0;
-    if (creator) *creator = 0;
-    return url != NULL;
+    if (!url) return NO;
+    NSBundle *bundle = [NSBundle bundleWithURL:(NSURL *)url];
+    return mineBundlePackageInfo(bundle.infoDictionary, type, creator);
+}
+Boolean CFBundleGetPackageInfo(CFBundleRef bundle, uint32_t *type, uint32_t *creator) {
+    if (!bundle) return NO;
+    return mineBundlePackageInfo(((NSBundle *)bundle).infoDictionary, type, creator);
 }
 CFStringRef CFBundleCopyLocalizedString(CFBundleRef bundle, CFStringRef key, CFStringRef value, CFStringRef table) {
     return (CFStringRef)[[(NSBundle *)bundle localizedStringForKey:(NSString *)key value:(NSString *)value
@@ -1181,3 +1205,22 @@ CFStringRef const kCFStreamSocketSecurityLevelNegotiatedSSL=CFSTR("kCFStreamSock
 CFStringRef const kCFStreamSocketSecurityLevelSSLv2=CFSTR("kCFStreamSocketSecurityLevelSSLv2");
 CFStringRef const kCFStreamSocketSecurityLevelSSLv3=CFSTR("kCFStreamSocketSecurityLevelSSLv3");
 CFStringRef const kCFStreamSocketSecurityLevelTLSv1=CFSTR("kCFStreamSocketSecurityLevelTLSv1");
+
+CFStringRef const kCFSystemVersionBuildVersionKey=CFSTR("ProductBuildVersion"),
+    kCFSystemVersionProductNameKey=CFSTR("ProductName"),
+    kCFSystemVersionProductVersionKey=CFSTR("ProductVersion"),
+    kCFSystemVersionProductVersionExtraKey=CFSTR("ProductVersionExtra");
+CFStringRef const _kCFSystemVersionBuildVersionKey=CFSTR("ProductBuildVersion"),
+    _kCFSystemVersionProductNameKey=CFSTR("ProductName"),
+    _kCFSystemVersionProductVersionKey=CFSTR("ProductVersion"),
+    _kCFSystemVersionProductVersionExtraKey=CFSTR("ProductVersionExtra");
+CFDictionaryRef CFCopySystemVersionDictionary(void) {
+    NSDictionary *info=[NSDictionary dictionaryWithContentsOfFile:@"/System/Library/CoreServices/SystemVersion.plist"];
+    return info ? (CFDictionaryRef)[info copy] : (CFDictionaryRef)[NSDictionary dictionary];
+}
+Boolean CFStringIsHyphenationAvailableForLocale(CFLocaleRef locale) { (void)locale; return false; }
+CFIndex CFStringGetHyphenationLocationBeforeIndex(CFStringRef string,CFIndex location,CFRange range,
+    CFOptionFlags options,CFLocaleRef locale,uint32_t *character) {
+    (void)string; (void)location; (void)range; (void)options; (void)locale; (void)character;
+    return kCFNotFound;
+}

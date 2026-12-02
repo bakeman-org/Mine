@@ -331,3 +331,10 @@ _GetMacOSStatusCommentString
 _HLock
 _HUnlock
 _PtrToHand
+_AECreateAppleEvent
+_AEGetParamDesc
+_AEInstallEventHandler
+_AEPutParamDesc
+_AERemoveEventHandler
+__LSSetApplicationLaunchServicesServerConnectionStatus
+__CSCheckFixDisable

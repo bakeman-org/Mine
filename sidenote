@@ -27,3 +27,8 @@ MINE_TRACE_EXCEPTIONS=1 ./build/bin/mine run --runtime build/runtime/ app.app
 ```bash
 ./build/bin/mine --help
 ```
+
+## deps on $PWD/.cache folder you can find source code there
+## TODO
+1. log file and line when crash, verbose log everywhere
+2. should document comment functionality on each file header, show what it handles
