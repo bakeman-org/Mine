@@ -16,7 +16,8 @@ enum mine_window_event_kind {
     MINE_WIN_KEY,
     MINE_WIN_MODIFIERS,
     MINE_WIN_CURSOR_POSITION,
-    MINE_WIN_BACKING_CHANGED
+    MINE_WIN_BACKING_CHANGED,
+    MINE_WIN_REDRAW
 };
 struct mine_window_event {
     int64_t window;

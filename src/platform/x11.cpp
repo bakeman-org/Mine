@@ -35,8 +35,13 @@ struct Window {
     int x = 0, y = 0, width = 0, height = 0, scale = 1;
     bool closing = false, fullscreen = false, maximized = false, ignoresMouse = false;
     bool popup = false, configurePending = false, grabRequested = false;
+    bool child = false, seenConfigure = false, redrawRequested = false;
     int32_t minWidth = 0, minHeight = 0, maxWidth = 0, maxHeight = 0;
     uint64_t lastSerial = 0;
+    // The server may drop a window's contents at any time, and the guest is
+    // never asked to repaint, so the frame it last submitted is kept here.
+    std::vector<uint32_t> frame;
+    int32_t frameWidth = 0, frameHeight = 0;
 };
 
 struct State {
@@ -230,6 +235,35 @@ void monitorBounds(int x, int y, int &originX, int &originY, int &width, int &he
         XRRFreeMonitors(monitors);
 }
 
+void uploadImage(::Window xid, int32_t width, int32_t height, const uint32_t *pixels) {
+    XImage *image = XCreateImage(state.display, DefaultVisual(state.display, state.screen),
+                                 unsigned(DefaultDepth(state.display, state.screen)), ZPixmap, 0,
+                                 const_cast<char *>(reinterpret_cast<const char *>(pixels)),
+                                 unsigned(width), unsigned(height), 32, 0);
+    if (!image)
+        return;
+    image->byte_order = LSBFirst;
+    image->bitmap_bit_order = LSBFirst;
+    XPutImage(state.display, xid, DefaultGC(state.display, state.screen), image, 0, 0, 0, 0,
+              unsigned(width), unsigned(height));
+    image->data = nullptr;
+    XDestroyImage(image);
+}
+
+// Damage is repainted from the retained frame. Windows drawn straight into
+// their GPU surface never submit one, so for those the guest is asked to draw.
+void repaintFrame(Window &window) {
+    if (!window.frame.empty() && window.frameWidth > 0 && window.frameHeight > 0) {
+        uploadImage(window.xid, window.frameWidth, window.frameHeight, window.frame.data());
+        XFlush(state.display);
+        return;
+    }
+    if (window.redrawRequested)
+        return;
+    window.redrawRequested = true;
+    queue(&window, MINE_WIN_REDRAW);
+}
+
 void process(XEvent &event) {
     switch (event.type) {
     case ConfigureNotify: {
@@ -251,11 +285,21 @@ void process(XEvent &event) {
                 return;
             }
         }
+        // Size changes are what the guest reacts to; position-only
+        // reconfigures (a WM dragging a floated frame around) used to trigger
+        // a full relayout and repaint per step, flickering badly.
+        const bool sizeChanged = !window->seenConfigure ||
+                                 event.xconfigure.width != window->width ||
+                                 event.xconfigure.height != window->height;
+        window->seenConfigure = true;
         window->x = x;
         window->y = y;
         window->width = event.xconfigure.width;
         window->height = event.xconfigure.height;
         window->configurePending = false;
+        retargetPopups(*window);
+        if (!sizeChanged)
+            break;
         mine_window_event converted{};
         converted.window = window->number;
         converted.kind = MINE_WIN_RESIZE;
@@ -268,13 +312,19 @@ void process(XEvent &event) {
         }
         converted.time = host_time();
         state.events.push_back(converted);
-        retargetPopups(*window);
         break;
     }
     case ClientMessage:
         if (event.xclient.data.l[0] == long(state.deleteWindow))
             if (auto *window = findXid(event.xclient.window))
                 queue(window, MINE_WIN_CLOSE);
+        break;
+    case Expose:
+        // Only the last event of a burst describes the damage that survives,
+        // repainting every one of them would upload the same frame repeatedly.
+        if (event.xexpose.count == 0)
+            if (auto *window = findXid(event.xexpose.window))
+                repaintFrame(*window);
         break;
     case DestroyNotify:
         break;
@@ -286,13 +336,16 @@ void process(XEvent &event) {
             }
         break;
     case FocusIn:
-    case FocusOut:
-        state.keyboardWindow = event.type == FocusIn && findXid(event.xfocus.window)
-                                   ? findXid(event.xfocus.window)->number
-                                   : 0;
-        if (auto *window = findXid(event.xfocus.window))
+    case FocusOut: {
+        auto *window = findXid(event.xfocus.window);
+        bool focused = event.type == FocusIn && window;
+        state.keyboardWindow = focused ? window->number : 0;
+        if (window) {
             queue(window, MINE_WIN_FOCUS);
+            state.events.back().pressed = focused;
+        }
         break;
+    }
     case EnterNotify:
         if (auto *window = findXid(event.xcrossing.window)) {
             state.pointerWindow = window->number;
@@ -335,6 +388,12 @@ void process(XEvent &event) {
             return;
         state.x = event.xbutton.x;
         state.y = event.xbutton.y;
+        // Embedded children never receive WM keyboard focus; adopting focus on
+        // click is what lets text fields inside them receive keys.
+        if (event.type == ButtonPress && window->child) {
+            XSetInputFocus(state.display, window->xid, RevertToParent, CurrentTime);
+            XFlush(state.display);
+        }
         if (event.xbutton.button == 4 || event.xbutton.button == 5) {
             mine_window_event converted{};
             converted.window = window->number;
@@ -375,6 +434,8 @@ int readEvents() {
     std::lock_guard guard(state.mutex);
     if (!connect())
         return -1;
+    for (auto &entry : state.windows)
+        entry.second->redrawRequested = false;
     while (XPending(state.display)) {
         XEvent event;
         XNextEvent(state.display, &event);
@@ -417,7 +478,7 @@ int openWindow(int64_t number, int32_t width, int32_t height, const char *title)
 void closeWindowLocked(int64_t number) {
     std::vector<int64_t> popups;
     for (auto &[child, window] : state.windows)
-        if (window->popup && window->parent == number)
+        if (window->parent == number && (window->popup || window->child))
             popups.push_back(child);
     for (int64_t popup : popups)
         closeWindowLocked(popup);
@@ -444,6 +505,84 @@ void closeWindowLocked(int64_t number) {
 void closeWindow(int64_t number) {
     std::lock_guard guard(state.mutex);
     closeWindowLocked(number);
+}
+
+// Ordinary children and sheets are real subwindows of their parent, the X11
+// counterpart of a wl_subsurface: they move with the parent, are never managed
+// by the WM and always composite above the parent's own contents.
+int openChildWindow(int64_t number, int64_t parent, int x, int y, int32_t width, int32_t height) {
+    if (number <= 0 || parent <= 0 || number == parent || width <= 0 || height <= 0)
+        return -1;
+    std::lock_guard guard(state.mutex);
+    if (!connect())
+        return -1;
+    auto *owner = find(parent);
+    if (!owner || owner->closing || !owner->xid || find(number))
+        return -1;
+    auto window = std::make_unique<Window>();
+    window->number = number;
+    window->parent = parent;
+    window->child = true;
+    window->x = x;
+    window->y = y;
+    window->width = width;
+    window->height = height;
+    XSetWindowAttributes attributes{};
+    attributes.background_pixel = BlackPixel(state.display, state.screen);
+    attributes.event_mask = StructureNotifyMask | ExposureMask | KeyPressMask | KeyReleaseMask |
+                            ButtonPressMask | ButtonReleaseMask | PointerMotionMask |
+                            EnterWindowMask | LeaveWindowMask | FocusChangeMask;
+    window->xid = XCreateWindow(state.display, owner->xid, x, y, unsigned(width), unsigned(height),
+                                0, CopyFromParent, InputOutput, CopyFromParent,
+                                CWBackPixel | CWEventMask, &attributes);
+    if (!window->xid)
+        return -1;
+    Window *created = window.get();
+    state.windows.emplace(number, std::move(window));
+    XMapWindow(state.display, created->xid);
+    XFlush(state.display);
+    return 0;
+}
+
+int placeChildWindow(int64_t number, int64_t parent, int x, int y, int64_t relative, bool above) {
+    std::lock_guard guard(state.mutex);
+    if (!connect())
+        return -1;
+    auto *window = find(number);
+    if (!window || !window->xid)
+        return -1;
+    window->x = x;
+    window->y = y;
+    ::Window newXid = 0;
+    if (parent > 0)
+        if (auto *owner = find(parent); owner && owner->xid)
+            newXid = owner->xid;
+    if (newXid && (!window->child || window->parent != parent)) {
+        // Role switch: adopt the window into its new parent (or out of one).
+        XReparentWindow(state.display, window->xid, newXid, x, y);
+        XMapWindow(state.display, window->xid);
+        window->child = true;
+    } else if (!newXid && window->child) {
+        XReparentWindow(state.display, window->xid, state.root, 0, 0);
+        XMapWindow(state.display, window->xid);
+        window->child = false;
+    } else {
+        XMoveWindow(state.display, window->xid, x, y);
+    }
+    window->parent = parent;
+    if (relative > 0)
+        if (auto *sibling = find(relative); sibling && sibling->xid && sibling->xid != window->xid) {
+            XWindowChanges changes{};
+            changes.sibling = sibling->xid;
+            changes.stack_mode = above ? Above : Below;
+            XConfigureWindow(state.display, window->xid, CWSibling | CWStackMode, &changes);
+            XFlush(state.display);
+            return 0;
+        }
+    if (above)
+        XRaiseWindow(state.display, window->xid);
+    XFlush(state.display);
+    return 0;
 }
 
 int openPopupWindow(int64_t number, int64_t parent, const mine_window_popup_options *options) {
@@ -549,18 +688,10 @@ int present(int64_t number, int32_t width, int32_t height, const uint32_t *pixel
     auto *window = find(number);
     if (!window || !connect())
         return -1;
-    XImage *image = XCreateImage(state.display, DefaultVisual(state.display, state.screen),
-                                 unsigned(DefaultDepth(state.display, state.screen)), ZPixmap, 0,
-                                 const_cast<char *>(reinterpret_cast<const char *>(pixels)),
-                                 unsigned(width), unsigned(height), 32, 0);
-    if (!image)
-        return -1;
-    image->byte_order = LSBFirst;
-    image->bitmap_bit_order = LSBFirst;
-    XPutImage(state.display, window->xid, DefaultGC(state.display, state.screen), image,
-              0, 0, 0, 0, unsigned(width), unsigned(height));
-    image->data = nullptr;
-    XDestroyImage(image);
+    uploadImage(window->xid, width, height, pixels);
+    window->frameWidth = width;
+    window->frameHeight = height;
+    window->frame.assign(pixels, pixels + size_t(width) * size_t(height));
     XFlush(state.display);
     return 0;
 }
@@ -587,24 +718,16 @@ uintptr_t x11_window_symbol(const std::string &name) {
         return openPopupWindow(n, parent, o);
     });
     ENTRY(child_open, +[](int64_t n, int64_t p, int32_t x, int32_t y, int32_t w, int32_t h, int) {
-        int result = openWindow(n, w, h, nullptr);
-        if (!result)
-            if (auto *window = find(n)) { window->parent = p; window->x = x; window->y = y; }
-        return result;
+        return openChildWindow(n, p, x, y, w, h);
     });
-    ENTRY(child_place, +[](int64_t n, int64_t p, int32_t x, int32_t y, int64_t, int) {
-        if (auto *window = find(n)) { window->parent = p; window->x = x; window->y = y; }
-        return 0;
+    ENTRY(child_place, +[](int64_t n, int64_t p, int32_t x, int32_t y, int64_t r, int o) {
+        return placeChildWindow(n, p, x, y, r, o != 0);
     });
     ENTRY(sheet_open, +[](int64_t n, int64_t p, int32_t x, int32_t y, int32_t w, int32_t h) {
-        int result = openWindow(n, w, h, nullptr);
-        if (!result)
-            if (auto *window = find(n)) { window->parent = p; window->x = x; window->y = y; }
-        return result;
+        return openChildWindow(n, p, x, y, w, h);
     });
     ENTRY(sheet_place, +[](int64_t n, int64_t p, int32_t x, int32_t y) {
-        if (auto *window = find(n)) { window->parent = p; window->x = x; window->y = y; }
-        return 0;
+        return placeChildWindow(n, p, x, y, 0, true);
     });
     ENTRY(sheet_size_matches, +[](int64_t n, int32_t w, int32_t h) {
         auto *window = find(n);
@@ -655,7 +778,7 @@ uintptr_t x11_window_symbol(const std::string &name) {
     ENTRY(set_fullscreen, +[](int64_t n, int enabled) {
         if (!connect()) return -1;
         auto *window = find(n);
-        if (!window) return -1;
+        if (!window || window->child) return window ? 0 : -1;
         window->fullscreen = enabled != 0;
         weaveState(*window, state.stateFullscreen, window->fullscreen);
         return 0;
@@ -663,12 +786,13 @@ uintptr_t x11_window_symbol(const std::string &name) {
     ENTRY(minimize, +[](int64_t n) {
         if (!connect()) return -1;
         auto *window = find(n);
-        return window ? XIconifyWindow(state.display, window->xid, state.screen) ? 0 : -1 : -1;
+        if (!window || window->child) return window ? 0 : -1;
+        return XIconifyWindow(state.display, window->xid, state.screen) ? 0 : -1;
     });
     ENTRY(set_maximized, +[](int64_t n, int enabled) {
         if (!connect()) return -1;
         auto *window = find(n);
-        if (!window) return -1;
+        if (!window || window->child) return window ? 0 : -1;
         window->maximized = enabled != 0;
         weaveState(*window, state.stateMaxV, window->maximized);
         weaveState(*window, state.stateMaxH, window->maximized);
@@ -681,7 +805,7 @@ uintptr_t x11_window_symbol(const std::string &name) {
     ENTRY(set_size_limits, +[](int64_t n, int32_t minW, int32_t minH, int32_t maxW, int32_t maxH) {
         if (!connect()) return -1;
         auto *window = find(n);
-        if (!window) return -1;
+        if (!window || window->child) return window ? 0 : -1;
         window->minWidth = minW;
         window->minHeight = minH;
         window->maxWidth = maxW;
@@ -728,7 +852,7 @@ uintptr_t x11_window_symbol(const std::string &name) {
     ENTRY(title, +[](int64_t n, const char *title) {
         if (!connect()) return -1;
         auto *window = find(n);
-        if (!window) return -1;
+        if (!window || window->child) return window ? 0 : -1;
         XStoreName(state.display, window->xid, title ? title : "");
         XFlush(state.display);
         return 0;
@@ -922,7 +1046,8 @@ bool x11_gl_update(const std::shared_ptr<WaylandGLWindow> &window, int x, int y,
     auto native = reinterpret_cast<::Window>(window->surface);
     if (!native || !state.drawables.count(native))
         return false;
-    XMoveResizeWindow(state.display, native, x, y, unsigned(width), unsigned(height));
+    if (window->x != x || window->y != y || window->width != width || window->height != height)
+        XMoveResizeWindow(state.display, native, x, y, unsigned(width), unsigned(height));
     window->x = x;
     window->y = y;
     window->width = width;
@@ -963,14 +1088,18 @@ bool x11_ui_update(const std::shared_ptr<WaylandUIWindow> &window, int width, in
     auto native = reinterpret_cast<::Window>(window->window);
     if (!native || !state.drawables.count(native))
         return false;
-    XResizeWindow(state.display, native, unsigned(width), unsigned(height));
-    window->width = width;
-    window->height = height;
-    window->scale = scale;
     if (auto *owner = find(window->parent)) {
+        // Resizing an unchanged frame re-enters ConfigureNotify and makes the
+        // guest lay out again, which with a WM-managed float turns into a
+        // resize fight and constant flicker.
+        if (owner->width != width || owner->height != height)
+            XResizeWindow(state.display, native, unsigned(width), unsigned(height));
         owner->width = width;
         owner->height = height;
     }
+    window->width = width;
+    window->height = height;
+    window->scale = scale;
     XFlush(state.display);
     return true;
 }

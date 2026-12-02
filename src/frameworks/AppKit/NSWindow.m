@@ -23,6 +23,7 @@ extern void mineResetPressureConfiguration(void);
 #import "MineMenuSession.h"
 #import "MineGestures.h"
 #include <string.h>
+#include <execinfo.h>
 #import "MineTextEditing.h"
 #include <limits.h>
 #include <float.h>
@@ -539,6 +540,12 @@ static void warpBitmap(MineWindowWarp warp,NSRect frame,unsigned scale,const uin
         [_content mineSetRootWindow:self];
         _first = self;
         _dirty = YES;
+        if (getenv("MINE_TRACE_WINDOW")) {
+            void *f[12]; int n = backtrace(f, 12); char **s = backtrace_symbols(f, n);
+            fprintf(stderr, "mine: create n=%ld rect=%g,%g %gx%g", (long)_number, rect.origin.x, rect.origin.y, rect.size.width, rect.size.height);
+            for (int i = 0; i < n; i++) fprintf(stderr, " @%s", s[i]);
+            fputc('\n', stderr); free(s);
+        }
         [[NSApplication sharedApplication] mineRegisterWindow:self number:_number];
     }
     return self;
@@ -1018,6 +1025,12 @@ static void validateMaximum(NSSize size) {
 - (BOOL)isZoomed { return _visible && mine_window_maximized_state(_number); }
 - (void)performZoom:(id)sender { if(_style & NSWindowStyleMaskResizable)[self zoom:sender]; }
 - (void)zoom:(id)sender {
+    if (getenv("MINE_TRACE_WINDOW")) {
+        void *f[12]; int n = backtrace(f, 12); char **s = backtrace_symbols(f, n);
+        fprintf(stderr, "mine: zoom n=%ld", (long)_number);
+        for (int i = 1; i < n; i++) fprintf(stderr, " @%s", s[i]);
+        fputc('\n', stderr); free(s);
+    }
     if(!_visible)[self orderFront:sender];
     if(mine_window_set_maximized(_number,!self.zoomed))mineRaise(NSInternalInconsistencyException,@"Could not request window zoom");
 }
@@ -1148,6 +1161,12 @@ static void validateMaximum(NSSize size) {
     BOOL resized = !NSEqualSizes(_frame.size, frame.size),
          moved = !NSEqualPoints(_frame.origin, frame.origin);
     NSPoint movement=NSMakePoint(frame.origin.x-_frame.origin.x,frame.origin.y-_frame.origin.y);
+    if (resized && getenv("MINE_TRACE_WINDOW")) {
+        void *f[12]; int n = backtrace(f, 12); char **s = backtrace_symbols(f, n);
+        fprintf(stderr, "mine: resize n=%ld %.17gx%.17g", (long)_number, frame.size.width, frame.size.height);
+        for (int i = 1; i < n; i++) fprintf(stderr, " @%s", s[i]);
+        fputc('\n', stderr); free(s);
+    }
     _frame = frame;
     if(moved) {
         _movingChildWindows=YES;
@@ -1603,6 +1622,12 @@ static void notifyViewFocus(NSResponder *responder) {
     [self mineScheduleOcclusionChange];
     if(_childParent){_childParent.viewsNeedDisplay=YES;if(!_childParent->_movingChildWindows&&!_childParent->_positioningChildWindows)[_childParent displayIfNeeded];}
 }
+static void mineTraceWindow(NSWindow *w, const char *tag) {
+    void *f[24]; int n = backtrace(f, 24); char **s = backtrace_symbols(f, n);
+    fprintf(stderr, "mine: %s n=%ld lv=%ld sz=%gx%g t=%s", tag, (long)w.windowNumber, (long)w.level, NSWidth(w.frame), NSHeight(w.frame), w.title.UTF8String);
+    for (int i = 0; i < n; i++) fprintf(stderr, " @%s", s[i]);
+    fputc('\n', stderr); free(s);
+}
 - (int)mineOpenHostWindow {
     NSSize surfaceSize=windowSurfaceSize(_frame.size);
     if(_childParent&&_childParent.visible&&!self.sheetParent) {
@@ -1661,6 +1686,7 @@ static void notifyViewFocus(NSResponder *responder) {
 }
 - (NSWindow *)mineTransientParent { return _childParent ?: _hostTransientParent; }
 - (void)mineCloseHostWindow {
+    mineTraceWindow(self, "close-host");
     extern int mine_ui_gpu_window_close(mine_ui_gpu_handle,int64_t) __attribute__((weak_import));
     if(_gpuUI) {
         mine_ui_gpu_handle handle=_gpuUI;_gpuUI=0;
@@ -1711,6 +1737,7 @@ static void notifyViewFocus(NSResponder *responder) {
     }
     if(_childParent&&!_childParent.visible){_applicationWantsVisible=YES;_closed=NO;return;}
     if (!_visible) {
+        mineTraceWindow(self, "open");
         [self mineLayoutWindowChrome];
         windowSurfaceSize(_frame.size);
         if ([self mineOpenHostWindow])
@@ -2365,6 +2392,14 @@ static void notifyViewFocus(NSResponder *responder) {
     switch (input->kind) {
     case MINE_WIN_BACKING_CHANGED:
         if (_visible) [self mineRefreshBackingScale];
+        return;
+    case MINE_WIN_REDRAW:
+        // The host lost the window's pixels (X11 has no backing store) and the
+        // retained frame is empty on the GPU path, so draw the whole window again.
+        if (_visible) {
+            self.viewsNeedDisplay = YES;
+            [self displayIfNeeded];
+        }
         return;
     case MINE_WIN_RESIZE: {
         if (input->flags & MINE_WINDOW_FLAG_POPUP && _hostTransientParent) {

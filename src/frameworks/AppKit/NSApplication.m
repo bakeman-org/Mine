@@ -900,6 +900,10 @@ static BOOL tracesInputPresentation(void) {
             NSWindow *logical=mineMenuFocusOwner(window);
             if (input.pressed)focused=logical;
             else if(focused==logical)focused=nil;
+            if (getenv("MINE_TRACE_FOCUS"))
+                fprintf(stderr, "mine: focus n=%lld pressed=%d logical=%ld focused=%ld\n",
+                        (long long)input.window, input.pressed, (long)logical.windowNumber,
+                        (long)focused.windowNumber);
         }
         if (observer && window && input.kind == MINE_WIN_KEY)
             observer(&input);
@@ -924,6 +928,9 @@ static BOOL tracesInputPresentation(void) {
     // Keyboard leave/enter between this application's windows is one focus
     // transfer. Apply deactivation after the complete host event batch.
     if (changedFocus) {
+        if (getenv("MINE_TRACE_FOCUS"))
+            fprintf(stderr, "mine: batch focus focused=%ld menu=%d active=%d\n",
+                    (long)focused.windowNumber, menuFocus, self.active);
         if(menuFocus){if(focused)[focused makeKeyWindow];else[self mineSetKey:nil];}
         [self mineSetActive:focused != nil];
         if (observer && !focused)
