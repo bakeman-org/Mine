@@ -158,3 +158,5 @@ static void unsupported(NSString *reason){[[NSException exceptionWithName:NSInva
 - (void)setReadCount:(NSUInteger)value{_readCount=value;if(!value){[_texture release];_texture=nil;}}
 - (void)dealloc{[_command release];[super dealloc];}
 @end
+
+BOOL MPSSupportsMTLDevice(id<MTLDevice> device){return device!=nil;}

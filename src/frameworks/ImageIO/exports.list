@@ -1,4 +1,5 @@
 _kCGImagePropertyPixelWidth
+_kCGImagePropertyMakerAppleDictionary
 _kCGImagePropertyPixelHeight
 _CGImageSourceCreateWithData
 _CGImageSourceCreateImageAtIndex

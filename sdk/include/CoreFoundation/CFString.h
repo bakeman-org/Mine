@@ -55,6 +55,7 @@ void CFStringSetExternalCharactersNoCopy(CFMutableStringRef, UniChar *, CFIndex,
 void CFStringAppendCharacters(CFMutableStringRef, const UniChar *, CFIndex);
 CFRange CFStringGetRangeOfComposedCharactersAtIndex(CFStringRef, CFIndex);
 CFStringRef CFStringConvertEncodingToIANACharSetName(CFStringEncoding);
+CFStringEncoding CFStringConvertIANACharSetNameToEncoding(CFStringRef);
 UniChar CFStringGetCharacterAtIndex(CFStringRef,CFIndex);
 void CFStringGetCharacters(CFStringRef,CFRange,UniChar *);
 const UniChar *CFStringGetCharactersPtr(CFStringRef);

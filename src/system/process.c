@@ -76,6 +76,9 @@ int unsetenv(const char *name) {
 int putenv(char *entry) {
     return mine_host_environment(2, entry, NULL, 0);
 }
+pid_t getpgrp(void);
+pid_t setpgrp(void) { return setpgid(0, 0); }
+pid_t getpgid(pid_t pid) { return pid == 0 ? getpgrp() : (pid == getpid() ? getpgrp() : (errno=ESRCH, -1)); }
 pid_t getpid(void) {
     return mine_host_getpid();
 }

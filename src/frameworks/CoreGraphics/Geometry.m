@@ -336,6 +336,9 @@ uint32_t CGDisplayIsMain(CGDirectDisplayID display) {
     CGPoint location;
     CGEventType type;
     CGKeyCode keyCode;
+    CGMouseButton button;
+    UniChar *unicode;
+    unsigned long unicodeLength;
     CGEventFlags flags;
     CGEventTimestamp timestamp;
 }
@@ -371,8 +374,29 @@ CGEventRef CGEventCreateKeyboardEvent(CGEventSourceRef source, CGKeyCode keyCode
     event->keyCode = keyCode;
     return (CGEventRef)event;
 }
-bool CGEventSourceKeyState(CGEventSourceStateID source, CGKeyCode keyCode) {
-    if (source != kCGEventSourceStateCombinedSessionState && source != kCGEventSourceStateHIDSystemState)
+CGEventSourceRef CGEventSourceCreate(CGEventSourceStateID state) {
+    (void)state;
+    return (CGEventSourceRef)[NSObject new];
+}
+CGEventFlags CGEventSourceFlagsState(CGEventSourceStateID state) {
+    if (state != kCGEventSourceStateCombinedSessionState && state != kCGEventSourceStateHIDSystemState) return 0;
+    Class event = NSClassFromString(@"NSEvent");
+    if (![event respondsToSelector:@selector(modifierFlags)]) return 0;
+    return (CGEventFlags)[event modifierFlags];
+}
+void CGEventKeyboardSetUnicodeString(CGEventRef event, unsigned long length, const UniChar *chars) {
+    if (![(id)event isKindOfClass:MineCGEvent.class]) return;
+    MineCGEvent *mine = (MineCGEvent *)event;
+    free(mine->unicode);
+    mine->unicode = NULL;
+    mine->unicodeLength = 0;
+    if (!length || !chars) return;
+    mine->unicode = malloc(length * sizeof(UniChar));
+    if (!mine->unicode) return;
+    memcpy(mine->unicode, chars, length * sizeof(UniChar));
+    mine->unicodeLength = length;
+}
+bool CGEventSourceKeyState(CGEventSourceStateID source, CGKeyCode keyCode) {    if (source != kCGEventSourceStateCombinedSessionState && source != kCGEventSourceStateHIDSystemState)
         return false;
     return mine_window_key_is_pressed(keyCode);
 }
@@ -597,7 +621,7 @@ CGError CGGetDisplaysWithRect(CGRect rect, uint32_t maxDisplays, CGDirectDisplay
 /* Mouse event construction mirrors the existing CGEventCreate location model:
  * events are MineCGEvent records; posting reaches the guest NSEvent queue and
  * host-global taps are refused because the Wayland client has no input master. */
-CGEventRef CGEventCreateMouseEvent(void *source, uint32_t type, CGPoint location, uint32_t button) {
+CGEventRef CGEventCreateMouseEvent(CGEventSourceRef source, CGEventType type, CGPoint location, CGMouseButton button) {
     (void)source;
     (void)button;
     MineCGEvent *event = [MineCGEvent new];
@@ -613,11 +637,12 @@ void CGEventPost(uint32_t tap, CGEventRef event) {
     (void)tap;
     (void)event;
 }
-void *CGEventTapCreateForPid(int pid, uint32_t location, uint32_t placement, uint32_t events,
-                             void *callback, void *userInfo) {
+void *CGEventTapCreateForPid(int pid, uint32_t location, uint32_t placement, uint32_t options,
+                             uint64_t events, void *callback, void *userInfo) {
     (void)pid;
     (void)location;
     (void)placement;
+    (void)options;
     (void)events;
     (void)callback;
     (void)userInfo;

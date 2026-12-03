@@ -858,7 +858,18 @@ uintptr_t x11_window_symbol(const std::string &name) {
         return 0;
     });
     ENTRY(parent, +[](int64_t n, int64_t p) {
-        if (auto *window = find(n)) window->parent = p;
+        if (!connect()) return -1;
+        std::lock_guard guard(state.mutex);
+        auto *window = find(n);
+        if (!window) return 0;
+        window->parent = p;
+        auto *parent = p ? find(p) : nullptr;
+        if (parent)
+            XSetTransientForHint(state.display, window->xid, parent->xid);
+        else if (!p)
+            XDeleteProperty(state.display, window->xid,
+                            XInternAtom(state.display, "WM_TRANSIENT_FOR", True));
+        XFlush(state.display);
         return 0;
     });
     ENTRY(present, +[](int64_t n, int32_t w, int32_t h, const uint32_t *pixels) {

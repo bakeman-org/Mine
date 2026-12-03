@@ -16,6 +16,7 @@ CFStringRef const kCFURLNameKey=(CFStringRef)@"NSURLNameKey";
 CFStringRef const kCFURLVolumeAvailableCapacityKey=(CFStringRef)@"NSURLVolumeAvailableCapacityKey";
 CFStringRef const kCFURLVolumeTotalCapacityKey=(CFStringRef)@"NSURLVolumeTotalCapacityKey";
 CFStringRef const kCFURLVolumeURLKey=(CFStringRef)@"NSURLVolumeURLKey";
+CFStringRef const NSURLQuarantinePropertiesKey=(CFStringRef)@"NSURLQuarantinePropertiesKey";
 CFStringRef const kCFURLVolumeAvailableCapacityForImportantUsageKey=(CFStringRef)@"NSURLVolumeAvailableCapacityForImportantUsageKey";
 CFStringRef const kCFURLVolumeAvailableCapacityForOpportunisticUsageKey=(CFStringRef)@"NSURLVolumeAvailableCapacityForOpportunisticUsageKey";
 CFStringRef const kCFURLVolumeCreationDateKey=(CFStringRef)@"NSURLVolumeCreationDateKey";

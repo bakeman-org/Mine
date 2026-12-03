@@ -35,7 +35,7 @@ extern void mine_host_finalize(void *);
 extern void mine_host_exit(int, int) __attribute__((noreturn));
 extern void mine_host_abort(void) __attribute__((noreturn));
 extern void *mine_host_dlopen(const char *, int, const void *);
-extern void *mine_host_dlsym(void *, const char *);
+extern void *mine_host_dlsym(void *, const char *, const void *);
 extern int mine_host_dlclose(void *);
 extern char *mine_host_dlerror(void);
 extern int mine_host_thread_create(pthread_t *, void *(*)(void *), void *, size_t, size_t, int);
@@ -349,7 +349,7 @@ void *dlopen(const char *name, int mode) {
     return mine_host_dlopen(name, mode, __builtin_return_address(0));
 }
 void *dlsym(void *h, const char *name) {
-    return mine_host_dlsym(h, name);
+    return mine_host_dlsym(h, name, __builtin_return_address(0));
 }
 int dlclose(void *h) {
     return mine_host_dlclose(h);

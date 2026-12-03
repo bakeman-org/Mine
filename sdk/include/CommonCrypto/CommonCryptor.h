@@ -20,6 +20,8 @@ enum {kCCSuccess=0,kCCParamError=-4300,kCCBufferTooSmall=-4301,kCCMemoryFailure=
 #ifdef __cplusplus
 extern "C" {
 #endif
+CCCryptorStatus CCCryptorCreate(CCOperation,CCAlgorithm,CCOptions,const void *,size_t,
+ const void *,CCCryptorRef *);
 CCCryptorStatus CCCryptorCreateWithMode(CCOperation,CCMode,CCAlgorithm,CCPadding,
  const void *,const void *,size_t,const void *,size_t,int,CCModeOptions,CCCryptorRef *);
 CCCryptorStatus CCCryptorUpdate(CCCryptorRef,const void *,size_t,void *,size_t,size_t *);

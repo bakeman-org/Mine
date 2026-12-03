@@ -104,7 +104,7 @@
     },
     {
       "path": "src/frameworks/Foundation/Swift/StringEncoding.swift",
-      "sha256": "d396e898854e551ca41cb34bcb59775b277542103647c809aa48c8af5bee411c",
+      "sha256": "b969c98cfa10db4529495ff95f5fe4016b379a535822558c70521379ad3c5377",
       "purpose": "Real Data owner public bridge using existing NSString/NSKeyedUnarchiver"
     },
     {

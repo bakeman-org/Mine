@@ -82,6 +82,10 @@ int remove(const char *path) {
 int chdir(const char *path) { return mine_host_arm64_chdir(path); }
 extern int mine_host_arm64_fchdir(int fd);
 int fchdir(int fd) { return mine_host_arm64_fchdir(fd); }
+extern int mine_host_arm64_pthread_chdir_np(const char *path);
+int pthread_chdir_np(const char *path) { return mine_host_arm64_pthread_chdir_np(path); }
+extern int mine_host_arm64_pthread_fchdir_np(int fd);
+int pthread_fchdir_np(int fd) { return mine_host_arm64_pthread_fchdir_np(fd); }
 int chown(const char *path, uid_t uid, gid_t gid) { return mine_host_arm64_chown(path, uid, gid); }
 int mkdirat(int fd, const char *path, mode_t mode) { return mine_host_arm64_mkdirat(fd, path, mode); }
 int mkdir(const char *path, mode_t mode) { return mkdirat(AT_FDCWD, path, mode); }

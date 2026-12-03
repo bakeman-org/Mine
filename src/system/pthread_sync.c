@@ -156,6 +156,12 @@ int pthread_cond_signal(pthread_cond_t *c) {
 int pthread_cond_broadcast(pthread_cond_t *c) {
     return mine_host_cond(5, c, NULL, 0, 0);
 }
+/* Darwin private API: wake a specific waiter. Mine's host condition cannot
+ * target one waiter, so signal any waiter; the caller rechecks its predicate. */
+int pthread_cond_signal_thread_np(pthread_cond_t *c, pthread_t thread) {
+    (void)thread;
+    return mine_host_cond(4, c, NULL, 0, 0);
+}
 #define MINE_RWLOCKATTR_SIGNATURE 0x4d494e4552415454L
 int pthread_rwlockattr_init(pthread_rwlockattr_t *attr) {
     if (!attr)

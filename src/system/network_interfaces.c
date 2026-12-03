@@ -16,6 +16,9 @@ char *if_indextoname(unsigned int index, char *name) {
     return mine_host_if_indextoname(index, name);
 }
 int inet_pton(int family,const char *text,void *address) {return mine_host_inet_pton(family,text,address);}
+int inet_aton(const char *text,struct in_addr *address) {
+    return inet_pton(AF_INET,text,address);
+}
 in_addr_t inet_addr(const char *text) {return mine_host_inet_addr(text);}
 const struct in6_addr in6addr_any = IN6ADDR_ANY_INIT;
 const struct in6_addr in6addr_loopback = IN6ADDR_LOOPBACK_INIT;

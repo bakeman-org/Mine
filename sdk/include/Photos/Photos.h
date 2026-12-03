@@ -117,8 +117,14 @@ typedef void (^PHAssetImageProgressHandler)(double progress, NSError *error, BOO
 @property(copy) void (^progressHandler)(double);
 @end
 
-@interface PHImageManager : NSObject
-+ (instancetype)defaultManager;
+/* Mine does not publish to a photo library; requests exist so clients link. */
+@interface PHAssetCreationRequest : NSObject
++ (instancetype)creationRequestForAsset;
+@property(readonly) PHAsset *placeholderForCreatedAsset;
+- (void)addResourceWithType:(PHAssetResourceType)type data:(NSData *)data options:(id)options;
+@end
+
+@interface PHImageManager : NSObject+ (instancetype)defaultManager;
 - (PHImageRequestID)requestImageForAsset:(PHAsset *)asset targetSize:(CGSize)targetSize
                            contentMode:(PHImageContentMode)contentMode options:(PHImageRequestOptions *)options
                          resultHandler:(void (^)(NSImage *image, NSDictionary *info))handler;

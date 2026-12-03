@@ -10,6 +10,8 @@
 #include <ifaddrs.h>
 #include <net/if.h>
 #include <netinet/in.h>
+#include <pwd.h>
+#include <unistd.h>
 static _Thread_local int storeError;
 static BOOL systemAllocator(CFAllocatorRef a) {
     return !a || a==kCFAllocatorDefault || a==kCFAllocatorSystemDefault || a==CFAllocatorGetDefault();
@@ -50,6 +52,22 @@ CFStringRef SCDynamicStoreKeyCreateNetworkGlobalEntity(CFAllocatorRef a,CFString
 }
 CFStringRef SCDynamicStoreKeyCreateProxies(CFAllocatorRef a) {
     return SCDynamicStoreKeyCreateNetworkGlobalEntity(a,kSCDynamicStoreDomainState,(CFStringRef)@"Proxies");
+}
+CFStringRef SCDynamicStoreCopyConsoleUser(SCDynamicStoreRef session,uid_t *uid,gid_t *gid) {
+    (void)session;
+    struct passwd *entry=getpwuid(getuid());
+    if(!entry||!entry->pw_name){storeError=kSCStatusFailed;return NULL;}
+    if(uid)*uid=(uid_t)entry->pw_uid;
+    if(gid)*gid=(gid_t)entry->pw_gid;
+    storeError=kSCStatusOK;
+    return (CFStringRef)[@(entry->pw_name) copy];
+}
+CFStringRef SCDynamicStoreCopyLocalHostName(SCDynamicStoreRef session) {
+    (void)session;
+    @autoreleasepool {
+        NSString *name = [[NSProcessInfo processInfo] hostName];
+        return name ? (CFStringRef)[name copy] : NULL;
+    }
 }
 CFDictionaryRef SCDynamicStoreCopyProxies(SCDynamicStoreRef session) {
     if(session && ![(id)session isKindOfClass:MineSCDynamicStore.class]) {

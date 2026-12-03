@@ -136,6 +136,8 @@ int main(int argc, char **argv) {
     size = 99;
     CHECK(!_dyld_get_shared_cache_range(&size) && size == 99);
     CHECK(!dyld_shared_cache_some_image_overridden());
+    CHECK(!_dyld_shared_cache_contains_path("/usr/lib/libSystem.B.dylib"));
+    CHECK(!_dyld_shared_cache_contains_path(0));
     CHECK(!_dyld_get_objc_selector("description"));
     /* No precomputed closures: an invalid callback must never be invoked. */
     _dyld_for_each_objc_class("NSObject", (void (^)(void *, bool, bool *))(uintptr_t)1);

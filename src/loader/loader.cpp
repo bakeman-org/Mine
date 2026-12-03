@@ -438,6 +438,13 @@ fs::path Loader::locate(const std::string &name, const Image &parent, bool dynam
                     return p;
             }
         }
+        // Bundled frameworks live in <App>.app/Contents/Frameworks. Several
+        // third-party images omit that rpath, so consult the bundle's sibling
+        // Frameworks directory as well.
+        auto bundles = executable.parent_path().parent_path() / "Frameworks";
+        auto p = bundles / suffix;
+        if (fs::is_regular_file(p))
+            return p;
         if (!relativeOpen)
             throw Error("missing_library", "cannot resolve " + name + " from " + parent.file.path.string());
         if (name.find('/') == std::string::npos) {
@@ -1218,6 +1225,8 @@ int Loader::run(const fs::path &path, std::vector<std::string> &args, char **env
         result = invoke_guest_main(reinterpret_cast<int (*)(int, char **, char **, char **)>(entry),
                                    argc, argv, envp, apple);
         startupTrace("main_return", executable.string(), entry);
+        if (std::getenv("MINE_TRACE_STARTUP"))
+            std::fprintf(stderr, "mine: guest main result=%d pid=%d\n", result, getpid());
         finish();
     }
     ::fflush(nullptr);
@@ -1407,7 +1416,7 @@ void *Loader::open(const char *name, int mode, uintptr_t caller_address) {
     initialize(*image);
     return acquire(image);
 }
-void *Loader::symbol(void *handle, const char *symbol_name, bool arm64eResult) try {
+void *Loader::symbol(void *handle, const char *symbol_name, bool arm64eResult, uintptr_t caller) try {
     std::lock_guard lock(mutex);
     std::string name = "_" + std::string(symbol_name);
     std::unordered_set<Image *> seen;
@@ -1422,6 +1431,21 @@ void *Loader::symbol(void *handle, const char *symbol_name, bool arm64eResult) t
     };
     if (handle == reinterpret_cast<void *>(-2))
         return result(resolve(*images.front(), name, -2, false, false).value());
+    if (handle == reinterpret_cast<void *>(-1)) {
+        auto current = std::find_if(images.begin(), images.end(), [&](const auto &image) {
+            return image.get() == image_containing(caller);
+        });
+        if (current == images.end())
+            throw Error("dl_caller", "RTLD_NEXT caller is not in a loaded image", "input");
+        for (++current; current != images.end(); ++current) {
+            if ((*current)->hidden_exports)
+                continue;
+            seen.clear();
+            if (auto address = exported(**current, name, seen))
+                return result(*address);
+        }
+        throw Error("missing_symbol", name + " not exported after RTLD_NEXT caller");
+    }
     auto *image = reinterpret_cast<Image *>(reinterpret_cast<uintptr_t>(handle) & ~uintptr_t(1));
     if (!handles.contains(handle))
         throw Error("dl_handle", "invalid or closed dlopen handle", "input");
@@ -1456,7 +1480,8 @@ void *Loader::symbol(void *handle, const char *symbol_name, bool arm64eResult) t
     return result(*p);
 } catch (const std::exception &error) {
     if (std::getenv("MINE_TRACE_DLOPEN"))
-        std::fprintf(stderr,"mine: dlsym(%p, %s): %s\n",handle,symbol_name?symbol_name:"(null)",error.what());
+        std::fprintf(stderr,"mine: dlsym(%p, %s, caller=%p): %s\n",handle,symbol_name?symbol_name:"(null)",
+                     reinterpret_cast<void *>(caller),error.what());
     throw;
 }
 int Loader::close(void *handle) {

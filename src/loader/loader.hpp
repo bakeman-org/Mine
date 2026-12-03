@@ -141,7 +141,7 @@ class Loader {
     std::optional<uintptr_t> resolve(Image &, const std::string &, int ordinal, bool weak, bool forImport = true);
     std::optional<uintptr_t> exported(Image &, const std::string &, std::unordered_set<Image *> &);
     void *open(const char *, int, uintptr_t caller);
-    void *symbol(void *, const char *, bool arm64eResult = false);
+    void *symbol(void *, const char *, bool arm64eResult = false, uintptr_t caller = 0);
     int close(void *);
     // dlclose reclamation, mirroring dyld: an image whose last dlopen handle and
     // last dependent both disappear runs its __cxa_atexit registrations, its

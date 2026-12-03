@@ -115,6 +115,18 @@ public protocol Publisher {
     func receive<S: Subscriber>(subscriber: S) where S.Input == Output, S.Failure == Failure
 }
 
+public protocol ConnectablePublisher: Publisher {
+    func connect() -> any Cancellable
+}
+
+public struct CombineIdentifier: Hashable {
+    private final class Token {}
+    private let token = Token()
+    public init() {}
+    public static func == (lhs: CombineIdentifier, rhs: CombineIdentifier) -> Bool { lhs.token === rhs.token }
+    public func hash(into hasher: inout Hasher) { hasher.combine(ObjectIdentifier(token)) }
+}
+
 public protocol Subject: AnyObject, Publisher {
     func send(_ value: Output)
     func send(completion: Subscribers.Completion<Failure>)

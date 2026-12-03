@@ -17,6 +17,11 @@ AXUIElementRef AXUIElementCreateApplication(pid_t pid)
     return (AXUIElementRef)&mine_ax_element;
 }
 
+AXUIElementRef AXUIElementCreateSystemWide(void)
+{
+    return (AXUIElementRef)&mine_ax_element;
+}
+
 AXError AXUIElementCopyAttributeValue(AXUIElementRef element, CFStringRef attribute, CFTypeRef *value)
 {
     (void)element;
@@ -87,6 +92,12 @@ AXError AXUIElementCopyActionNames(AXUIElementRef element,CFArrayRef *names)
     if (names) *names = CFArrayCreate(NULL,NULL,0,&kCFTypeArrayCallBacks);
     return kAXErrorSuccess;
 }
+AXError AXUIElementCopyElementAtPosition(AXUIElementRef element, float x, float y, AXUIElementRef *elementOut) {
+    (void)element; (void)x; (void)y;
+    if (elementOut) *elementOut = (AXUIElementRef)&mine_ax_element;
+    return kAXErrorSuccess;
+}
+void AXUIElementSetMessagingTimeout(AXUIElementRef element, float timeout) { (void)element; (void)timeout; }
 AXError AXUIElementCopyAttributeNames(AXUIElementRef element,CFArrayRef *names)
 {
     (void)element;

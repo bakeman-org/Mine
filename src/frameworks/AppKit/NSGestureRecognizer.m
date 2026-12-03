@@ -406,3 +406,6 @@ static char gesturesKey;
     [remaining removeObjectIdenticalTo:recognizer]; self.gestureRecognizers = remaining;
 }
 @end
+
+@implementation NSMagnificationGestureRecognizer
+@end

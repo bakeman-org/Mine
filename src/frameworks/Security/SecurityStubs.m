@@ -72,6 +72,27 @@ OSStatus SecItemImport(CFDataRef importedData, CFStringRef *fileName,
     return errSecUnimplemented;
 }
 
+OSStatus AuthorizationRightGet(const char *rightName, CFDictionaryRef *rightDefinition)
+{
+    if (rightDefinition) *rightDefinition = NULL;
+    if (!rightName) return errAuthorizationInvalidPointer;
+    // No policy database is installed, so no right definition exists.
+    return errAuthorizationDenied;
+}
+
+OSStatus AuthorizationRightSet(AuthorizationRef authorization, const char *rightName,
+    CFTypeRef rightDefinition, CFStringRef descriptionKey, CFBundleRef bundle,
+    CFStringRef localeTableName)
+{
+    (void)authorization;
+    (void)descriptionKey;
+    (void)bundle;
+    (void)localeTableName;
+    if (!rightName || !rightDefinition) return errAuthorizationInvalidPointer;
+    // No policy database is installed, so no right definition can be modified.
+    return errAuthorizationDenied;
+}
+
 OSStatus AuthorizationCreate(AuthorizationRightsRef rights,
     AuthorizationEnvironmentRef environment, AuthorizationFlags flags,
     AuthorizationRef *authorization)

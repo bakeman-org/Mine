@@ -28,6 +28,48 @@ void cblas_sgemm(enum CBLAS_ORDER order, enum CBLAS_TRANSPOSE trans_a,
     mine_host_sgemm(&request);
 }
 
+void cblas_dgemm(enum CBLAS_ORDER order, enum CBLAS_TRANSPOSE trans_a,
+                 enum CBLAS_TRANSPOSE trans_b, int rows, int columns, int inner,
+                 double alpha, const double *a, int lda, const double *b, int ldb,
+                 double beta, double *c, int ldc) {
+    const struct mine_dgemm_request request = {
+        .order = order, .transpose_a = trans_a, .transpose_b = trans_b,
+        .rows = rows, .columns = columns, .inner = inner, .lda = lda, .ldb = ldb, .ldc = ldc,
+        .alpha = alpha, .beta = beta, .a = a, .b = b, .c = c
+    };
+    mine_host_dgemm(&request);
+}
+
+void cblas_cgemm(enum CBLAS_ORDER order, enum CBLAS_TRANSPOSE trans_a,
+                 enum CBLAS_TRANSPOSE trans_b, int rows, int columns, int inner,
+                 const void *alpha, const void *a, int lda, const void *b, int ldb,
+                 const void *beta, void *c, int ldc) {
+    const __CLPK_complex *alpha_complex = alpha, *beta_complex = beta;
+    const struct mine_complex_gemm_request request = {
+        .order = order, .transpose_a = trans_a, .transpose_b = trans_b,
+        .rows = rows, .columns = columns, .inner = inner, .lda = lda, .ldb = ldb, .ldc = ldc,
+        .precision = mine_lapack_single,
+        .alpha = {alpha_complex->r, alpha_complex->i}, .beta = {beta_complex->r, beta_complex->i},
+        .a = a, .b = b, .c = c
+    };
+    mine_host_complex_gemm(&request);
+}
+
+void cblas_zgemm(enum CBLAS_ORDER order, enum CBLAS_TRANSPOSE trans_a,
+                 enum CBLAS_TRANSPOSE trans_b, int rows, int columns, int inner,
+                 const void *alpha, const void *a, int lda, const void *b, int ldb,
+                 const void *beta, void *c, int ldc) {
+    const __CLPK_doublecomplex *alpha_complex = alpha, *beta_complex = beta;
+    const struct mine_complex_gemm_request request = {
+        .order = order, .transpose_a = trans_a, .transpose_b = trans_b,
+        .rows = rows, .columns = columns, .inner = inner, .lda = lda, .ldb = ldb, .ldc = ldc,
+        .precision = mine_lapack_double,
+        .alpha = {alpha_complex->r, alpha_complex->i}, .beta = {beta_complex->r, beta_complex->i},
+        .a = a, .b = b, .c = c
+    };
+    mine_host_complex_gemm(&request);
+}
+
 #define MATRIX_MOVE(name,T) \
 void name(const T *source,T *destination,vDSP_Length columns,vDSP_Length rows, \
           vDSP_Length sourcePitch,vDSP_Length destinationPitch) { \

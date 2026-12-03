@@ -59,6 +59,12 @@ int sgesvd_(char *jobu, char *jobvt, int *m, int *n, float *a, int *lda,
             float *s, float *u, int *ldu, float *vt, int *ldvt, float *work, int *lwork, int *info);
 int sgetrf_(int *m, int *n, float *a, int *lda, int *ipiv, int *info);
 int sgetri_(int *n, float *a, int *lda, int *ipiv, float *work, int *lwork, int *info);
+void sgesv_(const int *,const int *,float *,const int *,int *,float *,const int *,int *);
+int spotrf_(char *,int *,float *,int *,int *);int dpotrf_(char *,int *,double *,int *,int *);
+int sposv_(char *,int *,int *,float *,int *,float *,int *,int *);
+int dposv_(char *,int *,int *,double *,int *,double *,int *,int *);
+int sgeqrf_(int *,int *,float *,int *,float *,float *,int *,int *);
+int dgeqrf_(int *,int *,double *,int *,double *,double *,int *,int *);
 int zgetrf_(int *, int *, __CLPK_doublecomplex *, int *, int *, int *);
 int zgetri_(int *, __CLPK_doublecomplex *, int *, int *, __CLPK_doublecomplex *, int *, int *);
 int sgesdd_(char *, int *, int *, float *, int *, float *, float *, int *, float *, int *, float *, int *, int *, int *);
@@ -245,6 +251,12 @@ enum CBLAS_ORDER { CblasRowMajor=101,CblasColMajor=102 };
 enum CBLAS_TRANSPOSE { CblasNoTrans=111,CblasTrans=112,CblasConjTrans=113,CblasConjNoTrans=114 };
 void cblas_sgemm(enum CBLAS_ORDER, enum CBLAS_TRANSPOSE, enum CBLAS_TRANSPOSE,
                  int, int, int, float, const float *, int, const float *, int, float, float *, int);
+void cblas_dgemm(enum CBLAS_ORDER, enum CBLAS_TRANSPOSE, enum CBLAS_TRANSPOSE,
+                 int, int, int, double, const double *, int, const double *, int, double, double *, int);
+void cblas_cgemm(enum CBLAS_ORDER, enum CBLAS_TRANSPOSE, enum CBLAS_TRANSPOSE,
+                 int, int, int, const void *, const void *, int, const void *, int, const void *, void *, int);
+void cblas_zgemm(enum CBLAS_ORDER, enum CBLAS_TRANSPOSE, enum CBLAS_TRANSPOSE,
+                 int, int, int, const void *, const void *, int, const void *, int, const void *, void *, int);
 void cblas_dgemv(enum CBLAS_ORDER,enum CBLAS_TRANSPOSE,__LAPACK_int,__LAPACK_int,double,
                  const double *,__LAPACK_int,const double *,__LAPACK_int,double,double *,__LAPACK_int)
 #ifdef MINE_ACCELERATE_ILP64

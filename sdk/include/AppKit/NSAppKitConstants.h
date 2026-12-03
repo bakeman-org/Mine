@@ -19,6 +19,7 @@ FOUNDATION_EXPORT NSString *const NSAccessibilityValueAttribute;
 FOUNDATION_EXPORT NSString *const NSAccessibilityZoomButtonAttribute;
 FOUNDATION_EXPORT NSString *const NSFullScreenModeAllScreens;
 FOUNDATION_EXPORT NSString *const NSFullScreenModeApplicationPresentationOptions;
+FOUNDATION_EXPORT NSString *const NSFullScreenModeSetting;
 FOUNDATION_EXPORT NSString *const NSFullScreenModeWindowLevel;
 FOUNDATION_EXPORT double NSAppKitVersionNumber;
 FOUNDATION_EXPORT NSString *const NSApplicationDidBecomeActiveNotification;
@@ -42,6 +43,23 @@ FOUNDATION_EXPORT NSString *const NSSelectedIndexBinding;
 FOUNDATION_EXPORT NSString *const NSSelectedTagBinding;
 FOUNDATION_EXPORT NSString *const NSPasteboardTypeSound;
 FOUNDATION_EXPORT NSString *const NSSoundPboardType;
+/* Legacy pasteboard flavors kept for pre-10.13 clients. */
+FOUNDATION_EXPORT NSString *const NSURLPboardType;
+FOUNDATION_EXPORT NSString *const NSColorPboardType;
+FOUNDATION_EXPORT NSString *const NSFontPboardType;
+FOUNDATION_EXPORT NSString *const NSHTMLPboardType;
+FOUNDATION_EXPORT NSString *const NSMultipleTextSelectionPboardType;
+FOUNDATION_EXPORT NSString *const NSPDFPboardType;
+FOUNDATION_EXPORT NSString *const NSPostScriptPboardType;
+FOUNDATION_EXPORT NSString *const NSRTFDPboardType;
+FOUNDATION_EXPORT NSString *const NSRulerPboardType;
+FOUNDATION_EXPORT NSString *const NSTIFFPboardType;
+FOUNDATION_EXPORT NSString *const NSTabularTextPboardType;
+/* Pixel-depth helpers from the legacy bitmap API. */
+FOUNDATION_EXPORT NSInteger NSBestDepth(NSString *colorSpace, NSInteger bitsPerSample,
+    NSInteger samplesPerPixel, BOOL planar, BOOL *isExact);
+FOUNDATION_EXPORT NSInteger NSBitsPerSampleFromDepth(NSInteger depth);
+FOUNDATION_EXPORT NSString *NSColorSpaceFromDepth(NSInteger depth);
 FOUNDATION_EXPORT NSString *const NSToolbarFlexibleSpaceItemIdentifier;
 FOUNDATION_EXPORT NSString *const NSCalibratedRGBColorSpace;
 FOUNDATION_EXPORT NSString *const NSCalibratedWhiteColorSpace;

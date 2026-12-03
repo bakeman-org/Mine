@@ -130,6 +130,7 @@ URL_KEY(NSURLCreationDateKey);
 URL_KEY(NSURLIsReadableKey);
 URL_KEY(NSURLIsWritableKey);
 URL_KEY(NSURLIsExecutableKey);
+URL_KEY(NSURLQuarantinePropertiesKey);
 URL_KEY(NSURLParentDirectoryURLKey);
 URL_KEY(NSURLVolumeAvailableCapacityKey);
 URL_KEY(NSURLVolumeAvailableCapacityForImportantUsageKey);

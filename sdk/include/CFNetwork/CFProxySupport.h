@@ -37,6 +37,8 @@ extern const CFStringRef kCFNetworkProxiesSOCKSPort;
 extern const CFStringRef kCFNetworkProxiesExcludeSimpleHostnames;
 CFDictionaryRef CFNetworkCopySystemProxySettings(void);
 CFArrayRef CFNetworkCopyProxiesForURL(CFURLRef,CFDictionaryRef);
+CFArrayRef CFNetworkCopyProxiesForAutoConfigurationScript(CFStringRef proxyAutoConfigurationScript,
+    CFURLRef targetURL,CFErrorRef *error);
 typedef void (*CFNetworkProxyAutoConfigCallback)(void *clientInfo, CFStringRef proxyList, CFErrorRef error);
 void CFNetworkExecuteProxyAutoConfigurationURL(CFURLRef pacFileURL, CFURLRef targetURL,
     CFNetworkProxyAutoConfigCallback callback, void *clientInfo);

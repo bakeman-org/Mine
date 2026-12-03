@@ -26,6 +26,7 @@ AVMetadataKey const AVMetadataQuickTimeMetadataKeyAuthor = @"com.apple.quicktime
 AVMetadataKey const AVMetadataQuickTimeMetadataKeyLocationISO6709 = @"com.apple.quicktime.location.ISO6709";
 AVMetadataKey const AVMetadataQuickTimeMetadataKeyMake = @"com.apple.quicktime.make";
 AVMetadataKey const AVMetadataQuickTimeMetadataKeyModel = @"com.apple.quicktime.model";
+AVMetadataKey const AVMetadataQuickTimeMetadataKeyContentIdentifier = @"com.apple.quicktime.content.identifier";
 AVMetadataKey const AVMetadataQuickTimeUserDataKeyCreationDate = @"©day";
 AVMetadataKey const AVMetadataQuickTimeUserDataKeyTaggedCharacteristic = @"tagc";
 #define COMMON(name, value) AVMetadataKey const AVMetadataCommonKey##name = @value

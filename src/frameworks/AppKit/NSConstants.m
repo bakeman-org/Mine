@@ -14,6 +14,7 @@ NSString *const NSAccessibilityValueAttribute = @"AXValue";
 NSString *const NSAccessibilityZoomButtonAttribute = @"AXZoomButton";
 NSString *const NSFullScreenModeAllScreens = @"NSFullScreenModeAllScreens";
 NSString *const NSFullScreenModeApplicationPresentationOptions = @"NSFullScreenModeApplicationPresentationOptions";
+NSString *const NSFullScreenModeSetting = @"NSFullScreenModeSetting";
 NSString *const NSFullScreenModeWindowLevel = @"NSFullScreenModeWindowLevel";
 // Implemented AppKit API floor; independent of the selected process OS profile.
 double NSAppKitVersionNumber = 1561.0;
@@ -69,6 +70,32 @@ NSString *const NSSelectedIndexBinding = @"selectedIndex";
 NSString *const NSSelectedTagBinding = @"selectedTag";
 NSString *const NSPasteboardTypeSound = @"com.apple.cocoa.pasteboard.sound";
 NSString *const NSSoundPboardType = @"NSSoundPboardType";
+NSString *const NSURLPboardType = @"public.url";
+NSString *const NSColorPboardType = @"com.apple.cocoa.pasteboard.color";
+NSString *const NSFontPboardType = @"com.apple.cocoa.pasteboard.font";
+NSString *const NSHTMLPboardType = @"public.html";
+NSString *const NSMultipleTextSelectionPboardType = @"com.apple.cocoa.pasteboard.multiple-text-selection";
+NSString *const NSPDFPboardType = @"com.adobe.pdf";
+NSString *const NSPostScriptPboardType = @"com.adobe.encapsulated-postscript";
+NSString *const NSRTFDPboardType = @"public.rtfd";
+NSString *const NSRulerPboardType = @"com.apple.cocoa.pasteboard.ruler";
+NSString *const NSTIFFPboardType = @"public.tiff";
+NSString *const NSTabularTextPboardType = @"public.tabular-text";
+
+NSInteger NSBestDepth(NSString *colorSpace, NSInteger bitsPerSample, NSInteger samplesPerPixel,
+                      BOOL planar, BOOL *isExact) {
+    (void)colorSpace; (void)planar;
+    if (isExact) *isExact = YES;
+    return bitsPerSample * samplesPerPixel;
+}
+NSInteger NSBitsPerSampleFromDepth(NSInteger depth) {
+    if (depth <= 0) return 0;
+    if (depth <= 16) return depth;
+    return depth <= 32 ? 8 : 16;
+}
+NSString *NSColorSpaceFromDepth(NSInteger depth) {
+    return depth <= 8 ? @"NSCalibratedWhiteColorSpace" : @"NSDeviceRGBColorSpace";
+}
 NSString *const NSToolbarFlexibleSpaceItemIdentifier = @"NSToolbarFlexibleSpaceItem";
 NSString *const NSCalibratedRGBColorSpace = @"NSCalibratedRGBColorSpace";
 NSString *const NSCalibratedWhiteColorSpace = @"NSCalibratedWhiteColorSpace";

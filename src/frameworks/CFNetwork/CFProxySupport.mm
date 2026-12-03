@@ -140,6 +140,17 @@ CFArrayRef CFNetworkCopyProxiesForURL(CFURLRef target,CFDictionaryRef preference
         return (CFArrayRef)[entries copy];
     }
 }
+// Mine has no JavaScript engine, so a PAC script cannot be evaluated. Report
+// a direct connection rather than guessing: callers still get a well-formed
+// proxy array with no error.
+CFArrayRef CFNetworkCopyProxiesForAutoConfigurationScript(CFStringRef proxyAutoConfigurationScript,
+    CFURLRef targetURL,CFErrorRef *error) {
+    @autoreleasepool {
+        (void)proxyAutoConfigurationScript; (void)targetURL;
+        if (error) *error=NULL;
+        return (CFArrayRef)[@[ @{(id)kCFProxyTypeKey:(id)kCFProxyTypeNone} ] copy];
+    }
+}
 // Mine's proxy snapshot comes from the environment and never enables a PAC,
 // so no script can reach this path today. Deliver a direct connection rather
 // than mis-evaluating an unimplemented script engine; environment proxies

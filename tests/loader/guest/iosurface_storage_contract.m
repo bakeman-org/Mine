@@ -7,6 +7,7 @@
 static unsigned checks,failures;
 #define CHECK(x) do{checks++;if(!(x)){failures++;fprintf(stderr,"FAIL %d %s\n",__LINE__,#x);}}while(0)
 int main(void){@autoreleasepool{
+ CHECK(CFEqual(kCVPixelBufferIOSurfaceCoreAnimationCompatibilityKey,CFSTR("IOSurfaceCoreAnimationCompatibility")));
  const uint32_t formats[]={0x42475241,0x52474241};
  for(unsigned f=0;f<2;f++){
   IOSurfaceRef s=IOSurfaceCreate((CFDictionaryRef)@{@"IOSurfaceWidth":@9,@"IOSurfaceHeight":@7,@"IOSurfaceBytesPerElement":@4,@"IOSurfaceBytesPerRow":@64,@"IOSurfaceAllocSize":@512,@"IOSurfacePixelFormat":@(formats[f])});CHECK(s!=NULL);if(!s)continue;

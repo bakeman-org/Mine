@@ -53,10 +53,29 @@ kern_return_t scope##_swap_exception_ports(target_type target, exception_mask_t 
     return KERN_NOT_SUPPORTED; \
 }
 #ifndef __arm64__
-UNAVAILABLE_EXCEPTION_PORTS(task, task_t)
+extern kern_return_t mine_host_task_exception_ports(int, task_t, exception_mask_t, mach_port_t,
+    exception_behavior_t, thread_state_flavor_t, exception_mask_array_t, mach_msg_type_number_t *,
+    exception_handler_array_t, exception_behavior_array_t, exception_flavor_array_t);
+kern_return_t task_get_exception_ports(task_t task, exception_mask_t mask,
+    exception_mask_array_t masks, mach_msg_type_number_t *count, exception_handler_array_t handlers,
+    exception_behavior_array_t behaviors, exception_flavor_array_t flavors) {
+    return mine_host_task_exception_ports(0, task, mask, 0, 0, 0,
+                                          masks, count, handlers, behaviors, flavors);
+}
+kern_return_t task_set_exception_ports(task_t task, exception_mask_t mask, mach_port_t port,
+    exception_behavior_t behavior, thread_state_flavor_t flavor) {
+    return mine_host_task_exception_ports(1, task, mask, port, behavior, flavor,
+                                          0, 0, 0, 0, 0);
+}
+kern_return_t task_swap_exception_ports(task_t task, exception_mask_t mask, mach_port_t port,
+    exception_behavior_t behavior, thread_state_flavor_t flavor, exception_mask_array_t masks,
+    mach_msg_type_number_t *count, exception_handler_array_t handlers,
+    exception_behavior_array_t behaviors, exception_flavor_array_t flavors) {
+    return mine_host_task_exception_ports(1, task, mask, port, behavior, flavor,
+                                          masks, count, handlers, behaviors, flavors);
+}
 #endif
 UNAVAILABLE_EXCEPTION_PORTS(thread, thread_act_t)
-UNAVAILABLE_SWAP_EXCEPTION_PORTS(task, task_t)
 UNAVAILABLE_SWAP_EXCEPTION_PORTS(thread, thread_act_t)
 #undef UNAVAILABLE_SWAP_EXCEPTION_PORTS
 #undef UNAVAILABLE_EXCEPTION_PORTS

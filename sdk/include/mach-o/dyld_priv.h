@@ -36,6 +36,7 @@ const char *dyld_image_path_containing_address(const void *);
 const struct mach_header *dyld_image_header_containing_address(const void *);
 const void *_dyld_get_shared_cache_range(size_t *);
 bool dyld_shared_cache_some_image_overridden(void);
+bool _dyld_shared_cache_contains_path(const char *);
 const char *_dyld_get_objc_selector(const char *);
 #ifdef __BLOCKS__
 void _dyld_for_each_objc_class(const char *, void (^)(void *, bool, bool *));

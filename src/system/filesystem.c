@@ -50,10 +50,13 @@ extern int mine_host_access(const char *, int);
 extern int mine_host_unlinkat(int, const char *, int);
 extern int mine_host_chdir(const char *);
 extern int mine_host_fchdir(int);
+extern int mine_host_pthread_chdir_np(const char *);
+extern int mine_host_pthread_fchdir_np(int);
 extern int mine_host_shm_open(const char *, int, unsigned);
 extern int mine_host_shm_unlink(const char *);
 extern int mine_host_chown(const char *, uid_t, gid_t);
 extern int mine_host_fchown(int, uid_t, gid_t);
+extern int mine_host_fchownat(int, const char *, unsigned, unsigned, int);
 extern char *mine_host_getcwd(char *, size_t);
 extern char *mine_host_realpath(const char *, char *);
 extern ssize_t mine_host_readlink(const char *, char *, size_t);
@@ -271,6 +274,12 @@ int chdir(const char *path) {
 int fchdir(int fd) {
     return mine_host_fchdir(fd);
 }
+int pthread_chdir_np(const char *path) {
+    return mine_host_pthread_chdir_np(path);
+}
+int pthread_fchdir_np(int fd) {
+    return mine_host_pthread_fchdir_np(fd);
+}
 int shm_open(const char *name, int flags, mode_t mode) {
     return mine_host_shm_open(name, flags, mode);
 }
@@ -327,6 +336,9 @@ int fchmod(int fd, mode_t mode) {
 }
 int fchmodat(int fd, const char *path, mode_t mode, int flags) {
     return mine_host_fchmodat(fd, path, mode, flags);
+}
+int fchownat(int fd, const char *path, uid_t uid, gid_t gid, int flags) {
+    return mine_host_fchownat(fd, path, uid, gid, flags);
 }
 mode_t umask(mode_t mask) {
     return (mode_t)mine_host_umask(mask);

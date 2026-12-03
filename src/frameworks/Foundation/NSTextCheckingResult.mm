@@ -45,3 +45,28 @@
     } @finally { free(ranges); }
 }
 @end
+
+@interface NSDataDetector : NSRegularExpression
+@end
+
+@implementation NSDataDetector {
+    NSTextCheckingType _checkingTypes;
+}
+- (instancetype)initWithPattern:(NSString *)p options:(NSRegularExpressionOptions)o error:(NSError **)e {
+    (void)p; (void)o; (void)e;
+    if ((self = [super initWithPattern:@"\x00\x00" options:0 error:NULL])) _checkingTypes = 0;
+    return self;
+}
+- (instancetype)initWithCheckingTypes:(NSTextCheckingType)t {
+    if ((self = [super initWithPattern:@"\x00\x00" options:0 error:NULL])) _checkingTypes = t;
+    return self;
+}
++ (NSDataDetector *)dataDetectorWithTypes:(NSTextCheckingType)t error:(NSError **)e {
+    (void)e;
+    return [[self alloc] initWithCheckingTypes:t];
+}
+- (NSTextCheckingType)checkingTypes { return _checkingTypes; }
+- (NSArray *)matchesInString:(NSString *)s options:(NSMatchingOptions)o range:(NSRange)r {
+    (void)s; (void)o; (void)r; return @[];
+}
+@end

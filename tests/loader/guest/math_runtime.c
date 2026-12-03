@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: MIT */
+#include <dlfcn.h>
 #include <float.h>
 #include <math.h>
 #include <stdint.h>
@@ -93,6 +94,96 @@ int main(void) {
     REQUIRE(isnan(pow(-1, .5)) && (read_flags() & 1));
     set_flags(saved);
     REQUIRE(isnan(sin(INFINITY)) && isnan(fmod(1, 0)) && isnan(acos(2)));
+    void *lapack = dlopen("/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/"
+                          "vecLib.framework/Versions/A/libLAPACK.dylib", RTLD_NOW | RTLD_FIRST);
+    REQUIRE(lapack);
+    typedef void (*Sgesv)(const int *,const int *,float *,const int *,int *,float *,const int *,int *);
+    Sgesv sgesv = (Sgesv)dlsym(lapack, "sgesv_");
+    REQUIRE(sgesv);
+    int n = 2, nrhs = 1, lda = 2, ldb = 2, pivots[2] = {0}, info = -1;
+    float matrix[4] = {3, 1, 1, 2}, solution[2] = {9, 8};
+    sgesv(&n, &nrhs, matrix, &lda, pivots, solution, &ldb, &info);
+    REQUIRE(info == 0 && pivots[0] == 1 && pivots[1] == 2 &&
+            fabsf(solution[0] - 2) < FLT_EPSILON && fabsf(solution[1] - 3) < FLT_EPSILON);
+    typedef int (*Spotrf)(char *,int *,float *,int *,int *);
+    typedef int (*Dpotrf)(char *,int *,double *,int *,int *);
+    typedef int (*Sposv)(char *,int *,int *,float *,int *,float *,int *,int *);
+    typedef int (*Dposv)(char *,int *,int *,double *,int *,double *,int *,int *);
+    typedef int (*Sgeqrf)(int *,int *,float *,int *,float *,float *,int *,int *);
+    typedef int (*Dgeqrf)(int *,int *,double *,int *,double *,double *,int *,int *);
+    Spotrf spotrf = (Spotrf)dlsym(lapack, "spotrf_");
+    Dpotrf dpotrf = (Dpotrf)dlsym(lapack, "dpotrf_");
+    Sposv sposv = (Sposv)dlsym(lapack, "sposv_");
+    Dposv dposv = (Dposv)dlsym(lapack, "dposv_");
+    Sgeqrf sgeqrf = (Sgeqrf)dlsym(lapack, "sgeqrf_");
+    Dgeqrf dgeqrf = (Dgeqrf)dlsym(lapack, "dgeqrf_");
+    REQUIRE(spotrf && dpotrf && sposv && dposv && sgeqrf && dgeqrf);
+    char upper = 'U';
+    float sfactor[4] = {4, 2, 2, 3};
+    double dfactor[4] = {4, 2, 2, 3};
+    info = -1;
+    spotrf(&upper, &n, sfactor, &lda, &info);
+    REQUIRE(info == 0 && sfactor[0] == 2 && sfactor[2] == 1 &&
+            fabsf(sfactor[3] - sqrtf(2)) <= 4 * FLT_EPSILON);
+    info = -1;
+    dpotrf(&upper, &n, dfactor, &lda, &info);
+    REQUIRE(info == 0 && dfactor[0] == 2 && dfactor[2] == 1 &&
+            fabs(dfactor[3] - sqrt(2)) <= 4 * DBL_EPSILON);
+    float srhs[2] = {10, 11};
+    double drhs[2] = {10, 11};
+    float smatrix[4] = {4, 2, 2, 3};
+    double dmatrix[4] = {4, 2, 2, 3};
+    info = -1;
+    sposv(&upper, &n, &nrhs, smatrix, &lda, srhs, &ldb, &info);
+    REQUIRE(info == 0 && fabsf(srhs[0] - 1) <= 4 * FLT_EPSILON &&
+            fabsf(srhs[1] - 3) <= 4 * FLT_EPSILON);
+    info = -1;
+    dposv(&upper, &n, &nrhs, dmatrix, &lda, drhs, &ldb, &info);
+    REQUIRE(info == 0 && fabs(drhs[0] - 1) <= 4 * DBL_EPSILON &&
+            fabs(drhs[1] - 3) <= 4 * DBL_EPSILON);
+    int columns = 1, lwork = 8;
+    float sqr[2] = {3, 4}, stau[1] = {0}, swork[8];
+    double dqr[2] = {3, 4}, dtau[1] = {0}, dwork[8];
+    info = -1;
+    sgeqrf(&n, &columns, sqr, &lda, stau, swork, &lwork, &info);
+    REQUIRE(info == 0 && sqr[0] == -5 && sqr[1] == .5f &&
+            fabsf(stau[0] - 1.6f) <= 4 * FLT_EPSILON);
+    info = -1;
+    dgeqrf(&n, &columns, dqr, &lda, dtau, dwork, &lwork, &info);
+    REQUIRE(info == 0 && dqr[0] == -5 && dqr[1] == .5 &&
+            fabs(dtau[0] - 1.6) <= 4 * DBL_EPSILON);
+    void *blas = dlopen("/System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/"
+                        "vecLib.framework/Versions/A/libBLAS.dylib", RTLD_NOW | RTLD_FIRST);
+    REQUIRE(blas);
+    typedef void (*Dgemm)(int,int,int,int,int,int,double,const double *,int,
+                          const double *,int,double,double *,int);
+    Dgemm dgemm = (Dgemm)dlsym(blas, "cblas_dgemm");
+    REQUIRE(dgemm);
+    const double ca[4] = {1, 3, 2, 4}, cb[4] = {5, 7, 6, 8};
+    double cc[4] = {0};
+    dgemm(102, 111, 111, 2, 2, 2, 1, ca, 2, cb, 2, 0, cc, 2);
+    REQUIRE(cc[0] == 19 && cc[1] == 43 && cc[2] == 22 && cc[3] == 50);
+    const double ra[4] = {1, 2, 3, 4}, rb[4] = {5, 6, 7, 8};
+    double rc[4] = {0};
+    dgemm(101, 111, 111, 2, 2, 2, 1, ra, 2, rb, 2, 0, rc, 2);
+    REQUIRE(rc[0] == 19 && rc[1] == 22 && rc[2] == 43 && rc[3] == 50);
+    typedef void (*Cgemm)(int,int,int,int,int,int,const void *,const void *,int,
+                          const void *,int,const void *,void *,int);
+    Cgemm cgemm = (Cgemm)dlsym(blas, "cblas_cgemm");
+    Cgemm zgemm = (Cgemm)dlsym(blas, "cblas_zgemm");
+    REQUIRE(cgemm && zgemm);
+    const float one[2] = {1, 0}, zero[2] = {0, 0};
+    const float complex_a[2] = {1, 2}, complex_b[2] = {3, 4};
+    float complex_c[2] = {0, 0};
+    cgemm(102, 111, 111, 1, 1, 1, one, complex_a, 1, complex_b, 1, zero, complex_c, 1);
+    REQUIRE(complex_c[0] == -5 && complex_c[1] == 10);
+    const double zone[2] = {1, 0}, zzero[2] = {0, 0};
+    const double zcomplex_a[2] = {1, 2}, zcomplex_b[2] = {3, 4};
+    double zcomplex_c[2] = {0, 0};
+    zgemm(102, 113, 111, 1, 1, 1, zone, zcomplex_a, 1, zcomplex_b, 1, zzero, zcomplex_c, 1);
+    REQUIRE(zcomplex_c[0] == 11 && zcomplex_c[1] == -2);
+    REQUIRE(!dlclose(blas));
+    REQUIRE(!dlclose(lapack));
     puts("math:binary64 trig huge-reduction powers rounding signed-zero subnormal ieee-exceptions");
     return 0;
 }

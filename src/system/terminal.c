@@ -9,6 +9,15 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+char *ctermid_r(char *buffer) {
+    static char terminal[] = "/dev/tty";
+    if (!buffer) {
+        static char shared[sizeof(terminal)];
+        buffer = shared;
+    }
+    memcpy(buffer, terminal, sizeof(terminal));
+    return buffer;
+}
 extern int mine_host_terminal(int,int,struct mine_terminal_attributes *);
 _Static_assert(sizeof(struct termios)==sizeof(struct mine_terminal_attributes),"Darwin terminal ABI");
 int tcgetattr(int fd,struct termios *tty){

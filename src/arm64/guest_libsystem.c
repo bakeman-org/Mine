@@ -59,7 +59,7 @@ extern int mine_host_arm64_isatty(int);
 extern int mine_host_arm64_entropy(void *, size_t);
 extern int mine_host_arm64_atexit(uintptr_t, void *, void *, int);
 extern void mine_host_arm64_finalize(void *);
-extern void *mine_host_arm64_dlsym(void *, const char *, int);
+extern void *mine_host_arm64_dlsym(void *, const char *, int, const void *);
 extern uintptr_t mine_host_arm64_authenticate_callback(uintptr_t);
 extern int mine_host_arm64_dlclose(void *);
 extern char *mine_host_arm64_dlerror(void);
@@ -288,8 +288,12 @@ int __cxa_atexit(void (*function)(void *), void *argument, void *dso) {
     return mine_host_arm64_atexit((uintptr_t)function, argument, dso, 0);
 }
 void __cxa_finalize(void *dso) { mine_host_arm64_finalize(dso); }
-void *dlsym(void *handle, const char *name) { return mine_host_arm64_dlsym(handle, name, 0); }
-void *mine_arm64e_dlsym(void *handle, const char *name) { return mine_host_arm64_dlsym(handle, name, 1); }
+void *dlsym(void *handle, const char *name) {
+    return mine_host_arm64_dlsym(handle, name, 0, __builtin_return_address(0));
+}
+void *mine_arm64e_dlsym(void *handle, const char *name) {
+    return mine_host_arm64_dlsym(handle, name, 1, __builtin_return_address(0));
+}
 void mine_arm64e_dyld_register_func_for_add_image(void (*callback)(const void *, long)) {
     uintptr_t entry = mine_host_arm64_authenticate_callback((uintptr_t)callback);
     _dyld_register_func_for_add_image((void (*)(const void *, long))entry);

@@ -191,18 +191,27 @@ int bootstrap_bind(const char *name,uint32_t port,BootstrapInput input,Bootstrap
     int error=observe(c,port,input);if(error)return error;
     out=std::move(c);return 0;
 }
-int bootstrap_port_channel(uint32_t port, BootstrapInput input, BootstrapRef &listener, BootstrapRef &sender) {
-    if (sender) return 0;
-    auto readSide = std::make_shared<BootstrapChannel>();
-    auto writeSide = std::make_shared<BootstrapChannel>();
+int bootstrap_channel_pair(BootstrapRef &reader, BootstrapRef &writer) {
+    reader = std::make_shared<BootstrapChannel>();
+    writer = std::make_shared<BootstrapChannel>();
     int pair[2];
     if (socketpair(AF_UNIX, SOCK_DGRAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0, pair)) return errno;
-    readSide->socket.value = pair[0];
-    writeSide->socket.value = pair[1];
+    reader->socket.value = pair[0];
+    writer->socket.value = pair[1];
+    return 0;
+}
+int bootstrap_port_channel(uint32_t port, BootstrapInput input, BootstrapRef &listener, BootstrapRef &sender) {
+    if (sender) return 0;
+    BootstrapRef readSide;
+    if (int error = bootstrap_channel_pair(readSide, sender)) return error;
     if (int error = observe(readSide, port, input)) return error;
     listener = std::move(readSide);
-    sender = std::move(writeSide);
     return 0;
+}
+int bootstrap_listen_channel(uint32_t port, const BootstrapRef &channel, BootstrapInput input) {
+    if (!channel) return EINVAL;
+    BootstrapRef observed = channel;
+    return observe(observed, port, input);
 }
 void bootstrap_stop_port_channel(const BootstrapRef &listener) {
     // Stop deliveries even when the poll worker still holds the socket open.

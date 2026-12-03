@@ -51,6 +51,7 @@ _NSLocaleScriptCode
 _NSLocaleVariantCode
 ___NSArray0__
 _kCFNull
+_NSURLQuarantinePropertiesKey
 _NSURLFileSizeKey
 _NSURLVolumeNameKey
 _NSURLVolumeIsRemovableKey

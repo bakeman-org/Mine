@@ -11,6 +11,7 @@ int main(void) {
         CHECK(umbrella);
         CHECK(dlsym(umbrella, "CocoaVersionNumber") == &CocoaVersionNumber);
         CHECK(CocoaVersionNumber > 0 && CocoaVersionString[0]);
+        CHECK([NSFullScreenModeSetting isEqualToString:@"NSFullScreenModeSetting"]);
         CHECK(dlsym(umbrella, "OBJC_CLASS_$_NSEvent") == (void *)objc_getClass("NSEvent"));
         CHECK(dlsym(umbrella, "OBJC_CLASS_$_NSString") == (void *)objc_getClass("NSString"));
 

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #import <QuickLookUI/QLPreviewPanel.h>
+#import <QuickLookUI/QLPreviewView.h>
 
 @implementation QLPreviewPanel {
     id<QLPreviewPanelDataSource> _dataSource;
@@ -39,5 +40,11 @@
 - (void)setPositionNearPreviewItem:(id<QLPreviewItem>)item
 {
     (void)item;
+}
+@end
+
+@implementation QLPreviewView
+- (void)refreshPreviewItem
+{
 }
 @end

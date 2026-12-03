@@ -377,6 +377,8 @@ def main():
     xar_abi = (args.root / "sdk/include/xar/xar.h").read_text()
     symbols.extend("mine_host_" + name for name in re.findall(r"\b(xar_\w+)\(", xar_abi))
     symbols.append("mine_host_sgemm")
+    symbols.append("mine_host_dgemm")
+    symbols.append("mine_host_complex_gemm")
 
     # WebKit's WKWebView reaches the web helper protocol through src/system/web.c.
     symbols.append("mine_host_cc_sha256")

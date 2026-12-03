@@ -12,6 +12,11 @@ kern_return_t ipc_type(mach_port_t, mach_port_type_t *);
 kern_return_t ipc_refs(mach_port_t, mach_port_right_t, mach_port_urefs_t *);
 kern_return_t ipc_drop_send(mach_port_t);
 kern_return_t ipc_copy_send(mach_port_t);
+kern_return_t ipc_task_exception_ports(int replace, task_t, exception_mask_t, mach_port_t,
+                                      exception_behavior_t, thread_state_flavor_t,
+                                      exception_mask_array_t, mach_msg_type_number_t *,
+                                      exception_handler_array_t, exception_behavior_array_t,
+                                      exception_flavor_array_t);
 kern_return_t ipc_allocate(task_t, mach_port_right_t, mach_port_t *);
 kern_return_t ipc_peek(task_t, mach_port_t, mach_msg_trailer_type_t, mach_port_seqno_t *,
                        mach_msg_size_t *, mach_msg_id_t *, mach_msg_trailer_info_t,

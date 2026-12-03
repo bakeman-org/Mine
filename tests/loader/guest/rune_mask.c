@@ -45,6 +45,10 @@ int main(void){
  CHECK(__maskrune(0xe9,mask)==0 && __maskrune(0x4e2d,mask)==0);
  locale_t utf8=newlocale(LC_ALL_MASK,"C.UTF-8",NULL);CHECK(utf8!=NULL);
  CHECK(uselocale(utf8)==LC_GLOBAL_LOCALE);
+ CHECK(__maskrune_l(0xe9,_CTYPE_A|_CTYPE_L,utf8)==(_CTYPE_A|_CTYPE_L) &&
+       __maskrune_l(0x4e2d,_CTYPE_A,NULL)==0 &&
+       __maskrune_l(0xe9,_CTYPE_A,LC_GLOBAL_LOCALE)==0 &&
+       __maskrune_l(-1,mask,utf8)==0);
  CHECK(__maskrune(0xe9,_CTYPE_A|_CTYPE_G|_CTYPE_L|_CTYPE_R)==(_CTYPE_A|_CTYPE_G|_CTYPE_L|_CTYPE_R));
  CHECK(__maskrune(0x4e2d,_CTYPE_A|_CTYPE_G|_CTYPE_R)==(_CTYPE_A|_CTYPE_G|_CTYPE_R));
  CHECK(__maskrune(0xd800,mask)==0 && __maskrune(0x110000,mask)==0);

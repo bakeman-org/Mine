@@ -7,6 +7,11 @@
 int main(int argc,char **argv) {
     @autoreleasepool {
         IOPMAssertionID id=42;
+        CHECK(IOPMCopyAssertionsByProcess(NULL)==kIOReturnBadArgument);
+        NSDictionary *snapshot=(NSDictionary *)(void *)1;
+        CHECK(IOPMCopyAssertionsByProcess((CFDictionaryRef *)&snapshot)==kIOReturnSuccess && snapshot &&
+              [snapshot isKindOfClass:NSDictionary.class] && snapshot.count==0);
+        if(snapshot && snapshot!=(NSDictionary *)(void *)1)[snapshot release];
         CHECK(IOPMAssertionCreateWithName(NULL,255,(CFStringRef)@"test",&id)==kIOReturnBadArgument && id==0);
         CHECK(IOPMAssertionCreateWithName(kIOPMAssertionTypeNoIdleSleep,1,(CFStringRef)@"test",&id)==kIOReturnBadArgument && id==0);
         CHECK(IOPMAssertionCreateWithName((CFStringRef)@"Unknown",255,(CFStringRef)@"test",&id)==kIOReturnUnsupported && id==0);

@@ -26,6 +26,7 @@ CFArrayRef CFBundleCopyBundleLocalizations(CFBundleRef);
 CFArrayRef CFBundleCopyLocalizationsForPreferences(CFArrayRef, CFArrayRef);
 CFArrayRef CFBundleCopyPreferredLocalizationsFromArray(CFArrayRef);
 CFDictionaryRef CFBundleCopyInfoDictionaryForURL(CFURLRef);
+CFDictionaryRef CFBundleCopyInfoDictionaryInDirectory(CFURLRef);
 Boolean CFBundleGetPackageInfoInDirectory(CFURLRef, uint32_t *, uint32_t *);
 Boolean CFBundleGetPackageInfo(CFBundleRef, uint32_t *, uint32_t *);
 CFStringRef CFBundleCopyLocalizedString(CFBundleRef, CFStringRef, CFStringRef, CFStringRef);

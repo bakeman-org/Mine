@@ -39,6 +39,7 @@ extern CFStringRef const kUTTypeAIFF;
 extern CFStringRef const kUTTypeWAV;
 extern CFStringRef const kUTTypePDF;
 extern CFStringRef const kUTTypeFileURL;
+extern CFStringRef const kUTTypeURL;
 extern CFStringRef const kUTTypeResolvable;
 extern CFStringRef const kUTTagClassFilenameExtension;
 extern CFStringRef const kUTTagClassMIMEType;

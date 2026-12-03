@@ -27,9 +27,9 @@ FRAMEWORKS = {
                     'NSSortDescriptor.m', 'NSAttributedString.m', 'NSPredicate.mm', 'NSDateFormatter.mm', 'NSLinguisticTagger.m', 'NSMetadata.m',
                     'NSTimeZone.mm', 'NSCalendar.mm', 'NSCalendarDate.mm', 'NSDateComponents.m', 'NSDecimalNumber.mm', 'NSNumberFormatter.mm','NSMeasurement.mm', 'MineNumberFormatStyle.mm', 'NSProcessInfo.m', 'NSProgress.m', 'NSItemProvider.m', 'NSTask.mm',
                     'NSAffineTransform.m', 'NSURLRequest.m', 'NSHTTPCookie.mm', 'NSURLSession.mm', 'NSURLDownload.m', 'NSXMLDocument.m', 'NSXMLParser.m',
-                    'NSAppleEventDescriptor.m', 'NSAppleEventManager.m', 'NSAppleScript.m', 'NSScriptCommand.m', 'NSScriptClassDescription.m', 'NSScriptObjectSpecifier.m', 'NSScanner.m', 'NSDistributedNotificationCenter.m', 'NSStream.m', 'NSConnection.m', 'NSXPCInterface.m', 'NSXPCConnection.m', 'NSXPCService.m', 'LaunchJobs.m', 'NSXPCSlots.m', 'NSExtension.m', 'NSExtensionContext.m', 'NSExtensionItem.m', 'XPCBlockCapture.S', 'xpc_transport.c', 'FoundationCompat.m'], []),
+                    'NSAppleEventDescriptor.m', 'NSAppleEventManager.m', 'NSAppleScript.m', 'NSScriptCommand.m', 'NSScriptClassDescription.m', 'NSScriptObjectSpecifier.m', 'NSScanner.m', 'NSDistributedNotificationCenter.m', 'NSStream.m', 'NSConnection.m', 'NSXPCInterface.m', 'NSXPCConnection.m', 'NSXPCService.m', 'LaunchJobs.m', 'NSXPCSlots.m', 'NSExtension.m', 'NSExtensionContext.m', 'NSExtensionItem.m', 'XPCBlockCapture.S', 'xpc_transport.c', 'FoundationCompat.m', 'NSPortMessage.m', 'NSPointerFunctions.mm', 'NSURLProtocol.m'], []),
     'NaturalLanguage': (['NLTokenizer.mm'], ['Foundation']),
-    'CoreFoundation': (['CFEpoch.c','CFFileSecurity.m','CFDateMetadata.m','CFMetadataKeys.m','CFNumberMetadata.m','CFTypeIdentity.m','CFError.m','CFRuntime.m','CFNotificationCenter.m','CFRunLoop.m', 'CFByteStream.m', 'CFValues.m', 'CFAllocator.m', 'CFCollections.m', 'CFDataValues.m', 'CFNumber.m', 'CFTextValues.m', 'CFCompat.c', 'CFAttributedString.m', 'CFDictionary.m', 'CFSet.m', 'CFBag.m', 'CFCharacterSet.m', 'CFSocket.m', 'CFUserNotification.m', 'CFMachPort.m'], ['Foundation']),
+    'CoreFoundation': (['CFEpoch.c','CFFileSecurity.m','CFDateMetadata.m','CFMetadataKeys.m','CFNumberMetadata.m','CFTypeIdentity.m','CFError.m','CFRuntime.m','CFNotificationCenter.m','CFRunLoop.m', 'CFByteStream.m', 'CFValues.m', 'CFAllocator.m', 'CFCollections.m', 'CFDataValues.m', 'CFNumber.m', 'CFTextValues.m', 'CFCompat.c', 'CFAttributedString.m', 'CFDictionary.m', 'CFSet.m', 'CFBag.m', 'CFCharacterSet.m', 'CFSocket.m', 'CFUserNotification.m', 'CFMachPort.m', 'CFMessagePort.m'], ['Foundation']),
     'CoreAnalytics': (['CoreAnalytics.m'], ['Foundation']),
     'ServiceManagement': (['LoginItems.m','Jobs.m'], ['AppKit','CoreServices','CoreFoundation','Foundation']),
     'CoreData': (['CoreData.m', 'ManagedObjectPublishing.m', 'CoreDataAccessors.m', 'CoreDataModel.m', 'CoreDataSQLite.m', 'CoreDataRelationships.m', 'CoreDataValues.m', 'CoreDataMigration.m', 'CoreDataContainer.m'], ['Foundation']),
@@ -41,6 +41,8 @@ FRAMEWORKS = {
     'CoreMedia': (['BaseObject.m', 'SampleDescriptions.m', 'MediaPlugins.m', 'Tags.m', 'VideoTags.m', 'TaggedBuffers.m', 'Media.m','BlockBuffer.m','MemoryPool.m','SimpleQueue.m','Time.m','Clock.m','VideoParameterSets.m'], ['CoreFoundation','Foundation','CoreVideo']),
     'MediaToolbox': (['AudioProcessingTap.m', 'ByteSource.m', 'ReaderServices.m', 'FormatReaders.m'], ['Foundation','CoreFoundation','CoreMedia']),
     'VideoToolbox': (['CodecRegistry.m', 'PluginDecoder.m', 'PluginEncoder.m', 'Decompression.m','PixelTransfer.m','PropertyKeys.m','Compression.m','RAW.m'], ['CoreMedia','CoreVideo','CoreFoundation','Foundation']),
+    'VideoDecodeAcceleration': (['Decoder.c'], ['CoreFoundation','CoreVideo']),
+    'FinderSync': (['FinderSync.m'], ['Foundation']),
     'IOSurface': (['Surface.m'], ['CoreFoundation','Foundation']),
     'Metal': (['Metal.m','TexturePass.m','MetalHost.c','MTLCaptureManager.m','MTLDepthStencilDescriptor.m','MTLSamplerDescriptor.m','MTLStencilDescriptor.m','MTLVertexDescriptor.m','MTLDescriptors.m'], ['Foundation','IOSurface','CoreVideo']),
     'MetalFX': (['MetalFX.m'], ['Metal','Foundation']),
@@ -92,7 +94,7 @@ FRAMEWORKS = {
     'ForceFeedback': (['Effects.c'], ['IOKit','CoreFoundation']),
     'CryptoTokenKit': (['TKTokenWatcher.m'], ['Foundation']),
     'DiskArbitration': (['DiskArbitration.m'], ['CoreFoundation','Foundation']),
-    'AVFAudio': (['AVAudioFormat.m', 'AVAudioBuffer.m', 'AVSpeechSynthesis.m'], ['Foundation', 'AudioToolbox', 'AppKit']),
+    'AVFAudio': (['AVAudioFile.m', 'AVAudioPlayer.m', 'AVAudioFormat.m', 'AVAudioBuffer.m', 'AVSpeechSynthesis.m'], ['Foundation', 'AudioToolbox', 'AppKit']),
     'CoreMediaIO': (['Devices.m', 'Graph.m', 'Samples.m'], ['Foundation', 'AVFoundation', 'CoreFoundation', 'CoreMedia', 'CoreVideo', 'CoreServices', 'AudioUnit']),
     'Cinematic': (['AssetInfo.m','Detection.m','ObjectTracker.m','RenderingAttributes.m','Script.m','ScriptChanges.m'], ['Foundation','AVFoundation','CoreFoundation','CoreMedia','CoreGraphics','CoreVideo']),
     'MultipeerConnectivity': (['PeerSession.m', 'PeerDiscovery.m'], ['Foundation']),
@@ -103,7 +105,7 @@ FRAMEWORKS = {
     'iTunesLibrary': (['ITLibrary.m'], ['Foundation']),
     'UniformTypeIdentifiers': (['UTType.m'], ['CoreServices','Foundation']),
     'QuartzCore': (['CALayer.m','CAFilter.m','CAReplicatorLayer.m','CAEmitterLayer.mm','CATransformLayer.mm','CAOpenGLLayer.m','CAMetalLayer.m','CAEDRMetadata.m','CARenderer.m','CAMediaTimingFunction.m','CAAnimation.m','CATransform3D.c','CALayerTypes.mm'], ['Foundation','Metal','IOSurface','CoreFoundation','CoreGraphics','CoreText','OpenGL']),
-    'AVFoundation': (['AssetTypes.m','Caption.m','CaptionConversion.m','CaptionRenderer.m','Composition.m','CompositionReader.m','VideoComposition.m','VideoCompositionReader.m','VideoSurfaceReader.m','Player.m','PlayerAudio.m','PlayerVideo.m','SampleBufferDisplayLayer.m','SampleBufferGenerator.m','AVCaptureDevice.m','AVCaptureInput.m','AVCaptureScreenInput.m','AVCaptureOutput.m','AVCaptureDataOutputSynchronizer.m','StillImageOutput.m','PhotoOutput.m','AVCaptureSession.m','AVAsset.m','AVConstants.m','MetadataItem.m','MetadataGroup.m','Movie.m','MovieMetadata.m','AssetReader.m','AudioReader.m','AudioMix.m','AVAssetExportSession.m','AVAssetImageGenerator.m','AVAssetWriter.m'], ['CoreImage','ImageIO','Foundation','AVFAudio','CoreMedia','CoreVideo','CoreFoundation','CoreGraphics','CoreText','Metal','IOSurface','QuartzCore','VideoToolbox','MediaToolbox','AudioToolbox','AudioUnit']),
+    'AVFoundation': (['PlayerLayer.m','AssetTypes.m','Caption.m','CaptionConversion.m','CaptionRenderer.m','Composition.m','CompositionReader.m','VideoComposition.m','VideoCompositionReader.m','VideoSurfaceReader.m','Player.m','PlayerAudio.m','PlayerVideo.m','SampleBufferDisplayLayer.m','SampleBufferGenerator.m','AVCaptureDevice.m','AVCaptureInput.m','AVCaptureScreenInput.m','AVCaptureOutput.m','AVCaptureDataOutputSynchronizer.m','StillImageOutput.m','PhotoOutput.m','AVCaptureSession.m','AVAsset.m','AVConstants.m','MetadataItem.m','MetadataGroup.m','Movie.m','MovieMetadata.m','AssetReader.m','AudioReader.m','AudioMix.m','AVAssetExportSession.m','AVAssetImageGenerator.m','AVAssetWriter.m'], ['CoreImage','ImageIO','Foundation','AVFAudio','CoreMedia','CoreVideo','CoreFoundation','CoreGraphics','CoreText','Metal','IOSurface','QuartzCore','VideoToolbox','MediaToolbox','AudioToolbox','AudioUnit']),
     'QuickLook': (['Thumbnail.m'], ['Foundation', 'CoreFoundation', 'CoreGraphics']),
     'QuickLookThumbnailing': (['ThumbnailGenerator.m'], ['Foundation', 'CoreFoundation', 'CoreGraphics', 'QuickLook']),
     'CoreTelephony': (['Identity.c'], []),
@@ -135,7 +137,7 @@ FRAMEWORKS = {
     'CloudKit': (['CloudKit.m'], ['Foundation']),
     'UserNotifications': (['UserNotifications.m'], ['Foundation', 'AppKit', 'CoreServices']),
     'WebKit': (['WebView.m', 'WKConfiguration.m', 'WKSessionTransport.m', 'WKWebsiteDataStore.m', 'WKURLSchemeTask.m', 'WKWebView.m'], ['AppKit', 'Foundation']),
-    'JavaScriptCore': (['JavaScriptCore.S', 'JSStringCF.c'], ['CoreFoundation']),
+    'JavaScriptCore': (['JSContext.m', 'JavaScriptCore.S', 'JSStringCF.c'], ['CoreFoundation']),
     'LDAP': (['LDAP.S'], []),
     'OpenCL': (['OpenCL.S'], []),
     'Cocoa': (['Cocoa.m'], []),
@@ -472,6 +474,10 @@ def build_frameworks(root, build, compile_file, run, linker, system, objc_runtim
                     'Hypervisor', 'SpriteKit', 'GameplayKit', 'ModelIO',
                     'MetricKit', 'FileProvider', 'CoreHaptics'):
             letter = 'A'
+        if name == 'VideoDecodeAcceleration':
+            letter = 'A'
+        if name == 'FinderSync':
+            letter = 'A'
         version = bundle / 'Versions' / letter
         image = version / name
         if only_frameworks is not None and name not in only_frameworks:
@@ -700,7 +706,7 @@ def build_frameworks(root, build, compile_file, run, linker, system, objc_runtim
             lapack_host = build / 'guest-objects/libLapackHost.tbd'
             lapack_host.write_text("--- !tapi-tbd-v3\narchs: [ x86_64 ]\nplatform: macosx\n"
                                    "install-name: '/usr/lib/mine/libHost.dylib'\nexports:\n"
-                                   "  - archs: [ x86_64 ]\n    symbols: [ _mine_host_lapack, _mine_host_lapack64, _mine_host_dgemv, _mine_host_sgemm ]\n...\n")
+                                   "  - archs: [ x86_64 ]\n    symbols: [ _mine_host_lapack, _mine_host_lapack64, _mine_host_dgemv, _mine_host_sgemm, _mine_host_dgemm, _mine_host_complex_gemm ]\n...\n")
             link_flags += [str(lapack_host), str(system.parent/'system/libsystem_m.dylib')]
         if name == 'ImageIO':
             if zlib_source is None:
@@ -779,6 +785,24 @@ def build_frameworks(root, build, compile_file, run, linker, system, objc_runtim
                       '-no_fixup_chains', '-dylib', '-install_name', install_name,
             *map(str, objects), *[str(images[d]) for d in dependencies],
             *link_flags, *([str(objc_runtime)] if sources else []), str(system), '-o', str(image)])
+        if name == 'Accelerate':
+            # Applications can link the vecLib BLAS/LAPACK dylibs directly even
+            # though this runtime keeps their implementations in Accelerate.
+            vec_version = version / 'Frameworks/vecLib.framework/Versions/A'
+            vec_version.mkdir(parents=True, exist_ok=True)
+            for library in ('libBLAS.dylib', 'libLAPACK.dylib'):
+                alias = vec_version / library
+                alias_install_name = '/System/Library/Frameworks/' + str(alias.relative_to(dest))
+                run(linker + ['-syslibroot', str(build / 'runtime'), *framework_search,
+                              '-no_fixup_chains', '-dylib', '-install_name', alias_install_name,
+                              '-compatibility_version', '1.0', '-current_version', '1.0',
+                              '-reexport_library', str(image), str(system), '-o', str(alias)])
+                vec_library = alias.parents[2] / library
+                if not vec_library.is_symlink():
+                    vec_library.symlink_to('Versions/Current/' + library)
+            vec_current = alias.parents[1] / 'Current'
+            if not vec_current.is_symlink():
+                vec_current.symlink_to('A')
         if name in staged_names:
             published = dest / install_name.split('/Frameworks/', 1)[1]
             if not published.exists():

@@ -38,6 +38,7 @@ CFStringRef const kUTTypeAIFF=(CFStringRef)@"public.aiff-audio";
 CFStringRef const kUTTypeWAV=(CFStringRef)@"com.microsoft.waveform-audio";
 CFStringRef const kUTTypePDF=(CFStringRef)@"com.adobe.pdf";
 CFStringRef const kUTTypeFileURL=(CFStringRef)@"public.file-url";
+CFStringRef const kUTTypeURL=(CFStringRef)@"public.url";
 CFStringRef const kUTTypeResolvable=(CFStringRef)@"com.apple.resolvable";
 CFStringRef const kUTTagClassFilenameExtension=(CFStringRef)@"public.filename-extension";
 CFStringRef const kUTTagClassMIMEType=(CFStringRef)@"public.mime-type";

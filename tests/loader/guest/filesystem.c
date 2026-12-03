@@ -12,6 +12,7 @@
 #include <sys/mman.h>
 #include <sys/mount.h>
 #include <poll.h>
+#include <pthread.h>
 #include <sys/uio.h>
 #include <sys/statvfs.h>
 #include <unistd.h>
@@ -46,6 +47,29 @@ static int check_file_fragments(int directory) {
     return 0;
 }
 
+struct ThreadCwd {
+    int directory;
+    const char *parent;
+};
+static void *thread_cwd_worker(void *opaque) {
+    struct ThreadCwd *arguments = opaque;
+    errno = 0;
+    if (pthread_fchdir_np(-1) != -1 || errno != EBADF) return (void *)1;
+    if (pthread_fchdir_np(arguments->directory)) return (void *)2;
+    int marker = open("thread-marker", O_CREAT | O_EXCL | O_WRONLY, 0600);
+    if (marker < 0 || close(marker)) return (void *)3;
+    char *current = getcwd(NULL, 0);
+    const char *base = current ? strrchr(current, '/') : NULL;
+    int result = !base || strcmp(base + 1, "thread-cwd");
+    free(current);
+    if (result) return (void *)4;
+    if (pthread_chdir_np("..")) return (void *)5;
+    current = getcwd(NULL, 0);
+    result = !current || strcmp(current, arguments->parent);
+    free(current);
+    return result ? (void *)6 : NULL;
+}
+
 int main(void) {
     char temporary[] = "mine-filesystem-XXXXXX";
     char *original = getcwd(NULL, 0);
@@ -56,6 +80,25 @@ int main(void) {
     if (directory < 0 || source < 0 || !(fcntl(directory, F_GETFD) & FD_CLOEXEC) ||
         (fcntl(source, F_GETFL) & O_ACCMODE) != O_RDWR || write(source, "0123456789", 10) != 10)
         return 2;
+    if (mkdir("thread-cwd", 0700)) return 91;
+    int thread_directory = open("thread-cwd", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    char *before_thread_cwd = getcwd(NULL, 0);
+    pthread_t thread;
+    void *thread_status = (void *)1;
+    struct ThreadCwd thread_arguments = {thread_directory, before_thread_cwd};
+    if (thread_directory < 0 || !before_thread_cwd ||
+        pthread_create(&thread, NULL, thread_cwd_worker, &thread_arguments) ||
+        pthread_join(thread, &thread_status) || thread_status)
+        return 92;
+    char *after_thread_cwd = getcwd(NULL, 0);
+    if (!after_thread_cwd || strcmp(before_thread_cwd, after_thread_cwd) ||
+        access("thread-marker", F_OK) != -1 || errno != ENOENT ||
+        access("thread-cwd/thread-marker", F_OK))
+        return 93;
+    free(before_thread_cwd);
+    free(after_thread_cwd);
+    if (unlink("thread-cwd/thread-marker") || close(thread_directory) || rmdir("thread-cwd"))
+        return 94;
     char *private = mmap(NULL, 10, PROT_READ | PROT_WRITE, MAP_PRIVATE, source, 0);
     char *shared = mmap(NULL, 10, PROT_READ | PROT_WRITE, MAP_SHARED, source, 0);
     if (private == MAP_FAILED || shared == MAP_FAILED || memcmp(private, "0123456789", 10))

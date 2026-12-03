@@ -29,6 +29,8 @@ ssize_t guest_readlink(const char *, char *, size_t);
 int guest_access(const char *, int);
 int guest_unlinkat(int, const char *, int);
 int guest_chdir(const char *);
+int guest_pthread_chdir_np(const char *);
+int guest_pthread_fchdir_np(int);
 int guest_chown(const char *, uint32_t, uint32_t);
 int guest_mkdirat(int, const char *, unsigned);
 int guest_renameatx(int, const char *, int, const char *, unsigned);

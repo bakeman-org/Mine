@@ -12,6 +12,13 @@ extern "C" {
 void sgemm_(const char *, const char *, const int *, const int *, const int *, const float *,
             const float *, const int *, const float *, const int *, const float *, float *,
             const int *, size_t, size_t);
+void dgemm_(const char *, const char *, const int *, const int *, const int *, const double *,
+            const double *, const int *, const double *, const int *, const double *, double *,
+            const int *, size_t, size_t);
+void cblas_cgemm(int,int,int,int,int,int,const void *,const void *,int,const void *,int,
+                 const void *,void *,int);
+void cblas_zgemm(int,int,int,int,int,int,const void *,const void *,int,const void *,int,
+                 const void *,void *,int);
 // LP64 Fortran ABI. GFortran carries CHARACTER lengths after the explicit arguments.
 #define DECLARE_LAPACK(P, T) \
 void P##gesvd_(const char *, const char *, const int *, const int *, T *, const int *, T *, T *, \
@@ -28,6 +35,13 @@ DECLARE_LAPACK(d, double)
 #undef DECLARE_LAPACK
 void dgeev_(const char *, const char *, const int *, double *, const int *, double *, double *, double *,
             const int *, double *, const int *, double *, const int *, int *, size_t, size_t);
+void sgesv_(const int *,const int *,float *,const int *,int *,float *,const int *,int *);
+void spotrf_(const char *,const int *,float *,const int *,int *,size_t);
+void dpotrf_(const char *,const int *,double *,const int *,int *,size_t);
+void sposv_(const char *,const int *,const int *,float *,const int *,float *,const int *,int *,size_t);
+void dposv_(const char *,const int *,const int *,double *,const int *,double *,const int *,int *,size_t);
+void sgeqrf_(const int *,const int *,float *,const int *,float *,float *,const int *,int *);
+void dgeqrf_(const int *,const int *,double *,const int *,double *,double *,const int *,int *);
 void dgesv_(const int *,const int *,double *,const int *,int *,double *,const int *,int *);
 void dgetrs_(const char *,const int *,const int *,const double *,const int *,const int *,double *,
              const int *,int *,size_t);
@@ -44,15 +58,16 @@ int ilaenv_(const int *, const char *, const char *, const int *, const int *, c
 namespace {
 bool transposeMatrix(int operation) { return operation == 112 || operation == 113; }
 
-bool matrixSpan(int rows, int columns, bool rowMajor, int leading, bool used, uint64_t &bytes) {
+bool matrixSpan(int rows, int columns, bool rowMajor, int leading, bool used,
+                size_t elementSize, uint64_t &bytes) {
     const int minor = rowMajor ? columns : rows;
     const int major = rowMajor ? rows : columns;
     if (leading < std::max(1, minor)) return false;
     bytes = 0;
     if (used && minor && major) {
         const auto elements = uint64_t(major - 1) * leading + minor;
-        if (elements > PTRDIFF_MAX / sizeof(float)) return false;
-        bytes = elements * sizeof(float);
+        if (elements > uint64_t(PTRDIFF_MAX) / elementSize) return false;
+        bytes = elements * elementSize;
     }
     return true;
 }
@@ -66,10 +81,41 @@ bool mine_sgemm_spans(const mine_sgemm_request &r, uint64_t (&sizes)[3]) {
     const bool transposeA = transposeMatrix(r.transpose_a), transposeB = transposeMatrix(r.transpose_b);
     const bool product = r.alpha != 0 && r.inner && r.rows && r.columns;
     return matrixSpan(transposeA ? r.inner : r.rows, transposeA ? r.rows : r.inner,
-                      rowMajor, r.lda, product, sizes[0]) &&
+                      rowMajor, r.lda, product, sizeof(float), sizes[0]) &&
            matrixSpan(transposeB ? r.columns : r.inner, transposeB ? r.inner : r.columns,
-                      rowMajor, r.ldb, product, sizes[1]) &&
-           matrixSpan(r.rows, r.columns, rowMajor, r.ldc, product || r.beta != 1, sizes[2]);
+                      rowMajor, r.ldb, product, sizeof(float), sizes[1]) &&
+           matrixSpan(r.rows, r.columns, rowMajor, r.ldc, product || r.beta != 1, sizeof(float), sizes[2]);
+}
+
+bool mine_dgemm_spans(const mine_dgemm_request &r, uint64_t (&sizes)[3]) {
+    if ((r.order != 101 && r.order != 102) || r.transpose_a < 111 || r.transpose_a > 114 ||
+        r.transpose_b < 111 || r.transpose_b > 114 || r.rows < 0 || r.columns < 0 || r.inner < 0)
+        return false;
+    const bool rowMajor = r.order == 101;
+    const bool transposeA = transposeMatrix(r.transpose_a), transposeB = transposeMatrix(r.transpose_b);
+    const bool product = r.alpha != 0 && r.inner && r.rows && r.columns;
+    return matrixSpan(transposeA ? r.inner : r.rows, transposeA ? r.rows : r.inner,
+                      rowMajor, r.lda, product, sizeof(double), sizes[0]) &&
+           matrixSpan(transposeB ? r.columns : r.inner, transposeB ? r.inner : r.columns,
+                      rowMajor, r.ldb, product, sizeof(double), sizes[1]) &&
+           matrixSpan(r.rows, r.columns, rowMajor, r.ldc, product || r.beta != 1, sizeof(double), sizes[2]);
+}
+
+bool mine_complex_gemm_spans(const mine_complex_gemm_request &r, uint64_t (&sizes)[3]) {
+    if ((r.order != 101 && r.order != 102) || r.transpose_a < 111 || r.transpose_a > 114 ||
+        r.transpose_b < 111 || r.transpose_b > 114 || r.rows < 0 || r.columns < 0 || r.inner < 0 ||
+        (r.precision != mine_lapack_single && r.precision != mine_lapack_double))
+        return false;
+    const size_t elementSize = r.precision == mine_lapack_single ? 2 * sizeof(float) : 2 * sizeof(double);
+    const bool rowMajor = r.order == 101;
+    const bool transposeA = transposeMatrix(r.transpose_a), transposeB = transposeMatrix(r.transpose_b);
+    const bool product = (r.alpha[0] != 0 || r.alpha[1] != 0) && r.inner && r.rows && r.columns;
+    return matrixSpan(transposeA ? r.inner : r.rows, transposeA ? r.rows : r.inner,
+                      rowMajor, r.lda, product, elementSize, sizes[0]) &&
+           matrixSpan(transposeB ? r.columns : r.inner, transposeB ? r.inner : r.columns,
+                      rowMajor, r.ldb, product, elementSize, sizes[1]) &&
+           matrixSpan(r.rows, r.columns, rowMajor, r.ldc,
+                      product || r.beta[0] != 1 || r.beta[1] != 0, elementSize, sizes[2]);
 }
 
 extern "C" void mine_host_sgemm(const mine_sgemm_request *request) {
@@ -96,6 +142,47 @@ extern "C" void mine_host_sgemm(const mine_sgemm_request *request) {
     const char transB = transposeMatrix(r.transpose_b) ? 'T' : 'N';
     sgemm_(&transA, &transB, &r.rows, &r.columns, &r.inner, &r.alpha, r.a, &r.lda,
            r.b, &r.ldb, &r.beta, r.c, &r.ldc, 1, 1);
+}
+
+extern "C" void mine_host_dgemm(const mine_dgemm_request *request) {
+    uint64_t sizes[3];
+    if (!request || !mine_dgemm_spans(*request, sizes) || !sizes[2] || !request->c) return;
+    auto r = *request;
+    if (r.order == 101) {
+        std::swap(r.rows, r.columns);
+        std::swap(r.a, r.b);
+        std::swap(r.lda, r.ldb);
+        std::swap(r.transpose_a, r.transpose_b);
+    }
+    if (!sizes[0] || !sizes[1]) {
+        for (int column = 0; column < r.columns; ++column) {
+            auto *output = r.c + ptrdiff_t(column) * r.ldc;
+            if (r.beta == 0) std::fill_n(output, r.rows, 0.0);
+            else for (int row = 0; row < r.rows; ++row) output[row] *= r.beta;
+        }
+        return;
+    }
+    if (!r.a || !r.b) return;
+    const char transA = transposeMatrix(r.transpose_a) ? 'T' : 'N';
+    const char transB = transposeMatrix(r.transpose_b) ? 'T' : 'N';
+    dgemm_(&transA, &transB, &r.rows, &r.columns, &r.inner, &r.alpha, r.a, &r.lda,
+           r.b, &r.ldb, &r.beta, r.c, &r.ldc, 1, 1);
+}
+
+extern "C" void mine_host_complex_gemm(const mine_complex_gemm_request *request) {
+    uint64_t sizes[3];
+    if (!request || !mine_complex_gemm_spans(*request, sizes) || !sizes[2] || !request->c) return;
+    const auto &r = *request;
+    if ((sizes[0] && !r.a) || (sizes[1] && !r.b)) return;
+    if (r.precision == mine_lapack_single) {
+        const float alpha[2] = {static_cast<float>(r.alpha[0]), static_cast<float>(r.alpha[1])};
+        const float beta[2] = {static_cast<float>(r.beta[0]), static_cast<float>(r.beta[1])};
+        cblas_cgemm(r.order,r.transpose_a,r.transpose_b,r.rows,r.columns,r.inner,
+                    alpha,r.a,r.lda,r.b,r.ldb,beta,r.c,r.ldc);
+    } else {
+        cblas_zgemm(r.order,r.transpose_a,r.transpose_b,r.rows,r.columns,r.inner,
+                    r.alpha,r.a,r.lda,r.b,r.ldb,r.beta,r.c,r.ldc);
+    }
 }
 
 namespace {
@@ -269,6 +356,44 @@ int generalEigen(const mine_lapack_general_eigen_request &request) {
            request.imaginary,static_cast<double *>(r.u),&r.ldu,static_cast<double *>(r.vt),&r.ldvt,
            static_cast<double *>(r.work),&length,&info,1,1);
     return shortWork ? -13 : info;
+}
+
+template <class T, class Factor>
+int factorPositiveDefinite(const mine_lapack_request &r,Factor factor) {
+    const char triangle=uppercase(r.jobu);
+    const int n=r.columns;
+    if (triangle!='U' && triangle!='L') return -1;
+    if (n<0) return -2;
+    if (r.lda<std::max(1,n)) return -4;
+    int info=0;
+    factor(&triangle,&n,static_cast<T *>(r.matrix),&r.lda,&info,1);
+    return info;
+}
+
+template <class T, class Solve>
+int solvePositiveDefinite(const mine_lapack_request &r,Solve solve) {
+    const char triangle=uppercase(r.jobu);
+    const int n=r.columns,nrhs=r.rows;
+    if (triangle!='U' && triangle!='L') return -1;
+    if (n<0) return -2;
+    if (nrhs<0) return -3;
+    if (r.lda<std::max(1,n)) return -5;
+    if (r.ldu<std::max(1,n)) return -7;
+    int info=0;
+    solve(&triangle,&n,&nrhs,static_cast<T *>(r.matrix),&r.lda,static_cast<T *>(r.u),&r.ldu,&info,1);
+    return info;
+}
+
+template <class T, class Factor>
+int factorQR(const mine_lapack_request &r,Factor factor) {
+    if (r.rows<0) return -2;
+    if (r.columns<0) return -3;
+    if (r.lda<std::max(1,r.rows)) return -5;
+    if (r.lwork!=-1 && r.lwork<std::max(1,r.columns)) return -8;
+    int info=0,work=r.lwork;
+    factor(&r.rows,&r.columns,static_cast<T *>(r.matrix),&r.lda,static_cast<T *>(r.singular),
+           static_cast<T *>(r.work),&work,&info);
+    return info;
 }
 
 template <class Integer, class Solve, class SolveLU, class SolveSymmetric>
@@ -548,6 +673,33 @@ extern "C" int mine_host_lapack(const mine_lapack_request *request) {
     if (!request) return -1;
     if (request->operation==mine_lapack_general_eigen && request->precision==mine_lapack_double)
         return generalEigen(*reinterpret_cast<const mine_lapack_general_eigen_request *>(request));
+    switch (request->operation) {
+    case mine_lapack_cholesky:
+        if (request->precision==mine_lapack_single) return factorPositiveDefinite<float>(*request,spotrf_);
+        if (request->precision==mine_lapack_double) return factorPositiveDefinite<double>(*request,dpotrf_);
+        return -1;
+    case mine_lapack_positive_definite_solve:
+        if (request->precision==mine_lapack_single) return solvePositiveDefinite<float>(*request,sposv_);
+        if (request->precision==mine_lapack_double) return solvePositiveDefinite<double>(*request,dposv_);
+        return -1;
+    case mine_lapack_qr:
+        if (request->precision==mine_lapack_single) return factorQR<float>(*request,sgeqrf_);
+        if (request->precision==mine_lapack_double) return factorQR<double>(*request,dgeqrf_);
+        return -1;
+    default:
+        break;
+    }
+    if (request->precision==mine_lapack_single && request->operation==mine_lapack_general_solve) {
+        const int n=request->columns,nrhs=request->rows;
+        if (n<0) return -1;
+        if (nrhs<0) return -2;
+        if (request->lda<std::max(1,n)) return -4;
+        if (request->ldu<std::max(1,n)) return -7;
+        int info=0;
+        sgesv_(&n,&nrhs,static_cast<float *>(request->matrix),&request->lda,request->pivots,
+               static_cast<float *>(request->u),&request->ldu,&info);
+        return info;
+    }
     if (request->precision==mine_lapack_double &&
         (request->operation==mine_lapack_general_solve || request->operation==mine_lapack_lu_solve ||
          request->operation==mine_lapack_symmetric_solve))

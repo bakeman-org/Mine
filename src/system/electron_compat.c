@@ -63,12 +63,6 @@ const char *mach_error(int code) {
     return mach_error_string(code);
 }
 
-/* ---- abort annotation ---- */
-void abort_report_np(void *annotations) {
-    (void)annotations;
-    abort();
-}
-
 /* ---- sandbox ---- */
 int SANDBOX_CHECK_NO_REPORT(void) { return 1; }
 int sandbox_check_by_audit_token(const void *token, const char *operation,
@@ -236,6 +230,20 @@ int mknod(const char *path, mode_t mode, dev_t dev) {
 int mkfifo(const char *path, mode_t mode) {
     (void)path; (void)mode; errno = ENOSYS; return -1;
 }
+char *ttyname(int fildes);
+char *ptsname_r(int fd, char *buffer, size_t length) {
+    char *name = ttyname(fd);
+    if (!name || !buffer || !length) { errno = EINVAL; return NULL; }
+    strncpy(buffer, name, length - 1);
+    buffer[length - 1] = 0;
+    return buffer;
+}
+int mknodat(int fd, const char *path, mode_t mode, dev_t dev) {
+    (void)fd; (void)path; (void)mode; (void)dev; errno = ENOSYS; return -1;
+}
+int mkfifoat(int fd, const char *path, mode_t mode) {
+    (void)fd; (void)path; (void)mode; errno = ENOSYS; return -1;
+}
 int lutimes(const char *path, const void *times) {
     (void)path; (void)times; errno = ENOSYS; return -1;
 }
@@ -274,6 +282,11 @@ char *ptsname(int fildes) { (void)fildes; errno = ENOSYS; return NULL; }
 char *ttyname(int fildes) { (void)fildes; errno = ENOSYS; return NULL; }
 int openpty(int *amaster, int *aslave, char *name, const void *termp, const void *winp) {
     (void)amaster; (void)aslave; (void)name; (void)termp; (void)winp;
+    errno = ENOSYS; return -1;
+}
+pid_t login_tty(int fd) { (void)fd; errno = ENOSYS; return -1; }
+pid_t forkpty(int *amaster, char *name, const void *termp, const void *winp) {
+    (void)amaster; (void)name; (void)termp; (void)winp;
     errno = ENOSYS; return -1;
 }
 

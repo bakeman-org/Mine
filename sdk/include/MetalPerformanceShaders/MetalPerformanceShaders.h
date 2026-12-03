@@ -11,6 +11,7 @@ enum { MPSKernelOptionsNone=0,MPSImageEdgeModeZero=0,MPSImageEdgeModeClamp=1,
        MPSImageFeatureChannelFormatUnorm16=2,MPSImageFeatureChannelFormatFloat16=3,
        MPSImageFeatureChannelFormatFloat32=4 };
 FOUNDATION_EXPORT const MTLRegion MPSRectNoClip;
+FOUNDATION_EXPORT BOOL MPSSupportsMTLDevice(id<MTLDevice> device);
 @interface MPSKernel:NSObject<NSCopying>
 - (instancetype)initWithDevice:(id<MTLDevice>)device;
 @property(readonly,retain)id<MTLDevice> device;

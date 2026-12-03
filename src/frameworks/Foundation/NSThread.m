@@ -9,6 +9,10 @@
 #include <stdlib.h>
 #include <time.h>
 
+NSString *const NSThreadWillExitNotification = @"NSThreadWillExitNotification";
+NSString *const NSThreadDidBecomeMultiThreadedNotification = @"NSThreadDidBecomeMultiThreadedNotification";
+NSString *const NSDidBecomeSingleThreadedNotification = @"NSDidBecomeSingleThreadedNotification";
+
 @interface NSThread ()
 - (instancetype)mineInitWithPthread:(pthread_t)thread;
 - (void)mineClearPthread;

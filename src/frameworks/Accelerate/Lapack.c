@@ -93,6 +93,38 @@ static int solve(int operation,char option,int n,int nrhs,const double *matrix,i
     return mine_host_lapack(&request);
 }
 
+#define FACTOR_POSITIVE_DEFINITE(prefix, T, precision_value) \
+int prefix##potrf_(char *uplo,int *n,T *matrix,int *lda,int *info) { \
+    struct mine_lapack_request request={.operation=mine_lapack_cholesky,.precision=precision_value, \
+        .columns=*n,.lda=*lda,.jobu=*uplo,.matrix=matrix}; \
+    *info=mine_host_lapack(&request);return 0; \
+} \
+int prefix##posv_(char *uplo,int *n,int *nrhs,T *matrix,int *lda,T *rhs,int *ldb,int *info) { \
+    struct mine_lapack_request request={.operation=mine_lapack_positive_definite_solve,.precision=precision_value, \
+        .rows=*nrhs,.columns=*n,.lda=*lda,.ldu=*ldb,.jobu=*uplo,.matrix=matrix,.u=rhs}; \
+    *info=mine_host_lapack(&request);return 0; \
+}
+FACTOR_POSITIVE_DEFINITE(s,float,mine_lapack_single)
+FACTOR_POSITIVE_DEFINITE(d,double,mine_lapack_double)
+#undef FACTOR_POSITIVE_DEFINITE
+
+#define QR_FACTORIZATION(prefix, T, precision_value) \
+int prefix##geqrf_(int *m,int *n,T *matrix,int *lda,T *tau,T *work,int *lwork,int *info) { \
+    struct mine_lapack_request request={.operation=mine_lapack_qr,.precision=precision_value, \
+        .rows=*m,.columns=*n,.lda=*lda,.lwork=*lwork,.matrix=matrix,.singular=tau,.work=work}; \
+    *info=mine_host_lapack(&request);return 0; \
+}
+QR_FACTORIZATION(s,float,mine_lapack_single)
+QR_FACTORIZATION(d,double,mine_lapack_double)
+#undef QR_FACTORIZATION
+
+void sgesv_(const int *n,const int *nrhs,float *matrix,const int *lda,
+            int *pivots,float *rhs,const int *ldb,int *info) {
+    struct mine_lapack_request request={.operation=mine_lapack_general_solve,.precision=mine_lapack_single,
+        .rows=*nrhs,.columns=*n,.lda=*lda,.ldu=*ldb,.matrix=matrix,.u=rhs,.pivots=pivots};
+    *info=mine_host_lapack(&request);
+}
+
 void dgesv_(const int *n,const int *nrhs,double *matrix,const int *lda,
             int *pivots,double *rhs,const int *ldb,int *info) {
     *info=solve(mine_lapack_general_solve,0,*n,*nrhs,matrix,*lda,pivots,rhs,*ldb,NULL,0);

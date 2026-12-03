@@ -1,5 +1,11 @@
 /* SPDX-License-Identifier: MIT -- real Native cryptor transitions. */
 #include <mine/crypto_abi.h>
+CCCryptorStatus CCCryptorCreate(CCOperation op,CCAlgorithm alg,CCOptions options,
+ const void *key,size_t keyLength,const void *iv,CCCryptorRef *out) {
+ CCMode mode=(options&kCCOptionECBMode)?kCCModeECB:kCCModeCBC;
+ CCPadding padding=(options&kCCOptionPKCS7Padding)?ccPKCS7Padding:ccNoPadding;
+ return CCCryptorCreateWithMode(op,mode,alg,padding,iv,key,keyLength,NULL,0,0,0,out);
+}
 CCCryptorStatus CCCryptorCreateWithMode(CCOperation op,CCMode mode,CCAlgorithm alg,CCPadding padding,
  const void *iv,const void *key,size_t keyLength,const void *tweak,size_t tweakLength,
  int rounds,CCModeOptions options,CCCryptorRef *out) {

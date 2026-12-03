@@ -17,6 +17,9 @@ int strcasecmp(const char *left, const char *right) {
 int getpagesize(void) {
     return (int)sysconf(_SC_PAGESIZE);
 }
+int getdtablesize(void) {
+    return (int)sysconf(_SC_OPEN_MAX);
+}
 int usleep(unsigned int microseconds) {
     struct timespec requested = {microseconds / 1000000, (microseconds % 1000000) * 1000L};
     return nanosleep(&requested, NULL);

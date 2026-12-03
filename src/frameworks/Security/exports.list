@@ -13,6 +13,8 @@ _SecItemImport
 _AuthorizationCreate
 _AuthorizationCopyRights
 _AuthorizationFree
+_AuthorizationRightGet
+_AuthorizationRightSet
 _SecRequirementCreateWithString
 _SecRequirementGetTypeID
 _SecRequirementCopyString
@@ -182,6 +184,8 @@ _kSecAttrKeySizeInBits
 _kSecAttrKeyType
 _kSecAttrKeyTypeRSA
 _kSecKeyAlgorithmRSAEncryptionPKCS1
+_kSecKeyAlgorithmRSASignatureMessagePKCS1v15SHA1
+_kSecKeyAlgorithmRSASignatureMessagePKCS1v15SHA256
 _kSecKeyAlgorithmRSASignatureDigestPKCS1v15SHA256
 _SecKeyGetTypeID
 _SecKeyCreateWithData
@@ -231,6 +235,7 @@ _kSecCFErrorResourceAltered
 _kSecCodeInfoCertificates
 _kSecPrivateKeyAttrs
 _kSecAttrAccessControl
+_kSecAttrAccessibleAfterFirstUnlock
 _kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
 _kSecAttrIsPermanent
 _kSecAttrLabel

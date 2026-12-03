@@ -308,7 +308,11 @@ static void host_finalize(void *dso) {
 thread_local std::string dl_message, dl_return;
 static void *host_dlopen(const char *name, int mode, const void *caller) {
     try {
-        return active_loader->open(name, mode, reinterpret_cast<uintptr_t>(caller));
+        auto *result = active_loader->open(name, mode, reinterpret_cast<uintptr_t>(caller));
+        if (std::getenv("MINE_TRACE_DLOPEN"))
+            std::fprintf(stderr, "mine: dlopen(%s, 0x%x) = %p caller=%p\n", name ? name : "(main)",
+                         mode, result, caller);
+        return result;
     } catch (const std::exception &e) {
         dl_message = e.what();
         if (std::getenv("MINE_TRACE_DLOPEN"))
@@ -317,9 +321,12 @@ static void *host_dlopen(const char *name, int mode, const void *caller) {
         return nullptr;
     }
 }
-static void *host_dlsym(void *handle, const char *name) {
+static void *host_dlsym(void *handle, const char *name, const void *caller) {
+    if (std::getenv("MINE_TRACE_DLOPEN"))
+        std::fprintf(stderr, "mine: dlsym request handle=%p name=%s caller=%p\n", handle,
+                     name ? name : "(null)", caller);
     try {
-        return active_loader->symbol(handle, name);
+        return active_loader->symbol(handle, name, false, reinterpret_cast<uintptr_t>(caller));
     } catch (const std::exception &e) {
         dl_message = e.what();
         return nullptr;
@@ -649,6 +656,8 @@ uintptr_t bridge_symbol(const std::string &name) {
     if (name == "_mine_host_lapack") return reinterpret_cast<uintptr_t>(&mine_host_lapack);
     if (name == "_mine_host_lapack64") return reinterpret_cast<uintptr_t>(&mine_host_lapack64);
     if (name == "_mine_host_sgemm") return reinterpret_cast<uintptr_t>(&mine_host_sgemm);
+    if (name == "_mine_host_dgemm") return reinterpret_cast<uintptr_t>(&mine_host_dgemm);
+    if (name == "_mine_host_complex_gemm") return reinterpret_cast<uintptr_t>(&mine_host_complex_gemm);
     if (name == "_mine_host_dgemv") return reinterpret_cast<uintptr_t>(&mine_host_dgemv);
     if (name.starts_with("_mine_host_ldap_")) return ldap_symbol(name);
     if (name.starts_with("_mine_host_opencl_")) return opencl_symbol(name);

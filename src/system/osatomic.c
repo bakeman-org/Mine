@@ -13,7 +13,13 @@
 int32_t OSAtomicAdd32Barrier(int32_t amount, volatile int32_t *value) {
     return __atomic_add_fetch(value, amount, __ATOMIC_SEQ_CST);
 }
+int64_t OSAtomicAdd64Barrier(int64_t amount, volatile int64_t *value) {
+    return __atomic_add_fetch(value, amount, __ATOMIC_SEQ_CST);
+}
 bool OSAtomicCompareAndSwap32Barrier(int32_t old, int32_t value, volatile int32_t *where) {
+    return __atomic_compare_exchange_n(where, &old, value, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+}
+bool OSAtomicCompareAndSwap64Barrier(int64_t old, int64_t value, volatile int64_t *where) {
     return __atomic_compare_exchange_n(where, &old, value, false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
 }
 bool OSAtomicCompareAndSwapIntBarrier(int old, int value, volatile int *where) {
@@ -64,6 +70,31 @@ bool OSAtomicCompareAndSwapPtrBarrier(void *oldValue, void *newValue,
     return __atomic_compare_exchange_n((uintptr_t volatile *)where,
                                        (uintptr_t *)&oldValue, (uintptr_t)newValue,
                                        false, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST);
+}
+
+/* OSSpinLock was deprecated and then removed from the SDK, but binaries still
+ * importing old libSystem export lists reference the symbols. A simple
+ * compare-and-swap spinlock keeps the ABI (OSSpinLock is an int). */
+typedef volatile int OSSpinLock;
+
+void OSSpinLockLock(volatile OSSpinLock *lock) {
+    int expected = 0;
+    while (!__atomic_compare_exchange_n(lock, &expected, 1, false,
+                                        __ATOMIC_ACQUIRE, __ATOMIC_RELAXED)) {
+        while (__atomic_load_n(lock, __ATOMIC_RELAXED))
+            ; /* spin */
+        expected = 0;
+    }
+}
+
+bool OSSpinLockTry(volatile OSSpinLock *lock) {
+    int expected = 0;
+    return __atomic_compare_exchange_n(lock, &expected, 1, false,
+                                       __ATOMIC_ACQUIRE, __ATOMIC_RELAXED);
+}
+
+void OSSpinLockUnlock(volatile OSSpinLock *lock) {
+    __atomic_store_n(lock, 0, __ATOMIC_RELEASE);
 }
 
 static void *volatile *queue_link(void *item, size_t offset) {

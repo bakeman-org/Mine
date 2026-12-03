@@ -29,7 +29,10 @@ typedef NS_OPTIONS(NSUInteger, NSStreamEvent) {
 @end
 typedef NSString *NSStreamPropertyKey;
 FOUNDATION_EXPORT NSStreamPropertyKey const NSStreamDataWrittenToMemoryStreamKey,
-    NSStreamFileCurrentOffsetKey;
+    NSStreamFileCurrentOffsetKey, NSStreamNetworkServiceType,
+    NSStreamNetworkServiceTypeBackground, NSStreamNetworkServiceTypeVideo,
+    NSStreamNetworkServiceTypeVoice, NSStreamNetworkServiceTypeVoIP,
+    NSStreamNetworkServiceTypeCallSignaling;
 @interface NSStream : NSObject
 - (void)open;
 - (void)close;

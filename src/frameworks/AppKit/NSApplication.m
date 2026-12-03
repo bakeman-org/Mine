@@ -954,6 +954,7 @@ static BOOL tracesInputPresentation(void) {
     (void)sendTypes;
     (void)returnTypes;
 }
+- (void)setServicesProvider:(id)provider { (void)provider; }
 @end
 /* Carbon applications call this to load Cocoa before creating windows. Mine
  * has no separate Carbon bootstrap, so materialize the shared application and

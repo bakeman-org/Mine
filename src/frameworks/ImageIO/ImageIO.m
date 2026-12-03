@@ -37,6 +37,7 @@ const CFStringRef kCGImagePropertyGPSLongitude=(CFStringRef)@"Longitude", kCGIma
 const CFStringRef kCGImagePropertyTIFFDateTime=(CFStringRef)@"DateTime";
 const CFStringRef kCGImagePropertyIPTCDictionary=(CFStringRef)@"{IPTC}";
 const CFStringRef kCGImagePropertyMakerCanonDictionary=(CFStringRef)@"{MakerCanon}";
+const CFStringRef kCGImagePropertyMakerAppleDictionary=(CFStringRef)@"{MakerApple}";
 const CFStringRef kCGImagePropertyMakerNikonDictionary=(CFStringRef)@"{MakerNikon}";
 const CFStringRef kCGImagePropertyPNGDictionary=(CFStringRef)@"{PNG}";
 const CFStringRef kCGImagePropertyRawDictionary=(CFStringRef)@"{Raw}";

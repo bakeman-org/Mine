@@ -33,6 +33,7 @@ CFTypeRef IORegistryEntryCreateCFProperty(io_registry_entry_t,CFStringRef,CFAllo
 kern_return_t IORegistryEntryCreateCFProperties(io_registry_entry_t,CFMutableDictionaryRef *,CFAllocatorRef,IOOptionBits options);
 CFTypeRef IORegistryEntrySearchCFProperty(io_registry_entry_t,const io_name_t plane,CFStringRef,CFAllocatorRef,IOOptionBits options);
 kern_return_t IORegistryEntryGetParentEntry(io_registry_entry_t, const io_name_t plane, io_registry_entry_t *);
+kern_return_t IORegistryEntryGetChildEntry(io_registry_entry_t, const io_name_t plane, io_registry_entry_t *);
 kern_return_t IORegistryEntryGetName(io_registry_entry_t, io_name_t);
 kern_return_t IORegistryEntryGetNameInPlane(io_registry_entry_t, const io_name_t plane, io_name_t);
 kern_return_t IORegistryEntryFromPath(mach_port_t, const io_string_t path, io_registry_entry_t *);
@@ -40,6 +41,8 @@ kern_return_t IORegistryEntryGetRegistryEntryID(io_registry_entry_t, uint64_t *e
 kern_return_t IORegistryCreateIterator(mach_port_t, const io_name_t plane, IOOptionBits options, io_iterator_t *);
 kern_return_t IOServiceOpen(io_service_t,task_t,uint32_t type,io_connect_t *);
 kern_return_t IOServiceClose(io_connect_t);
+kern_return_t IOKitWaitQuiet(mach_port_t,mach_timespec_t *waitTime);
+kern_return_t IOServiceAuthorize(io_service_t,uint32_t options);
 CFRunLoopSourceRef IONotificationPortGetRunLoopSource(IONotificationPortRef);
 void IONotificationPortDestroy(IONotificationPortRef);
 #ifdef __cplusplus

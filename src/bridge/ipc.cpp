@@ -14,6 +14,8 @@
 #include <chrono>
 #include <condition_variable>
 #include <cstddef>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <deque>
 #include <mutex>
@@ -38,6 +40,14 @@ bool ipc_copy_memory(uintptr_t source, void *destination, size_t size) {
     return copied == static_cast<ssize_t>(size);
 }
 namespace {
+void traceMessage(const char *stage, const mach_msg_header_t &header, size_t size) {
+    static std::atomic<unsigned> count{0};
+    if (!std::getenv("MINE_TRACE_IPC") || count.fetch_add(1) >= 512) return;
+    std::fprintf(stderr,
+                 "mine: ipc %s pid=%d bits=%#x size=%u actual=%zu id=%#x remote=%#x local=%#x voucher=%#x\n",
+                 stage, getpid(), header.msgh_bits, header.msgh_size, size, header.msgh_id,
+                 header.msgh_remote_port, header.msgh_local_port, header.msgh_voucher_port);
+}
 // A watch owns descriptors only, never a Mach right. All operations below use
 // the existing namespace mutex, including changes to level readiness.
 struct ReceiveWatch {
@@ -80,6 +90,14 @@ struct Port {
 std::mutex mutex;
 std::condition_variable changed;
 std::unordered_map<mach_port_t, Port> ports;
+struct ExceptionRegistration {
+    mach_port_t port = MACH_PORT_NULL;
+    exception_behavior_t behavior = 0;
+    thread_state_flavor_t flavor = 0;
+};
+// Index zero is unused; Mach exception types are one-based. Each non-null
+// entry owns one send right in addition to the caller's right.
+std::array<ExceptionRegistration, 14> taskExceptionPorts;
 std::unordered_multimap<mach_port_t, mach_port_t> localSendOnceNames;
 void invalidateSemaphore(Port &port);
 mach_port_t next_name = 0x104;
@@ -157,6 +175,9 @@ void updateReceiveWatches(mach_port_t name, Port &port, bool dead = false) {
     auto &watches=port.watches;
     if (watches.empty()) return;
     bool ready = !dead && readyPort(name, port);
+    if (std::getenv("MINE_TRACE_IPC"))
+        std::fprintf(stderr, "mine: ipc watch-update pid=%d name=%#x watches=%zu ready=%d dead=%d queued=%zu set=%d links=%zu\n",
+                     getpid(), name, watches.size(), ready, dead, port.messages.size(), port.is_set, port.links.size());
     for(auto it=watches.begin();it!=watches.end();) {
         auto watch=it->lock();
         if(!watch) { it=watches.erase(it);continue; }
@@ -166,6 +187,9 @@ void updateReceiveWatches(mach_port_t name, Port &port, bool dead = false) {
         } else if(ready && !watch->signaled && watch->writer>=0) {
             const char byte=1;ssize_t rc;
             do { rc=::write(watch->writer,&byte,1); }while(rc<0 && errno==EINTR);
+            if (std::getenv("MINE_TRACE_IPC"))
+                std::fprintf(stderr, "mine: ipc watch-write pid=%d name=%#x reader=%d writer=%d rc=%zd errno=%d\n",
+                             getpid(), name, watch->reader, watch->writer, rc, errno);
             // The pipe carries at most one byte, with a live reader owned by this watch.
             if(rc==1) {watch->signaled=true;++watchWrites;}
         } else if(!ready && watch->signaled) {
@@ -214,9 +238,13 @@ void notifyDeadName(mach_port_t name, Port &port) {
     queueNotification(notify, MACH_NOTIFY_DEAD_NAME, name);
 }
 
-void notifyNoSenders(Port &port) {
-    queueNotification(std::exchange(port.no_senders_notify, MACH_PORT_NULL),
-                      MACH_NOTIFY_NO_SENDERS, port.make_send_count);
+void notifyNoSenders(mach_port_t name, Port &port) {
+    const auto destination = std::exchange(port.no_senders_notify, MACH_PORT_NULL);
+    if (std::getenv("MINE_TRACE_IPC"))
+        std::fprintf(stderr,
+                     "mine: ipc no-senders pid=%d name=%#x destination=%#x send_refs=%u make_send_count=%u\n",
+                     getpid(), name, destination, port.send_refs, port.make_send_count);
+    queueNotification(destination, MACH_NOTIFY_NO_SENDERS, port.make_send_count);
 }
 
 // A registered notification owns a send-once capability. Only materialize a
@@ -291,6 +319,12 @@ kern_return_t requestNotification(task_t task, mach_port_t name, mach_msg_id_t i
     auto watched = ports.find(name);
     if (watched == ports.end()) return KERN_INVALID_NAME;
     auto &port = watched->second;
+    if (std::getenv("MINE_TRACE_IPC"))
+        std::fprintf(stderr,
+                     "mine: ipc request-notify pid=%d name=%#x id=%#x sync=%u notify=%#x disposition=%u send_refs=%u make_send_count=%u previous=%#x\n",
+                     getpid(), name, id, sync, notify, disposition, port.send_refs,
+                     port.make_send_count,
+                     id == MACH_NOTIFY_DEAD_NAME ? port.dead_name_notify : port.no_senders_notify);
     if (id == MACH_NOTIFY_DEAD_NAME && !notify && !port.dead_name_notify) {
         *previous = MACH_PORT_NULL;
         return KERN_SUCCESS;
@@ -331,8 +365,9 @@ kern_return_t requestNotification(task_t task, mach_port_t name, mach_msg_id_t i
     *previous = old;
     if (id == MACH_NOTIFY_DEAD_NAME && port.dead_refs)
         notifyDeadName(name, port);
-    if (id == MACH_NOTIFY_NO_SENDERS && destination && !port.send_refs && sync <= port.make_send_count)
-        notifyNoSenders(port);
+    if (id == MACH_NOTIFY_NO_SENDERS && destination && !port.send_refs && port.listeners.empty() &&
+        sync <= port.make_send_count)
+        notifyNoSenders(name, port);
     return KERN_SUCCESS;
 }
 
@@ -374,6 +409,9 @@ int openReceiveWatch(uint32_t name, bool allowSet = false) {
     try {
         auto watch = newReceiveWatch(name, it->second);
         if (!watch) { guest_errno = darwin_errno(errno); return -1; }
+        if (std::getenv("MINE_TRACE_IPC"))
+            std::fprintf(stderr, "mine: ipc watch-open pid=%d name=%#x fd=%d signaled=%d links=%zu\n",
+                         getpid(), name, watch->reader, watch->signaled, it->second.links.size());
         int fd = watch->reader;
         receiveWatches.emplace(fd, std::move(watch));
         return fd;
@@ -443,6 +481,9 @@ kern_return_t changeMembership(task_t task, mach_port_t name, mach_port_t set, b
         if (!group->second.links.erase(name)) return KERN_NOT_IN_SET;
         port->second.links.erase(set);
     }
+    if (std::getenv("MINE_TRACE_IPC"))
+        std::fprintf(stderr, "mine: ipc watch-member pid=%d name=%#x set=%#x add=%d links=%zu watches=%zu\n",
+                     getpid(), name, set, add, group->second.links.size(), group->second.watches.size());
     updateReceiveWatches(set, group->second);
     changed.notify_all();
     return KERN_SUCCESS;
@@ -595,7 +636,7 @@ kern_return_t destroy(task_t task, mach_port_t name) {
 void retireUserRefs(mach_port_t name, Port &port) {
     finishSendWatches(name, SendRightEvent::deleted);
     if (port.receive) {
-        if (port.no_senders_notify) notifyNoSenders(port);
+        if (port.no_senders_notify) notifyNoSenders(name, port);
     } else {
         queueNotification(port.dead_name_notify, MACH_NOTIFY_PORT_DELETED, name);
         invalidateSemaphore(port);
@@ -840,6 +881,7 @@ void bootstrapInput(mach_port_t destination, const void *data, size_t size, pid_
     if (size < sizeof(mach_msg_header_t) || (size & 3)) return;
     mach_msg_header_t header;
     std::memcpy(&header, data, sizeof(header));
+    traceMessage("remote-input", header, size);
     const unsigned remote = header.msgh_bits & 31, local = (header.msgh_bits >> 8) & 31;
     const auto complex = header.msgh_bits & MACH_MSGH_BITS_COMPLEX;
     const bool acknowledged = header.msgh_bits & wireAdmission;
@@ -849,9 +891,23 @@ void bootstrapInput(mach_port_t destination, const void *data, size_t size, pid_
          remote != MACH_MSG_TYPE_MOVE_SEND_ONCE) || (local && !transferDisposition(local)))
         return;
 
+    BootstrapRef proxy;
+    {
+        std::lock_guard lock(mutex);
+        auto target = ports.find(destination);
+        if (target != ports.end() && !target->second.receive && target->second.remote)
+            proxy = target->second.remote;
+    }
+    if (proxy) {
+        std::array<int, bootstrap_max_rights> fds;
+        for (size_t i = 0; i < rights.size(); ++i) fds[i] = rights[i].value;
+        bootstrap_send(proxy, data, size, std::span(fds).first(rights.size()), -1);
+        return;
+    }
+
     int admission = -1;
     if (acknowledged) {
-        if (!complex || rights.empty()) return;
+        if (rights.empty()) return;
         int type;
         socklen_t length = sizeof(type);
         admission = rights.front().value;
@@ -885,7 +941,8 @@ void bootstrapInput(mach_port_t destination, const void *data, size_t size, pid_
         const auto [offset, type] = layout.items[i];
         if (type == MACH_MSG_PORT_DESCRIPTOR) {
             const auto descriptor = readDescriptor<mach_msg_port_descriptor_t>(data, offset);
-            if (!transferDisposition(descriptor.disposition) ||
+            if ((!transferDisposition(descriptor.disposition) &&
+                 descriptor.disposition != MACH_MSG_TYPE_MOVE_RECEIVE) ||
                 (descriptor.name != MACH_PORT_NULL && descriptor.name != wireCapability) ||
                 (descriptor.name && !import())) return;
         } else {
@@ -899,7 +956,7 @@ void bootstrapInput(mach_port_t destination, const void *data, size_t size, pid_
             }
         }
     }
-    if (used != rights.size() || acknowledged != (incoming.oolBytes != 0)) return;
+    if (used != rights.size()) return;
 
     std::lock_guard lock(mutex);
     auto target = ports.find(destination);
@@ -918,23 +975,39 @@ void bootstrapInput(mach_port_t destination, const void *data, size_t size, pid_
                                                local ? MACH_MSG_TYPE_MOVE_SEND : 0,
                                                remote == MACH_MSG_TYPE_MOVE_SEND_ONCE ? MACH_MSG_TYPE_MOVE_SEND_ONCE :
                                                MACH_MSG_TYPE_MOVE_SEND);
+    traceMessage("remote-queue", header, size);
     std::memcpy(incoming.data(), &header, sizeof(header));
     incoming.sender = senderToken(pid, uid, gid);
     auto &port = target->second;
     port.messages.push_back(std::move(incoming));
-    if (!acknowledge(MACH_MSG_SUCCESS)) {
-        port.messages.pop_back();
-        return;
-    }
     port.oolBytes += port.messages.back().oolBytes;
     updateMemberWatches(destination, port);
     changed.notify_all();
+    if (!acknowledge(MACH_MSG_SUCCESS)) {
+        port.oolBytes -= port.messages.back().oolBytes;
+        port.messages.pop_back();
+        updateMemberWatches(destination, port);
+        changed.notify_all();
+    }
 }
 
 int transferRight(mach_port_t name, unsigned type, BootstrapRef &right) {
     const auto source = ports.find(name);
-    if (!transferDisposition(type) || source == ports.end()) return MACH_SEND_INVALID_RIGHT;
+    if (source == ports.end()) return MACH_SEND_INVALID_RIGHT;
     Port &port = source->second;
+    if (type == MACH_MSG_TYPE_MOVE_RECEIVE) {
+        // Crashpad transfers a fresh, empty receive right. Keep its existing
+        // send channels alive as a proxy and observe the peer in the new owner.
+        if (!port.receive || port.is_set || port.remote || !port.messages.empty())
+            return MACH_SEND_INVALID_RIGHT;
+        BootstrapRef reader, writer;
+        if (bootstrap_channel_pair(reader, writer)) return MACH_SEND_NO_BUFFER;
+        port.receive = false;
+        port.remote = std::move(writer);
+        right = std::move(reader);
+        return MACH_MSG_SUCCESS;
+    }
+    if (!transferDisposition(type)) return MACH_SEND_INVALID_RIGHT;
     if (type == MACH_MSG_TYPE_COPY_SEND && (!port.send_refs || port.send_once))
         return MACH_SEND_INVALID_RIGHT;
     if (port.remote) {
@@ -979,6 +1052,10 @@ mach_msg_return_t awaitAdmission(int fd, bool timed, std::chrono::steady_clock::
 
 int sendRemote(std::unique_lock<std::mutex> &lock, Port &dest, const mach_msg_header_t &header,
                const void *data, unsigned size, int options, unsigned timeout, OutgoingComplex *prepared) {
+    traceMessage("remote-send", header, size);
+    if (std::getenv("MINE_TRACE_IPC"))
+        std::fprintf(stderr, "mine: ipc destination name=%#x refs=%u once=%d disposition=%u\n",
+                     header.msgh_remote_port, dest.send_refs, dest.send_once, header.msgh_bits & 31);
     const unsigned disposition = header.msgh_bits & 31, localType = (header.msgh_bits >> 8) & 31;
     if (header.msgh_bits & ~(MACH_MSGH_BITS_COMPLEX | 0x1f1fU) || header.msgh_voucher_port ||
         size != header.msgh_size)
@@ -992,7 +1069,20 @@ int sendRemote(std::unique_lock<std::mutex> &lock, Port &dest, const mach_msg_he
     std::array<int, bootstrap_max_rights> fds;
     size_t used = 0;
     BootstrapDescriptor admission, confirmation;
-    if (prepared && prepared->oolBytes) {
+    std::vector<uint8_t> simpleWire;
+    auto addRight = [&](mach_port_t name, unsigned type) {
+        int error = transferRight(name, type, channels[used]);
+        if (std::getenv("MINE_TRACE_IPC"))
+            std::fprintf(stderr, "mine: ipc transfer name=%#x type=%u error=%#x\n", name, type, error);
+        if (error) return error;
+        fds[used] = bootstrap_channel_fd(channels[used]);
+        ++used;
+        return MACH_MSG_SUCCESS;
+    };
+    try {
+        // A Mach send is complete only after the destination has accepted the
+        // message into its queue. Acknowledge simple messages too: callers can
+        // observe ordering between this send and their subsequent operations.
         int pair[2];
         if (socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, pair)) return MACH_MSG_VM_KERNEL;
         admission.value = pair[0];
@@ -1000,15 +1090,14 @@ int sendRemote(std::unique_lock<std::mutex> &lock, Port &dest, const mach_msg_he
         fds[used++] = admission.value;
         auto wireHeader = header;
         wireHeader.msgh_bits |= wireAdmission;
-        writeDescriptor(prepared->wire.data(), 0, wireHeader);
-    }
-    auto addRight = [&](mach_port_t name, unsigned type) {
-        if (int error = transferRight(name, type, channels[used])) return error;
-        fds[used] = bootstrap_channel_fd(channels[used]);
-        ++used;
-        return MACH_MSG_SUCCESS;
-    };
-    try {
+        if (prepared) {
+            writeDescriptor(prepared->wire.data(), 0, wireHeader);
+        } else {
+            const auto *bytes = static_cast<const uint8_t *>(data);
+            simpleWire.assign(bytes, bytes + size);
+            writeDescriptor(simpleWire.data(), 0, wireHeader);
+            data = simpleWire.data();
+        }
         if (header.msgh_local_port || localType) {
             int error = addRight(header.msgh_local_port, localType);
             if (error) return error == MACH_SEND_NO_BUFFER ? error : MACH_SEND_INVALID_REPLY;
@@ -1022,7 +1111,11 @@ int sendRemote(std::unique_lock<std::mutex> &lock, Port &dest, const mach_msg_he
                     continue;
                 }
                 auto descriptor = readDescriptor<mach_msg_port_descriptor_t>(prepared->wire.data(), offset);
-                if (!transferDisposition(descriptor.disposition)) return MACH_SEND_INVALID_RIGHT;
+                if (std::getenv("MINE_TRACE_IPC"))
+                    std::fprintf(stderr, "mine: ipc descriptor name=%#x disposition=%u type=%u\n",
+                                 descriptor.name, descriptor.disposition, descriptor.type);
+                if (!transferDisposition(descriptor.disposition) &&
+                    descriptor.disposition != MACH_MSG_TYPE_MOVE_RECEIVE) return MACH_SEND_INVALID_RIGHT;
                 if (descriptor.name) {
                     if (int error = addRight(descriptor.name, descriptor.disposition)) return error;
                     descriptor.name = wireCapability;
@@ -1063,6 +1156,9 @@ int sendRemote(std::unique_lock<std::mutex> &lock, Port &dest, const mach_msg_he
         else if (!port.send_refs && !port.inFlightMoves) retireUserRefs(it->first, port);
     }
     if (!error) return admitted;
+    if (std::getenv("MINE_TRACE_IPC"))
+        std::fprintf(stderr, "mine: ipc remote-error pid=%d destination=%#x error=%d admitted=%#x\n",
+                     getpid(), header.msgh_remote_port, error, admitted);
     if (error == ETIMEDOUT) return MACH_SEND_TIMED_OUT;
     if (error == ECONNREFUSED || error == ENOENT || error == EPIPE) return MACH_SEND_INVALID_DEST;
     return MACH_SEND_NO_BUFFER;
@@ -1183,16 +1279,31 @@ int send_message(std::unique_lock<std::mutex> &lock, mach_msg_header_t header, c
     updateMemberWatches(dest, it->second);
     if (disposition == MACH_MSG_TYPE_MOVE_SEND && --it->second.send_refs == 0) {
         finishSendWatches(dest, SendRightEvent::deleted);
-        if (it->second.no_senders_notify) notifyNoSenders(it->second);
+        if (it->second.no_senders_notify) notifyNoSenders(dest, it->second);
     } else if (disposition == MACH_MSG_TYPE_MAKE_SEND) {
         ++it->second.make_send_count;
-        if (!it->second.send_refs && it->second.no_senders_notify) notifyNoSenders(it->second);
+        if (!it->second.send_refs && it->second.no_senders_notify) notifyNoSenders(dest, it->second);
     } else if (onceDestination) {
         removeLocalSendOnce(onceName, ports.at(onceName), false);
     }
     changed.notify_all();
     return MACH_MSG_SUCCESS;
 }
+mach_port_t receivePort(const BootstrapRef &channel) {
+    if (!next_name || !channel) return MACH_PORT_NULL;
+    const mach_port_t name = next_name;
+    auto [it, inserted] = ports.try_emplace(name);
+    if (!inserted) return MACH_PORT_NULL;
+    it->second.receive = true;
+    it->second.listeners.push_back(channel);
+    if (bootstrap_listen_channel(name, channel, bootstrapInput)) {
+        ports.erase(name);
+        return MACH_PORT_NULL;
+    }
+    next_name += 2;
+    return name;
+}
+
 bool writeGuestMessage(void *address, const void *bytes, size_t size,
                        const void *trailer = nullptr, size_t trailerSize = 0) {
     iovec local[] = {{const_cast<void *>(bytes), size}, {const_cast<void *>(trailer), trailerSize}};
@@ -1221,7 +1332,10 @@ mach_msg_return_t copyoutAttachments(mach_msg_header_t *destination, const Messa
     };
     auto import = [&](unsigned disposition) {
         const auto &channel = std::get<BootstrapRef>(source.attachments[used++]);
-        const auto name = remotePort(channel, disposition == MACH_MSG_TYPE_MOVE_SEND_ONCE);
+        const auto name = disposition == MACH_MSG_TYPE_MOVE_RECEIVE
+                              ? receivePort(channel)
+                              : remotePort(channel, disposition == MACH_MSG_TYPE_MAKE_SEND_ONCE ||
+                                                      disposition == MACH_MSG_TYPE_MOVE_SEND_ONCE);
         if (!name) throw std::bad_alloc{};
         imported[names++] = name;
         return name;
@@ -1229,14 +1343,16 @@ mach_msg_return_t copyoutAttachments(mach_msg_header_t *destination, const Messa
     try {
         std::vector<uint8_t> delivered = source.bytes;
         if (unsigned reply = header.msgh_bits & 31) header.msgh_remote_port = import(reply);
+        traceMessage("copyout", header, delivered.size());
         writeDescriptor(delivered.data(), 0, header);
         for (size_t i = 0; i < layout.count; ++i) {
             const auto [offset, type] = layout.items[i];
             if (type == MACH_MSG_PORT_DESCRIPTOR) {
                 auto descriptor = readDescriptor<mach_msg_port_descriptor_t>(source.data(), offset);
-                descriptor.disposition = descriptor.disposition == MACH_MSG_TYPE_MAKE_SEND_ONCE ?
-                    MACH_MSG_TYPE_MOVE_SEND_ONCE : MACH_MSG_TYPE_MOVE_SEND;
-                if (descriptor.name) descriptor.name = import(descriptor.disposition);
+                const auto disposition = descriptor.disposition;
+                descriptor.disposition = disposition == MACH_MSG_TYPE_MOVE_RECEIVE ? MACH_MSG_TYPE_MOVE_RECEIVE :
+                    disposition == MACH_MSG_TYPE_MAKE_SEND_ONCE ? MACH_MSG_TYPE_MOVE_SEND_ONCE : MACH_MSG_TYPE_MOVE_SEND;
+                if (descriptor.name) descriptor.name = import(disposition);
                 writeDescriptor(delivered.data(), offset, descriptor);
             } else {
                 auto descriptor = readDescriptor<mach_msg_ool_descriptor_t>(source.data(), offset);
@@ -1271,6 +1387,8 @@ mach_msg_return_t receiveMessage(mach_port_t receiver, mach_msg_header_t *msg, i
     auto &queue = port.messages;
     const auto &bytes = queue.front();
     size_t length = bytes.size();
+    if (length >= sizeof(mach_msg_header_t))
+        traceMessage("receive", readDescriptor<mach_msg_header_t>(bytes.data(), 0), length);
     auto elements=(uint32_t(options)>>24)&15;
     const size_t trailerLength=elements==MACH_RCV_TRAILER_AUDIT ? sizeof(mach_msg_audit_trailer_t) :
                          elements==MACH_RCV_TRAILER_SENDER ? 20 : elements==MACH_RCV_TRAILER_SEQNO ? 12 : sizeof(mach_msg_trailer_t);
@@ -1360,22 +1478,39 @@ int message(mach_msg_header_t *msg, int options, unsigned send_size, unsigned ca
         return MACH_SEND_INVALID_OPTIONS;
     mach_msg_header_t header{};
     std::unique_ptr<OutgoingComplex> prepared;
+    std::vector<uint8_t> normalized;
+    const void *sendData = msg;
+    if (msg && send_size >= sizeof(*msg)) traceMessage("message", *msg, send_size);
+    if (std::getenv("MINE_TRACE_IPC") && (options & MACH_RCV_MSG))
+        std::fprintf(stderr, "mine: ipc receive-begin pid=%d receiver=%#x capacity=%u options=%#x timeout=%u\n",
+                     getpid(), receiver, capacity, options, timeout);
     if (options & MACH_SEND_MSG) {
         if (send_size < sizeof(*msg) || (send_size & 3)) return MACH_SEND_MSG_TOO_SMALL;
         header = *msg;
-        if (header.msgh_bits & MACH_MSGH_BITS_COMPLEX) {
-            if (header.msgh_size != send_size) return MACH_SEND_INVALID_HEADER;
-            try {
+        try {
+            // MIG send routines pass the authoritative byte count separately and
+            // may leave msgh_size uninitialized. Normalize the private wire copy.
+            if (header.msgh_size != send_size) {
+                header.msgh_size = send_size;
+                const auto *bytes = reinterpret_cast<const uint8_t *>(msg);
+                normalized.assign(bytes, bytes + send_size);
+                writeDescriptor(normalized.data(), 0, header);
+                sendData = normalized.data();
+            }
+            if (header.msgh_bits & MACH_MSGH_BITS_COMPLEX) {
                 prepared = std::make_unique<OutgoingComplex>();
                 const auto inlineCapacity = options & MACH_RCV_MSG ? std::max(send_size, capacity) : send_size;
-                if (int error = prepareComplex(*prepared, msg, send_size, inlineCapacity, guest)) return error;
-            } catch (const std::bad_alloc &) { return MACH_SEND_NO_BUFFER; }
-        }
+                if (int error = prepareComplex(*prepared, sendData, send_size, inlineCapacity, guest)) return error;
+            }
+        } catch (const std::bad_alloc &) { return MACH_SEND_NO_BUFFER; }
     }
     std::unique_lock lock(mutex);
     if (options & MACH_SEND_MSG) {
-        if (int error = send_message(lock, header, msg, send_size, options, timeout, prepared.get()))
-            return error;
+        const int sendResult = send_message(lock, header, sendData, send_size, options, timeout, prepared.get());
+        if (std::getenv("MINE_TRACE_IPC"))
+            std::fprintf(stderr, "mine: ipc send-result pid=%d id=%#x result=%#x\n",
+                         getpid(), header.msgh_id, sendResult);
+        if (sendResult) return sendResult;
         if (prepared) {
             // Drop the transport lock before touching sender mappings or
             // acquiring the translator's execution lease. Failed sends keep
@@ -1603,6 +1738,78 @@ kern_return_t ipc_drop_send(mach_port_t name) {
 kern_return_t ipc_copy_send(mach_port_t name) {
     return insert(current_task_port, name, name, MACH_MSG_TYPE_COPY_SEND);
 }
+kern_return_t ipc_task_exception_ports(int replace, task_t task, exception_mask_t mask,
+    mach_port_t newPort, exception_behavior_t behavior, thread_state_flavor_t flavor,
+    exception_mask_array_t masks, mach_msg_type_number_t *count,
+    exception_handler_array_t handlers, exception_behavior_array_t behaviors,
+    exception_flavor_array_t flavors) {
+    if (task != current_task_port) return KERN_INVALID_TASK;
+    constexpr exception_mask_t supported = 0x3ffe; // EXC_BAD_ACCESS through EXC_CORPSE_NOTIFY.
+    if (!mask || (mask & ~supported)) return KERN_INVALID_ARGUMENT;
+    const bool snapshot = count || masks || handlers || behaviors || flavors;
+    if (snapshot && (!count || !masks || !handlers || !behaviors || !flavors))
+        return KERN_INVALID_ARGUMENT;
+    if (replace && newPort && (behavior != static_cast<exception_behavior_t>(EXCEPTION_STATE_IDENTITY | MACH_EXCEPTION_CODES) ||
+                               flavor != x86_EXCEPTION_STATE64))
+        return KERN_NOT_SUPPORTED;
+
+    std::lock_guard lock(mutex);
+    mach_msg_type_number_t oldCount = 0;
+    for (unsigned type = 1; type < taskExceptionPorts.size(); ++type)
+        if ((mask & (1u << type)) && taskExceptionPorts[type].port) ++oldCount;
+    if (snapshot && *count < oldCount) return KERN_INVALID_ARGUMENT;
+
+    // Validate every right and all reference-count increments before changing
+    // the table. A single operation can select the same port for many types.
+    for (unsigned type = 1; type < taskExceptionPorts.size(); ++type) {
+        if (!(mask & (1u << type))) continue;
+        const mach_port_t names[] = {replace ? newPort : MACH_PORT_NULL,
+                                     snapshot ? taskExceptionPorts[type].port : MACH_PORT_NULL};
+        for (mach_port_t name : names) {
+            if (!name) continue;
+            auto found = ports.find(name);
+            if (found == ports.end() || !found->second.send_refs || found->second.send_once)
+                return KERN_INVALID_RIGHT;
+            unsigned additions = 0;
+            for (unsigned other = 1; other < taskExceptionPorts.size(); ++other) {
+                if (!(mask & (1u << other))) continue;
+                if (replace && newPort == name) ++additions;
+                if (snapshot && taskExceptionPorts[other].port == name) ++additions;
+            }
+            if (additions > UINT32_MAX - found->second.inFlightMoves - found->second.send_refs)
+                return KERN_UREFS_OVERFLOW;
+        }
+    }
+
+    unsigned output = 0;
+    for (unsigned type = 1; type < taskExceptionPorts.size(); ++type) {
+        if (!(mask & (1u << type))) continue;
+        auto &entry = taskExceptionPorts[type];
+        if (snapshot && entry.port) {
+            ++ports.at(entry.port).send_refs;
+            masks[output] = 1u << type;
+            handlers[output] = entry.port;
+            behaviors[output] = entry.behavior;
+            flavors[output] = entry.flavor;
+            ++output;
+        }
+        if (replace && newPort) ++ports.at(newPort).send_refs;
+    }
+    if (replace) {
+        for (unsigned type = 1; type < taskExceptionPorts.size(); ++type) {
+            if (!(mask & (1u << type))) continue;
+            auto &entry = taskExceptionPorts[type];
+            if (entry.port) {
+                auto old = ports.find(entry.port);
+                if (old != ports.end())
+                    changeUserRefs(entry.port, old->second, MACH_PORT_RIGHT_SEND, -1);
+            }
+            entry = {newPort, newPort ? behavior : 0, newPort ? flavor : 0};
+        }
+    }
+    if (snapshot) *count = output;
+    return KERN_SUCCESS;
+}
 mach_port_t ipc_reference(const void *domain,std::shared_ptr<void> owner) {
     if(!domain || !owner)return MACH_PORT_NULL;
     std::lock_guard lock(mutex);
@@ -1657,6 +1864,8 @@ uintptr_t ipc_symbol(const std::string &name) {
         return reinterpret_cast<uintptr_t>(&extractRight);
     if (name == "_mine_host_mach_port_destroy")
         return reinterpret_cast<uintptr_t>(&destroy);
+    if (name == "_mine_host_task_exception_ports")
+        return reinterpret_cast<uintptr_t>(&ipc_task_exception_ports);
     return 0;
 }
 } // namespace mine

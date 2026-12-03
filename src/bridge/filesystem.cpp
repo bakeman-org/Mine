@@ -28,6 +28,7 @@
 #include <fcntl.h>
 #include <linux/fs.h>
 #include <linux/magic.h>
+#include <linux/sched.h>
 #include <locale.h>
 #include <memory>
 #include <mutex>
@@ -695,6 +696,26 @@ int host_chdir(const char *path) {
 int host_fchdir(int fd) {
     return checked(::fchdir(fd));
 }
+thread_local bool private_filesystem;
+int detach_thread_filesystem() {
+    // Darwin changes only the calling thread's cwd. Linux provides the same
+    // isolation by detaching this native thread's filesystem attributes.
+    if (!private_filesystem) {
+        if (filesystem_syscall(SYS_unshare, CLONE_FS, 0, 0, 0, 0, 0)) return fail();
+        private_filesystem = true;
+    }
+    return 0;
+}
+int host_pthread_chdir_np(const char *path) {
+    NamespacePath name(path);
+    if (name.error()) return fail(name.error());
+    if (detach_thread_filesystem()) return -1;
+    return checked(static_cast<int>(filesystem_syscall(SYS_chdir, reinterpret_cast<long>(name.get()), 0, 0, 0, 0, 0)));
+}
+int host_pthread_fchdir_np(int fd) {
+    if (detach_thread_filesystem()) return -1;
+    return checked(static_cast<int>(filesystem_syscall(SYS_fchdir, fd, 0, 0, 0, 0, 0)));
+}
 // POSIX shared-memory objects. Linux keeps them as flat names under /dev/shm;
 // guest objects get a fixed prefix so they never collide with host users.
 bool shm_flat_name(const char *name, std::string &flat) {
@@ -808,6 +829,15 @@ int host_fchmodat(int fd, const char *path, unsigned mode, int flags) {
     if (name.error()) return fail(name.error());
     return checked(path ? ::fchmodat(directory_fd(fd), name.get(), mode, flags ? AT_SYMLINK_NOFOLLOW : 0)
                         : ::fchmod(fd, mode));
+}
+int host_fchownat(int fd, const char *path, unsigned uid, unsigned gid, int flags) {
+    if (flags & ~0x20)
+        return fail(EINVAL);
+    NamespacePath name(path, directory_fd(fd), !(flags & 0x20));
+    if (name.error()) return fail(name.error());
+    int follow = flags ? AT_SYMLINK_NOFOLLOW : 0;
+    return checked(path ? ::fchownat(directory_fd(fd), name.get(), uid, gid, follow)
+                        : ::fchown(fd, uid, gid));
 }
 struct FileReferenceDescriptor {
     int value=-1;
@@ -1712,6 +1742,8 @@ ssize_t guest_readlink(const char *path, char *out, size_t capacity) {
 int guest_access(const char *path, int mode) { return host_access(path, mode); }
 int guest_unlinkat(int fd, const char *path, int flags) { return host_unlinkat(fd, path, flags); }
 int guest_chdir(const char *path) { return host_chdir(path); }
+int guest_pthread_chdir_np(const char *path) { return host_pthread_chdir_np(path); }
+int guest_pthread_fchdir_np(int fd) { return host_pthread_fchdir_np(fd); }
 int guest_chown(const char *path, uint32_t uid, uint32_t gid) { return host_chown(path, uid, gid); }
 int guest_mkdirat(int fd, const char *path, unsigned mode) { return host_mkdirat(fd, path, mode); }
 int guest_renameatx(int fromFd, const char *from, int toFd, const char *to, unsigned flags) {
@@ -1795,6 +1827,8 @@ uintptr_t filesystem_symbol(const std::string &name) {
     FILESYSTEM(unlinkat);
     FILESYSTEM(chdir);
     FILESYSTEM(fchdir);
+    FILESYSTEM(pthread_chdir_np);
+    FILESYSTEM(pthread_fchdir_np);
     FILESYSTEM(shm_open);
     FILESYSTEM(shm_unlink);
     FILESYSTEM(chown);
@@ -1811,6 +1845,7 @@ uintptr_t filesystem_symbol(const std::string &name) {
     FILESYSTEM(truncate);
     FILESYSTEM(mkdirat);
     FILESYSTEM(fchmodat);
+    FILESYSTEM(fchownat);
     FILESYSTEM(file_is_alias);
     FILESYSTEM(file_set_birth_time);
     FILESYSTEM(file_set_immutable);

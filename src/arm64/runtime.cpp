@@ -3740,7 +3740,7 @@ Cpu::HostCall Cpu::hostCall(std::string_view name) {
             withLoader(cpu, s, 0, [&] {
                 const auto name = cpu.cString(s.x[1]);
                 return reinterpret_cast<uintptr_t>(active_loader->symbol(reinterpret_cast<void *>(s.x[0]),
-                                                                          name.data(), s.x[2] != 0));
+                                                                          name.data(), s.x[2] != 0, s.x[3]));
             });
         }},
         {"_mine_host_arm64_dlclose", [](Cpu &cpu, State &s) {
@@ -5192,6 +5192,13 @@ Cpu::HostCall Cpu::hostCall(std::string_view name) {
         {"_mine_host_arm64_fchdir", [](Cpu &cpu, State &s) {
             const int fd = int32_t(s.x[0]);
             s.x[0] = withDarwinErrno(cpu, [&] { return ::fchdir(fd); });
+        }},
+        {"_mine_host_arm64_pthread_chdir_np", [](Cpu &cpu, State &s) {
+            auto *path = optionalString(cpu, s.x[0]);
+            s.x[0] = withDarwinErrno(cpu, [&] { return guest_pthread_chdir_np(path); });
+        }},
+        {"_mine_host_arm64_pthread_fchdir_np", [](Cpu &cpu, State &s) {
+            s.x[0] = withDarwinErrno(cpu, [&] { return guest_pthread_fchdir_np(int32_t(s.x[0])); });
         }},
         {"_mine_host_arm64_chdir", [](Cpu &cpu, State &s) {
             auto *path = optionalString(cpu, s.x[0]);
@@ -9335,6 +9342,33 @@ Cpu::HostCall Cpu::hostCall(std::string_view name) {
             if (request.beta != 0) cpu.readable(output, sizes[2]);
             cpu.writable(output, sizes[2]);
             mine_host_sgemm(&request);
+        }},
+        {"_mine_host_dgemm", [](Cpu &cpu, State &s) {
+            mine_dgemm_request request{};
+            cpu.read(s.x[0], &request, sizeof(request));
+            uint64_t sizes[3];
+            if (!mine_dgemm_spans(request, sizes) || !sizes[2])
+                return;
+            if (sizes[0]) cpu.readable(reinterpret_cast<uintptr_t>(request.a), sizes[0]);
+            if (sizes[1]) cpu.readable(reinterpret_cast<uintptr_t>(request.b), sizes[1]);
+            auto output = reinterpret_cast<uintptr_t>(request.c);
+            if (request.beta != 0) cpu.readable(output, sizes[2]);
+            cpu.writable(output, sizes[2]);
+            mine_host_dgemm(&request);
+        }},
+        {"_mine_host_complex_gemm", [](Cpu &cpu, State &s) {
+            mine_complex_gemm_request request{};
+            cpu.read(s.x[0], &request, sizeof(request));
+            uint64_t sizes[3];
+            if (!mine_complex_gemm_spans(request, sizes) || !sizes[2])
+                return;
+            if (sizes[0]) cpu.readable(reinterpret_cast<uintptr_t>(request.a), sizes[0]);
+            if (sizes[1]) cpu.readable(reinterpret_cast<uintptr_t>(request.b), sizes[1]);
+            auto output = reinterpret_cast<uintptr_t>(request.c);
+            if (request.beta[0] != 0 || request.beta[1] != 0)
+                cpu.readable(output, sizes[2]);
+            cpu.writable(output, sizes[2]);
+            mine_host_complex_gemm(&request);
         }},
 #include "avfoundation.inc"
 #include "speech_recognition.inc"

@@ -583,6 +583,14 @@ static NSString *imageKey(PHAsset *asset, CGSize target, PHImageContentMode mode
         (long long)s->st_mtimespec.tv_nsec,target.width,target.height,(long)mode];
 }
 
+@implementation PHAssetCreationRequest
++ (instancetype)creationRequestForAsset { return [[[self alloc] init] autorelease]; }
+- (PHAsset *)placeholderForCreatedAsset { return nil; }
+- (void)addResourceWithType:(PHAssetResourceType)type data:(NSData *)data options:(id)options {
+    (void)type; (void)data; (void)options;
+}
+@end
+
 @implementation PHImageManager
 + (instancetype)defaultManager {
     static PHImageManager *manager; static dispatch_once_t once;

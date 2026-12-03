@@ -135,6 +135,25 @@ int pthread_attr_setstacksize(pthread_attr_t *attr, size_t size) {
     memcpy(attr->opaque, &options, sizeof(options));
     return 0;
 }
+int pthread_attr_setstack(pthread_attr_t *attr, void *addr, size_t size) {
+    struct thread_options options;
+    // Guest threads run on host-allocated stacks, so the explicit address is
+    // not honoured; the requested size still shapes the allocation.
+    (void)addr;
+    if (size < PTHREAD_STACK_MIN || (size & PAGE_MASK) || thread_options(attr, &options))
+        return 22;
+    options.stack_size = size;
+    memcpy(attr->opaque, &options, sizeof(options));
+    return 0;
+}
+int pthread_attr_getstack(const pthread_attr_t *attr, void **addr, size_t *size) {
+    struct thread_options options;
+    if (!addr || !size || thread_options(attr, &options))
+        return 22;
+    *addr = NULL;
+    *size = options.stack_size;
+    return 0;
+}
 int pthread_attr_getstacksize(const pthread_attr_t *attr, size_t *size) {
     struct thread_options options;
     if (!size || thread_options(attr, &options))

@@ -464,6 +464,33 @@ kern_return_t mach_vm_read(vm_map_t task, mach_vm_address_t address, mach_vm_siz
     return KERN_SUCCESS;
 }
 
+kern_return_t proc_regionfilename(int pid, uint64_t address, void *buffer, uint32_t *length) {
+    (void)pid;
+    (void)address;
+    (void)buffer;
+    if (length) *length = 0;
+    return 2; /* KERN_INVALID_ADDRESS: no region file name */
+}
+
+kern_return_t mach_vm_write(vm_map_t task, mach_vm_address_t address, vm_offset_t data, mach_msg_type_number_t size) {
+    if (task != mach_task_self())
+        return KERN_FAILURE;
+    memcpy((void *)(uintptr_t)address, (const void *)(uintptr_t)data, (size_t)size);
+    return KERN_SUCCESS;
+}
+
+kern_return_t mach_vm_read_overwrite(vm_map_t task, mach_vm_address_t address, mach_vm_size_t size,
+                                     mach_vm_address_t data, mach_vm_size_t *outSize) {
+    if (task != mach_task_self())
+        return KERN_FAILURE;
+    if (!outSize)
+        return KERN_INVALID_ARGUMENT;
+    if (size)
+        memcpy((void *)(uintptr_t)data, (const void *)(uintptr_t)address, (size_t)size);
+    *outSize = size;
+    return KERN_SUCCESS;
+}
+
 kern_return_t pid_for_task(mach_port_name_t task, int *pid) {
     if (!pid)
         return KERN_INVALID_ARGUMENT;

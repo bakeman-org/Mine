@@ -75,8 +75,21 @@ OSStatus ReceiveNextEvent(size_t count,const EventTypeSpec *types,double timeout
 }
 
 OSStatus AEProcessEvent(EventRef event) { (void)event; return 0; }
+typedef struct OpaqueEventHandlerCallRef *EventHandlerCallRef;
+#define noErr 0
+OSStatus GetNextEventHandler(EventHandlerRef handler, EventHandlerRef *next) {
+    (void)handler;
+    if (next) *next = NULL;
+    return noErr;
+}
+OSStatus CallNextEventHandler(EventHandlerCallRef chain, EventRef event) {
+    (void)chain; (void)event;
+    return noErr;
+}
+
 void EnableSecureEventInput(void) {}
 void DisableSecureEventInput(void) {}
+Boolean IsSecureEventInputEnabled(void) { return false; }
 OSStatus TSMSetDocumentProperty(void *document,const char *name,uint32_t size,const void *value) {
     (void)document; (void)name; (void)size; (void)value; return 0;
 }

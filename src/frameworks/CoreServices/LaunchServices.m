@@ -36,6 +36,11 @@ static BOOL validExtensionCharacter(UniChar character) {
     return character > ' ' && character != '/' && character != 0x7f && character != 0xa0;
 }
 
+OSStatus LSRegisterURL(CFURLRef url, Boolean update) {
+    (void)url;
+    (void)update;
+    return 0;
+}
 OSStatus LSGetExtensionInfo(UniCharCount length, const UniChar *name, UniCharCount *index) {
     if (!index || (!name && length)) return -50;
     *index = kLSInvalidExtensionIndex;

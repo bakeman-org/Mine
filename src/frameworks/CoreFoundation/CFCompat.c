@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 #include <CoreFoundation/CoreFoundation.h>
+#include <strings.h>
 
 CFStringRef const kCFBundleExecutableKey = CFSTR("CFBundleExecutable");
 
@@ -95,4 +96,37 @@ CFStringRef CFStringConvertEncodingToIANACharSetName(CFStringEncoding encoding)
         case kCFStringEncodingUTF32LE:
         default: return CFSTR("UTF-8");
     }
+}
+
+CFStringEncoding CFStringConvertIANACharSetNameToEncoding(CFStringRef name)
+{
+    char bytes[64];
+    if (!name || !CFStringGetCString(name, bytes, sizeof(bytes), kCFStringEncodingUTF8))
+        return kCFStringEncodingInvalidId;
+    static const struct {
+        const char *name;
+        CFStringEncoding encoding;
+    } encodings[] = {
+        {"macintosh", kCFStringEncodingMacRoman},
+        {"Windows-1252", 0x0500},
+        {"ISO-8859-1", kCFStringEncodingISOLatin1},
+        {"ISO-8859-2", 0x0202},
+        {"US-ASCII", kCFStringEncodingASCII},
+        {"UTF-8", kCFStringEncodingUTF8},
+        {"UTF-16", kCFStringEncodingUTF16},
+        {"UTF-16BE", kCFStringEncodingUTF16BE},
+        {"UTF-16LE", kCFStringEncodingUTF16LE},
+        {"UTF-32", kCFStringEncodingUTF32},
+        {"UTF-32BE", kCFStringEncodingUTF32BE},
+        {"UTF-32LE", kCFStringEncodingUTF32LE},
+        {"ISO-2022-JP", 0x0820},
+        {"EUC-JP", 0x0920},
+        {"EUC-KR", 0x0940},
+        {"Shift_JIS", 0x0a01},
+        {"KOI8-R", 0x0a02},
+        {"Big5", 0x0a03},
+    };
+    for (size_t i = 0; i < sizeof(encodings) / sizeof(encodings[0]); ++i)
+        if (!strcasecmp(bytes, encodings[i].name)) return encodings[i].encoding;
+    return kCFStringEncodingInvalidId;
 }

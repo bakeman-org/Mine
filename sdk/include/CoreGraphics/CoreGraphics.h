@@ -126,6 +126,15 @@ CGEventTimestamp CGEventGetTimestamp(CGEventRef);
 CGEventType CGEventGetType(CGEventRef);
 int64_t CGEventGetIntegerValueField(CGEventRef,CGEventField);
 CGEventRef CGEventCreateFromData(CGEventSourceRef,CFDataRef);
+CGEventSourceRef CGEventSourceCreate(CGEventSourceStateID);
+CGEventFlags CGEventSourceFlagsState(CGEventSourceStateID);
+void CGEventKeyboardSetUnicodeString(CGEventRef,unsigned long,const unsigned short *);
+CGEventRef CGEventCreateMouseEvent(CGEventSourceRef,CGEventType,CGPoint,CGMouseButton);
+void CGEventPost(uint32_t tap,CGEventRef);
+typedef uint64_t CGEventMask;
+void *CGEventTapCreateForPid(int pid,uint32_t tap,uint32_t placement,uint32_t options,
+    CGEventMask mask,void *callback,void *userInfo);
+void CGEventTapEnable(void *tap,bool enable);
 CFTimeInterval CGEventSourceSecondsSinceLastEventType(CGEventSourceRef,CGEventType);
 void CGGetLastMouseDelta(int32_t *deltaX,int32_t *deltaY);
 #include <CoreGraphics/CGAffineTransform.h>

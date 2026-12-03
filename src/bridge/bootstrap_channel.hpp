@@ -27,6 +27,8 @@ using BootstrapInput = void (*)(uint32_t, const void *, size_t, pid_t, uid_t, gi
 int bootstrap_bind(const char *, uint32_t, BootstrapInput, BootstrapRef &);
 int bootstrap_connect(const char *, BootstrapRef &);
 int bootstrap_port_channel(uint32_t, BootstrapInput, BootstrapRef &listener, BootstrapRef &sender);
+int bootstrap_channel_pair(BootstrapRef &reader, BootstrapRef &writer);
+int bootstrap_listen_channel(uint32_t, const BootstrapRef &, BootstrapInput);
 void bootstrap_stop_port_channel(const BootstrapRef &listener);
 BootstrapRef bootstrap_import_channel(BootstrapDescriptor &);
 int bootstrap_channel_fd(const BootstrapRef &);

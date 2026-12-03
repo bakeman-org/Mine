@@ -8,6 +8,8 @@
 
 #define PROGRESS_KEY(name) NSString *const name = @#name
 PROGRESS_KEY(NSProgressKindFile);
+PROGRESS_KEY(NSProgressFileAnimationImageKey);
+PROGRESS_KEY(NSProgressFileAnimationImageOriginalRectKey);
 PROGRESS_KEY(NSProgressEstimatedTimeRemainingKey);
 PROGRESS_KEY(NSProgressThroughputKey);
 PROGRESS_KEY(NSProgressFileOperationKindKey);

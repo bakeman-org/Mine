@@ -46,8 +46,10 @@ enum { NSGestureRecognizerStatePossible, NSGestureRecognizerStateBegan, NSGestur
 - (void)otherMouseUp:(NSEvent *)event;
 - (void)otherMouseDragged:(NSEvent *)event;
 @end
-@interface NSClickGestureRecognizer : NSGestureRecognizer
-@property(nonatomic) NSUInteger buttonMask;
+@interface NSMagnificationGestureRecognizer : NSGestureRecognizer
+@property(nonatomic) CGFloat magnification;
+@end
+@interface NSClickGestureRecognizer : NSGestureRecognizer@property(nonatomic) NSUInteger buttonMask;
 @property(nonatomic) NSInteger numberOfClicksRequired, numberOfTouchesRequired;
 @end
 @interface NSPanGestureRecognizer : NSGestureRecognizer

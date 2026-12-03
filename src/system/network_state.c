@@ -137,6 +137,8 @@ int mine_select_extended(int count,fd_set *readers,fd_set *writers,fd_set *excep
 int mine_select_legacy(int,fd_set *,fd_set *,fd_set *,struct timeval *) __asm("_select");
 int mine_select_legacy(int n,fd_set*r,fd_set*w,fd_set*x,struct timeval*t) {return select(n,r,w,x,t);}
 int setpriority(int which,unsigned int who,int priority) {return mine_host_network_setpriority(which,who,priority);}
+int getpriority(int which, unsigned int who);
+int nice(int increment) { return setpriority(PRIO_PROCESS, 0, getpriority(PRIO_PROCESS, 0) + increment); }
 int getpriority(int which,unsigned int who) {return mine_host_network_getpriority(which,who);}
 int __darwin_check_fd_set_overflow(int fd,const void *pointer,int unlimited) {
     if(fd<0){fputs("mine: FD_SET negative descriptor\n",stderr);return 0;}

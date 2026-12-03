@@ -30,6 +30,7 @@ static mach_msg_return_t receive(mach_port_t port, mach_msg_header_t *message, u
 static int checkSmall(mach_port_t port, int id, uint32_t payload) {
     struct Small message;
     CHECK(!receive(port, &message.header, sizeof(message), 0));
+    CHECK(message.header.msgh_size == sizeof(message));
     CHECK(message.header.msgh_id == id && message.header.msgh_local_port == port && message.payload == payload);
     return 0;
 }
@@ -124,10 +125,11 @@ static int client(mach_port_t bootstrap, const char *name) {
     request.body.msgh_descriptor_count = 3;
     CHECK(!mach_msg_send(&request.header));
     request.header.msgh_id = 11;
-    CHECK(!mach_msg_send(&request.header));
+    request.header.msgh_size = 0xaaaaaaaa;
+    CHECK(!mach_msg(&request.header, MACH_SEND_MSG, sizeof(request), 0, MACH_PORT_NULL, 0, MACH_PORT_NULL));
     struct Small next = {{MACH_MSGH_BITS(MACH_MSG_TYPE_COPY_SEND, MACH_MSG_TYPE_MAKE_SEND_ONCE),
-                         sizeof(next), service, reply, 0, 12}, 999};
-    CHECK(!mach_msg_send(&next.header));
+                         0xaaaaaaaa, service, reply, 0, 12}, 999};
+    CHECK(!mach_msg(&next.header, MACH_SEND_MSG, sizeof(next), 0, MACH_PORT_NULL, 0, MACH_PORT_NULL));
 
     CHECK(!checkSmall(inbox, 20, 1));
     CHECK(!checkSmall(inbox, 21, 2));

@@ -40,6 +40,14 @@ int main(void){@autoreleasepool{
     result=(void *)1;CHECK(SecItemCopyMatching(NULL,&result)==errSecParam && !result);
     result=(void *)1;CHECK(SecItemCopyMatching(CFSTR("not a query"),&result)==errSecParam && !result);
     CHECK(SecItemCopyMatching((CFDictionaryRef)query,NULL)==errSecUnimplemented);
+    CFDictionaryRef right=(void *)1;
+    CHECK(AuthorizationRightGet("com.mine.absent-right",&right)==errAuthorizationDenied && !right);
+    right=(void *)1;
+    CHECK(AuthorizationRightGet(NULL,&right)==errAuthorizationInvalidPointer && !right);
+    CHECK(AuthorizationRightGet("com.mine.absent-right",NULL)==errAuthorizationDenied);
+    CHECK(AuthorizationRightSet(NULL,NULL,CFSTR("authenticate-admin"),NULL,NULL,NULL)==errAuthorizationInvalidPointer);
+    CHECK(AuthorizationRightSet(NULL,"com.mine.absent-right",NULL,NULL,NULL,NULL)==errAuthorizationInvalidPointer);
+    CHECK(AuthorizationRightSet(NULL,"com.mine.absent-right",CFSTR("authenticate-admin"),NULL,NULL,NULL)==errAuthorizationDenied);
     CHECK(CFEqual(kSecAttrAccessGroup,CFSTR("agrp")) && CFEqual(kSecReturnAttributes,CFSTR("r_Attributes")));
     printf("Security public key values: checks=%u failed=%u; keychain unavailable as required\n",checks,failed);
     return failed?1:0;

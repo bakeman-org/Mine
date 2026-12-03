@@ -111,7 +111,12 @@ io_service_t IOServiceGetMatchingService(mach_port_t port,CFDictionaryRef match)
     io_service_t result=IOIteratorNext(iterator);IOObjectRelease(iterator);return result;
 }
 io_object_t IOIteratorNext(io_iterator_t iterator) { return mine_iokit_next(iterator); }
-boolean_t IOIteratorIsValid(io_iterator_t iterator) {
+/* Mine has no in-flight driver I/O queue, so the system is always quiet. */
+kern_return_t IOKitWaitQuiet(mach_port_t port, mach_timespec_t *waitTime) {
+    (void)port;
+    if (waitTime) *waitTime = (mach_timespec_t){0, 0};
+    return KERN_SUCCESS;
+}boolean_t IOIteratorIsValid(io_iterator_t iterator) {
     struct mine_iokit_info info;
     return !mine_iokit_info(iterator,&info) && (info.flags&MINE_IOKIT_ITERATOR);
 }
@@ -121,6 +126,17 @@ kern_return_t IOObjectRetain(io_object_t object) {
 kern_return_t IOObjectRelease(io_object_t object) { return mach_port_deallocate(mach_task_self(),object); }
 kern_return_t IORegistryEntryGetParentEntry(io_registry_entry_t entry, const io_name_t plane, io_registry_entry_t *parent) {
     return mine_iokit_parent(entry, plane, parent);
+}
+/* The Mine registry exposes only the upward links it synthesizes. */
+kern_return_t IORegistryEntryGetChildEntry(io_registry_entry_t entry, const io_name_t plane, io_registry_entry_t *child) {
+    (void)entry; (void)plane;
+    if (!child) return kIOReturnBadArgument;
+    *child = IO_OBJECT_NULL;
+    return kIOReturnNoDevice;
+}
+kern_return_t IOServiceAuthorize(io_service_t service, uint32_t options) {
+    (void)service; (void)options;
+    return kIOReturnSuccess;
 }
 boolean_t IOObjectConformsTo(io_object_t object,const char *name) { return mine_iokit_conforms(object,name); }
 kern_return_t IOObjectGetClass(io_object_t object,io_name_t name) {
@@ -334,5 +350,9 @@ kern_return_t IOServiceOpen(io_service_t service,task_t task,uint32_t type,io_co
     // The catalog exposes real devices; kernel-family user clients are separate
     // protocols and are not emulated by this query implementation.
     return kIOReturnUnsupported;
+}
+mach_port_t IORegistryGetRootEntry(mach_port_t port) {
+    (void)port;
+    return MACH_PORT_NULL;
 }
 kern_return_t IOServiceClose(io_connect_t connection) { return IOObjectRelease(connection); }

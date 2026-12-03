@@ -25,6 +25,7 @@ typedef volatile struct {
 extern "C" {
 #endif
 int32_t OSAtomicAdd32Barrier(int32_t, volatile int32_t *);
+int64_t OSAtomicAdd64Barrier(int64_t, volatile int64_t *);
 bool OSAtomicCompareAndSwap32Barrier(int32_t, int32_t, volatile int32_t *);
 bool OSAtomicCompareAndSwapIntBarrier(int, int, volatile int *);
 int32_t OSAtomicIncrement32Barrier(volatile int32_t *);

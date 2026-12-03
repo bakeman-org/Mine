@@ -14,6 +14,8 @@
 
 const SecKeyAlgorithm kSecKeyAlgorithmRSAEncryptionPKCS1=CFSTR("algid:encrypt:RSA:PKCS1");
 const SecKeyAlgorithm kSecKeyAlgorithmRSASignatureDigestPKCS1v15SHA256=CFSTR("algid:sign:RSA:digest-PKCS1v15:SHA256");
+const SecKeyAlgorithm kSecKeyAlgorithmRSASignatureMessagePKCS1v15SHA1=CFSTR("algid:sign:RSA:message-PKCS1v15:SHA1");
+const SecKeyAlgorithm kSecKeyAlgorithmRSASignatureMessagePKCS1v15SHA256=CFSTR("algid:sign:RSA:message-PKCS1v15:SHA256");
 
 @interface MineSecKey : NSObject {
 @public

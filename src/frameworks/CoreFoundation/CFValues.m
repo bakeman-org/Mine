@@ -439,6 +439,12 @@ Boolean CFPreferencesSynchronize(CFStringRef app,CFStringRef user,CFStringRef ho
 CFPropertyListRef CFPreferencesCopyAppValue(CFStringRef key,CFStringRef app) {
     @autoreleasepool { return [(id)key isKindOfClass:NSString.class] ? (CFPropertyListRef)[preferences(app) mineCopyAppValueForKey:(NSString *)key] : NULL; }
 }
+Boolean CFPreferencesAppValueIsForced(CFStringRef key,CFStringRef applicationID) {
+    /* Mine has no managed-preference enforcement layer, so no key is forced. */
+    (void)key;
+    (void)applicationID;
+    return false;
+}
 void CFPreferencesSetAppValue(CFStringRef key,CFPropertyListRef value,CFStringRef app) {
     CFPreferencesSetValue(key,value,app,kCFPreferencesCurrentUser,kCFPreferencesAnyHost);
 }
@@ -1082,6 +1088,9 @@ CFDictionaryRef CFBundleCopyInfoDictionaryForURL(CFURLRef url) {
     NSBundle *bundle = [NSBundle bundleWithURL:(NSURL *)url];
     NSDictionary *info = bundle.infoDictionary;
     return info ? (CFDictionaryRef)[info copy] : NULL;
+}
+CFDictionaryRef CFBundleCopyInfoDictionaryInDirectory(CFURLRef url) {
+    return CFBundleCopyInfoDictionaryForURL(url);
 }
 static Boolean mineBundlePackageInfo(NSDictionary *info, uint32_t *type, uint32_t *creator) {
     uint32_t packageType = 0, packageCreator = 0;

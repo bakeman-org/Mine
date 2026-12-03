@@ -508,8 +508,11 @@ void commit_interval(Regions::iterator first, Regions::iterator last, Regions &r
 kern_return_t protect_impl(uintptr_t address, uintptr_t size, vm_prot_t protection,
                            bool set_maximum, int image_maximum = -1) {
     uintptr_t start, end;
-    if ((protection & ~VM_PROT_ALL) || size > UINTPTR_MAX - address)
+    if ((protection & ~(VM_PROT_ALL | VM_PROT_COPY)) || size > UINTPTR_MAX - address)
         return KERN_INVALID_ARGUMENT;
+    // COPY requests copy-on-write before a private image rebinding. Native
+    // mappings already provide COW; it is not an mprotect permission bit.
+    protection &= VM_PROT_ALL;
     if (!size)
         return KERN_SUCCESS;
     if (!interval(address, size, start, end))
@@ -1241,9 +1244,13 @@ kern_return_t protect_image_vm(vm_address_t address, vm_size_t size, vm_prot_t c
 }
 kern_return_t protect_guest_vm(task_t task, vm_address_t address, vm_size_t size, boolean_t maximum,
                                vm_prot_t protection) {
-    if (task != current_task_port)
-        return KERN_INVALID_ARGUMENT;
-    return protect_impl(address, size, protection, maximum != 0);
+    kern_return_t result = task != current_task_port
+        ? KERN_INVALID_ARGUMENT
+        : protect_impl(address, size, protection, maximum != 0);
+    if (std::getenv("MINE_TRACE_MMAP"))
+        std::fprintf(stderr, "mine: vm_protect task=%#x expected=%#x address=%#lx size=%#lx maximum=%d protection=%#x result=%d\n",
+                     task, current_task_port, address, size, maximum, protection, result);
+    return result;
 }
 static kern_return_t deallocate_locked(uintptr_t start, uintptr_t end) {
     if (start >= end) return KERN_INVALID_ARGUMENT;

@@ -81,6 +81,7 @@ CFStringRef const kSecAttrKeyTypeRSA=CFSTR("42");
 const CFStringRef kSecPrivateKeyAttrs = CFSTR("private");
 const CFStringRef kSecAttrAccessControl = CFSTR("accc");
 const CFStringRef kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly = CFSTR("cku");
+const CFStringRef kSecAttrAccessibleAfterFirstUnlock = CFSTR("aku");
 const CFStringRef kSecAttrIsPermanent = CFSTR("perm");
 const CFStringRef kSecAttrLabel = CFSTR("labl");
 const CFStringRef kSecAttrTokenIDSecureEnclave = CFSTR("com.apple.setoken");

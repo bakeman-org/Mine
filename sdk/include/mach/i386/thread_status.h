@@ -9,4 +9,10 @@ typedef struct {
 } x86_thread_state64_t;
 #define x86_THREAD_STATE64 4
 #define x86_THREAD_STATE64_COUNT 42
+typedef struct {
+    uint32_t __trapno, __cpu, __err, __pad;
+    uint64_t __faultvaddr;
+} x86_exception_state64_t;
+#define x86_EXCEPTION_STATE64 7
+#define x86_EXCEPTION_STATE64_COUNT 4
 #endif

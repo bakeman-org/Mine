@@ -44,6 +44,14 @@ extension String {
 
 }
 
+extension StringProtocol {
+  // Mine: Apple declares this on StringProtocol; the byte count comes from
+  // the owned NSString implementation so every conforming view agrees.
+  public func lengthOfBytes(using encoding: String.Encoding) -> Int {
+    return (String(self) as NSString).lengthOfBytes(usingEncoding: UInt(encoding.rawValue))
+  }
+}
+
 extension String.Encoding : Hashable {
     public func hash(into hasher: inout Hasher) { hasher.combine(rawValue) }
     public var hashValue : Int {

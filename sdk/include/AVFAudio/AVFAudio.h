@@ -49,6 +49,31 @@ FOUNDATION_EXPORT NSString *const AVLinearPCMBitDepthKey, *const AVLinearPCMIsBi
 @property(nonatomic,readonly) const AudioBufferList *audioBufferList;
 @property(nonatomic,readonly) AudioBufferList *mutableAudioBufferList;
 @end
+@class AVAudioPCMBuffer;
+@interface AVAudioPlayer : NSObject
+- (instancetype)initWithContentsOfURL:(NSURL *)url error:(NSError **)outError;
+- (instancetype)initWithData:(NSData *)data error:(NSError **)outError;
+@property(nonatomic,readonly) NSURL *url;
+@property(nonatomic,readonly,getter=isPlaying) BOOL playing;
+@property(nonatomic) NSTimeInterval currentTime;
+@property(nonatomic,readonly) NSTimeInterval duration;
+@property(nonatomic) float volume;
+- (BOOL)play;
+- (void)pause;
+- (void)stop;
+- (BOOL)prepareToPlay;
+@end
+@interface AVAudioFile : NSObject
+- (instancetype)initForReading:(NSURL *)url error:(NSError **)outError;
+- (instancetype)initForWriting:(NSURL *)url settings:(NSDictionary *)settings error:(NSError **)outError;
+@property(nonatomic,readonly) AVAudioFormat *processingFormat;
+@property(nonatomic) AVAudioFramePosition framePosition;
+@property(nonatomic,readonly) AVAudioFramePosition length;
+@property(nonatomic,readonly) NSURL *url;
+- (BOOL)readIntoBuffer:(AVAudioPCMBuffer *)b error:(NSError **)e;
+- (BOOL)writeFromBuffer:(AVAudioPCMBuffer *)b error:(NSError **)e;
+@end
+
 @interface AVAudioPCMBuffer : AVAudioBuffer
 - (instancetype)initWithPCMFormat:(AVAudioFormat *)format frameCapacity:(AVAudioFrameCount)capacity;
 @property(nonatomic,readonly) AVAudioFrameCount frameCapacity;

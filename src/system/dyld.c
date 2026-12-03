@@ -156,6 +156,10 @@ const void *_dyld_get_shared_cache_range(size_t *length) {
 bool dyld_shared_cache_some_image_overridden(void) {
     return false;
 }
+bool _dyld_shared_cache_contains_path(const char *path) {
+    (void)path;
+    return false;
+}
 const char *_dyld_get_objc_selector(const char *name) {
     (void)name;
     return 0;

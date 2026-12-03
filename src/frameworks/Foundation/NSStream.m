@@ -14,6 +14,14 @@
 NSStreamPropertyKey const NSStreamDataWrittenToMemoryStreamKey =
     @"NSStreamDataWrittenToMemoryStreamKey";
 NSStreamPropertyKey const NSStreamFileCurrentOffsetKey = @"NSStreamFileCurrentOffsetKey";
+NSStreamPropertyKey const NSStreamNetworkServiceType = @"NSStreamNetworkServiceType";
+NSStreamPropertyKey const NSStreamNetworkServiceTypeBackground =
+    @"NSStreamNetworkServiceTypeBackground";
+NSStreamPropertyKey const NSStreamNetworkServiceTypeVideo = @"NSStreamNetworkServiceTypeVideo";
+NSStreamPropertyKey const NSStreamNetworkServiceTypeVoice = @"NSStreamNetworkServiceTypeVoice";
+NSStreamPropertyKey const NSStreamNetworkServiceTypeVoIP = @"NSStreamNetworkServiceTypeVoIP";
+NSStreamPropertyKey const NSStreamNetworkServiceTypeCallSignaling =
+    @"NSStreamNetworkServiceTypeCallSignaling";
 
 @interface MineStreamSchedule : NSObject {
   @public

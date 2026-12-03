@@ -185,6 +185,7 @@ inline LoopAttachment find_loop_attachment(const fs::path &backing) {
 struct ImagePartition {
     std::string path;   // 7z entry name, e.g. "4.hfs"
     uint64_t size = 0;  // decoded partition size in bytes
+    bool apfs = false;  // Apple_APFS marker appears in the comment, not the path
 };
 
 // Partition entries reported by 7z for this image that carry a macOS volume.
@@ -202,9 +203,9 @@ inline std::vector<ImagePartition> image_partitions(const std::string &image) {
         if (path.empty()) return;
         const std::string entry = path + '\n' + block;
         if (entry.find("Apple_HFS") != entry.npos || entry.find("Apple_APFS") != entry.npos) {
-            partitions.push_back({path, size});
-            verbose_event("image", "found " + (entry.find("Apple_APFS") != entry.npos ? std::string("Apple_APFS")
-                                                                                      : std::string("Apple_HFS")) +
+            const bool apfs = entry.find("Apple_APFS") != entry.npos;
+            partitions.push_back({path, size, apfs});
+            verbose_event("image", "found " + std::string(apfs ? "Apple_APFS" : "Apple_HFS") +
                             " partition " + path);
         }
         path.clear();
@@ -379,44 +380,54 @@ inline bool reuse_existing_attachment(const fs::path &cache, const std::string &
 // handed to the kernel filesystem driver through udisks2, matching the guest
 // hdiutil path. Decoded partitions persist in a content-addressed cache so a
 // later launch of the same image skips the multi-second decode.
+// Compressed UDIF partitions are decoded to a plain read-only image, sharing
+// a content-addressed cache so a later launch of the same image skips the
+// multi-second decode.
+inline fs::path decode_partition(const std::string &image, const ImagePartition &part, const fs::path &cache) {
+    if (!part.size) return {};
+    std::string name;
+    for (char c : part.path) name += std::isalnum((unsigned char)c) ? c : '_';
+    struct stat modified;
+    std::string stamp = std::to_string(part.size);
+    if (!::stat(image.c_str(), &modified)) stamp += "-" + std::to_string((long long)modified.st_mtime);
+    const fs::path decoded = cache / "decoded" / (name + "-" + stamp + ".img");
+    std::error_code created;
+    fs::create_directories(cache / "decoded", created);
+    if (fs::is_regular_file(decoded)) {
+        verbose_event("image", "decode cache hit " + decoded.string());
+        return decoded;
+    }
+    std::string pattern = (cache / "decoded/decode.XXXXXX").string();
+    std::vector<char> buffer(pattern.begin(), pattern.end());
+    buffer.push_back('\0');
+    const int temporary = ::mkstemp(buffer.data());
+    if (temporary < 0) return {};
+    verbose_event("image", "decoding partition " + part.path + " (" + std::to_string(part.size) + " bytes)");
+    // Large partitions decode for tens of seconds; keep 7z progress on
+    // the launcher's standard error while the stream fills the image.
+    const bool ok = run_helper("/usr/bin/7z",
+                               {"x", "-so", "-bsp2", "-bso0", "-tDMG", "--", image, part.path},
+                               nullptr, temporary);
+    ::close(temporary);
+    std::error_code renamed;
+    if (!ok) {
+        fs::remove(buffer.data(), renamed);
+        return {};
+    }
+    fs::rename(buffer.data(), decoded, renamed);
+    if (renamed) return {};
+    verbose_event("image", "cached decoded partition " + decoded.string());
+    return decoded;
+}
+
 inline bool mount_hfs_partition(const std::string &image, const ImagePartition &part, ImageEntity &entity,
                                 const fs::path &cache) {
     fs::path backing;
     if (part.size) {
-        std::string name;
-        for (char c : part.path) name += std::isalnum((unsigned char)c) ? c : '_';
-        struct stat modified;
-        std::string stamp = std::to_string(part.size);
-        if (!::stat(image.c_str(), &modified)) stamp += "-" + std::to_string((long long)modified.st_mtime);
-        const fs::path decoded = cache / "decoded" / (name + "-" + stamp + ".img");
-        std::error_code created;
-        fs::create_directories(cache / "decoded", created);
-        if (fs::is_regular_file(decoded)) {
-            verbose_event("image", "decode cache hit " + decoded.string());
-            backing = decoded;
-        } else {
-            std::string pattern = (cache / "decoded/decode.XXXXXX").string();
-            std::vector<char> buffer(pattern.begin(), pattern.end());
-            buffer.push_back('\0');
-            const int temporary = ::mkstemp(buffer.data());
-            if (temporary < 0) return false;
-            verbose_event("image", "decoding partition " + part.path + " (" + std::to_string(part.size) + " bytes)");
-            // Large partitions decode for tens of seconds; keep 7z progress on
-            // the launcher's standard error while the stream fills the image.
-            const bool ok = run_helper("/usr/bin/7z",
-                                       {"x", "-so", "-bsp2", "-bso0", "-tDMG", "--", image, part.path},
-                                       nullptr, temporary);
-            ::close(temporary);
-            std::error_code renamed;
-            if (!ok) {
-                fs::remove(buffer.data(), renamed);
-                return false;
-            }
-            fs::rename(buffer.data(), decoded, renamed);
-            if (renamed) return false;
-            verbose_event("image", "cached decoded partition " + decoded.string());
-            backing = decoded;
-        }
+        const fs::path decoded = decode_partition(image, part, cache);
+        if (decoded.empty())
+            return false;
+        backing = decoded;
     } else
         backing = entity.folder / "volume.img";
     entity.backing = backing;
@@ -446,19 +457,23 @@ inline bool mount_hfs_partition(const std::string &image, const ImagePartition &
     return true;
 }
 
-// APFS volumes are presented in place by the FUSE reader, which addresses
-// ADC/zlib DMG chunks on demand without decoding the whole partition.
-inline bool mount_apfs_partition(const std::string &image, const fs::path &apfs_helper, ImageEntity &entity) {
+// APFS volumes are presented in place by the FUSE reader. Its UDIF decoder
+// only covers ADC/zlib/bzip2/LZFSE chunks, so newer images are first decoded
+// with 7z (sharing the cache with HFS) and handed over as a raw image.
+inline bool mount_apfs_partition(const std::string &image, const ImagePartition &part,
+                                 const fs::path &apfs_helper, ImageEntity &entity,
+                                 const fs::path &cache) {
     const fs::path volume = entity.folder / "volume";
     if (::mkdir(volume.c_str(), 0700) && errno != EEXIST) return false;
+    const fs::path backing = decode_partition(image, part, cache);
+    if (backing.empty()) return false;
+    entity.backing = backing;
     if (!write_plist(entity.folder / "origin.plist",
-                     {{"image-path", image}, {"driver", "apfs-fuse"}}))
+                     {{"image-path", image}, {"backing-path", backing.string()}, {"driver", "apfs-fuse"}}))
         return false;
     // The reader selects its UDIF backend by extension, so callers may cache
     // a valid disk image under an arbitrary temporary name.
-    const fs::path source = entity.folder / "source.dmg";
-    if (::symlink(image.c_str(), source.c_str())) return false;
-    if (!run_helper(apfs_helper.string(), {source.string(), volume.string()}, nullptr)) return false;
+    if (!run_helper(apfs_helper.string(), {backing.string(), volume.string()}, nullptr)) return false;
     return directly_mounted(volume);
 }
 
@@ -505,12 +520,12 @@ inline fs::path resolve_disk_image(const fs::path &input, const fs::path &apfs_h
     };
     for (const auto &part : image_partitions(image)) {
         ImageEntity entity;
-        entity.kind = part.path.find("Apple_APFS") != part.path.npos ? "Apple_APFS" : "Apple_HFS";
+        entity.kind = part.apfs ? "Apple_APFS" : "Apple_HFS";
         entity.image = image;
         entity.folder = make_mount_folder(cache);
         bool ok = false;
         if (entity.kind == "Apple_APFS") {
-            ok = mount_apfs_partition(image, apfs_helper, entity);
+            ok = mount_apfs_partition(image, part, apfs_helper, entity, cache);
             if (ok) entity.mount = entity.folder / "volume/root";
         } else
             ok = mount_hfs_partition(image, part, entity, cache);
