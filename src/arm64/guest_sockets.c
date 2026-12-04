@@ -9,6 +9,8 @@
 #include <stdlib.h>
 #include <sys/socket.h>
 #include <sys/uio.h>
+#include <unistd.h>
+#include <fcntl.h>
 _Static_assert(sizeof(struct addrinfo)==48&&offsetof(struct addrinfo,ai_addr)==32,"Darwin addrinfo pointers");
 _Static_assert(sizeof(struct sockaddr_storage)==128&&sizeof(socklen_t)==4,"Darwin socket address ABI");
 _Static_assert(sizeof(struct iovec)==16 && offsetof(struct iovec,iov_len)==8, "Darwin LP64 iovec");
@@ -44,6 +46,42 @@ extern int mine_host_arm64_inet_pton(int,const char *,void *);
 extern const char *mine_host_arm64_inet_ntop(int,const void *,char *,socklen_t);
 
 int socket(int f,int t,int p){return mine_host_arm64_socket(f,t,p);}
+
+/* macOS sendfile(fd, socket, offset, &len, hdtr, flags): copies *len file
+ * bytes starting at offset to the socket, updating *len with the count sent.
+ * The header/trailer iovec layout matches the x86_64 bridge. */
+struct MineSfHdtr { struct iovec *headers; int header_count;
+                    struct iovec *trailers; int trailer_count; };
+int sendfile(int fd,int s,off_t offset,off_t *len,struct MineSfHdtr *hdtr,int flags) {
+    (void)flags;
+    if (!len) { errno=EINVAL; return -1; }
+    off_t remaining=*len,sent=0;
+    char buffer[65536];
+    if (hdtr && hdtr->header_count) {
+        ssize_t wrote=writev(s,hdtr->headers,hdtr->header_count);
+        if (wrote<0) return -1;
+    }
+    if (lseek(fd,offset,SEEK_SET)<0) return -1;
+    while (remaining>0) {
+        size_t chunk=remaining<(off_t)sizeof(buffer)?(size_t)remaining:sizeof(buffer);
+        ssize_t got=read(fd,buffer,chunk);
+        if (got<0) { if (sent && errno==EINTR) break; return -1; }
+        if (!got) break;
+        ssize_t put=0;
+        while (put<got) {
+            ssize_t wrote=write(s,buffer+put,(size_t)(got-put));
+            if (wrote<0) { if (sent && errno==EINTR) break; return -1; }
+            put+=wrote; sent+=wrote;
+        }
+        if (put<got) break;
+        remaining-=got;
+    }
+    if (hdtr && hdtr->trailer_count) {
+        if (writev(s,hdtr->trailers,hdtr->trailer_count)<0) return -1;
+    }
+    *len=sent;
+    return 0;
+}
 int poll(struct pollfd *fds,nfds_t count,int timeout) {
     pthread_testcancel();
     int result=mine_host_arm64_poll(fds,count,timeout);

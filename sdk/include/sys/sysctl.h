@@ -9,6 +9,13 @@
 #define HW_NCPU 3
 #define HW_CPU_FREQ 15
 #define HW_MEMSIZE 24
+#define HW_PAGESIZE 7
+#define HW_CACHELINE 16
+#define HW_L1ICACHESIZE 17
+#define HW_L1DCACHESIZE 18
+#define HW_L2CACHESIZE 20
+#define HW_L3CACHESIZE 22
+#define HW_CPUFAMILY 14
 #define KERN_PROC 14
 #define KERN_PROC_PID 1
 #define KERN_OSTYPE 1

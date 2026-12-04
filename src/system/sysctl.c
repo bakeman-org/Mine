@@ -74,7 +74,14 @@ static const struct {const char *name;int key;} hardware_names[]={
         {"hw.ncpu",MINE_HARDWARE_NCPU},
         {"hw.model",MINE_HARDWARE_MODEL},
         {"hw.cpufrequency",MINE_HARDWARE_CPU_FREQUENCY},
-        {"hw.memsize",MINE_SYSCTL_MEMORY_SIZE}
+        {"hw.memsize",MINE_SYSCTL_MEMORY_SIZE},
+        {"hw.pagesize",MINE_HARDWARE_PAGE_SIZE},
+        {"hw.cachelinesize",MINE_HARDWARE_CACHELINE},
+        {"hw.l1icachesize",MINE_HARDWARE_L1ICACHESIZE},
+        {"hw.l1dcachesize",MINE_HARDWARE_L1DCACHESIZE},
+        {"hw.l2cachesize",MINE_HARDWARE_L2CACHESIZE},
+        {"hw.l3cachesize",MINE_HARDWARE_L3CACHESIZE},
+        {"hw.cpufamily",MINE_HARDWARE_CPUFAMILY}
     };
 
 __attribute__((visibility("hidden"))) int mine_legacy_sysctlbyname(const char *name,void *out,size_t *length,void *update,size_t n) {
@@ -96,6 +103,13 @@ __attribute__((visibility("hidden"))) int mine_legacy_sysctl(int *mib, unsigned 
         case HW_NCPU:key=MINE_HARDWARE_NCPU;break;
         case HW_CPU_FREQ:key=MINE_HARDWARE_CPU_FREQUENCY;legacy_frequency=1;break;
         case HW_MEMSIZE:key=MINE_SYSCTL_MEMORY_SIZE;break;
+        case HW_PAGESIZE:key=MINE_HARDWARE_PAGE_SIZE;break;
+        case HW_CACHELINE:key=MINE_HARDWARE_CACHELINE;break;
+        case HW_L1ICACHESIZE:key=MINE_HARDWARE_L1ICACHESIZE;break;
+        case HW_L1DCACHESIZE:key=MINE_HARDWARE_L1DCACHESIZE;break;
+        case HW_L2CACHESIZE:key=MINE_HARDWARE_L2CACHESIZE;break;
+        case HW_L3CACHESIZE:key=MINE_HARDWARE_L3CACHESIZE;break;
+        case HW_CPUFAMILY:key=MINE_HARDWARE_CPUFAMILY;break;
         }
         if (!key && count == 2 && mib[1] >= hardware_auto_base) {
             for (size_t i = 0; i < sizeof(hardware_names)/sizeof(*hardware_names); ++i)

@@ -22,11 +22,13 @@ static BOOL systemAllocator(CFAllocatorRef a) {
     NSArray *keys, *patterns;
     NSDictionary *registrationSnapshot;
     NSUInteger generation;
+    void *queueSource;
 }
 @end
 @implementation MineSCDynamicStore
 - (instancetype)init {if((self=[super init]))lock=[NSRecursiveLock new];return self;}
 - (void)dealloc {
+    if(queueSource){[(id)queueSource invalidate];[(id)queueSource release];}
     if(context.release && context.info)context.release(context.info);
     [name release];[lock release];[keys release];[patterns release];[registrationSnapshot release];[super dealloc];
 }
@@ -288,6 +290,57 @@ CFRunLoopSourceRef SCDynamicStoreCreateRunLoopSource(CFAllocatorRef a,SCDynamicS
     CFRunLoopSourceContext c={0,s,retainInfo,releaseInfo,NULL,NULL,NULL,scheduleSource,cancelSource,performSource};
     CFRunLoopSourceRef result=CFRunLoopSourceCreate(a,order,&c);s->source=result;[s release];
     storeError=result?kSCStatusOK:kSCStatusFailed;return result;
+}
+/* Dispatch-queue delivery variant of the run-loop source above. */
+@interface MineSCQueueSource : NSObject {
+@public MineSCDynamicStore *store;dispatch_queue_t queue;dispatch_source_t timer;
+    NSDictionary *previous;NSUInteger generation;BOOL valid;
+}
+- (void)tick;
+- (void)invalidate;
+@end
+@implementation MineSCQueueSource
+- (void)invalidate {
+    if(!valid)return;valid=NO;
+    if(timer){dispatch_source_cancel(timer);dispatch_release(timer);timer=NULL;}
+    if(queue){dispatch_release(queue);queue=NULL;}
+    [store release];store=nil;
+}
+- (void)dealloc {[self invalidate];[previous release];[super dealloc];}
+- (void)tick {
+    if(!valid||!store)return;
+    @autoreleasepool {
+        int saved=storeError;[store->lock lock];
+        @try {
+            if(generation!=store->generation){generation=store->generation;[previous release];previous=[store->registrationSnapshot copy];}
+            if(!store->keys.count&&!store->patterns.count)return;
+            NSDictionary *allValues=snapshot(store->keys,store->patterns);if(!allValues)return;
+            NSDictionary *now=selectedSnapshot(store,allValues);
+            NSMutableSet *all=[NSMutableSet setWithArray:[previous allKeys]];[all addObjectsFromArray:[now allKeys]];
+            NSMutableArray *changed=[NSMutableArray array];
+            for(NSString *key in all)if(![previous[key]isEqual:now[key]])[changed addObject:key];
+            [previous release];previous=[now copy];
+            if(changed.count&&store->callback)
+                store->callback((SCDynamicStoreRef)store,(CFArrayRef)changed,store->context.info);
+        } @finally {[store->lock unlock];storeError=saved;}
+    }
+}
+@end
+Boolean SCDynamicStoreSetDispatchQueue(SCDynamicStoreRef ref,dispatch_queue_t queue) {
+    if(![(id)ref isKindOfClass:MineSCDynamicStore.class]){storeError=kSCStatusInvalidArgument;return 0;}
+    MineSCDynamicStore *s=(id)ref;
+    if(s->queueSource){[(id)s->queueSource invalidate];[(id)s->queueSource release];s->queueSource=NULL;}
+    if(queue) {
+        MineSCQueueSource *src=[MineSCQueueSource new];
+        src->store=[s retain];src->queue=queue;dispatch_retain(queue);src->valid=YES;
+        src->timer=dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER,0,0,queue);
+        if(!src->timer){[src invalidate];[src release];storeError=kSCStatusFailed;return 0;}
+        dispatch_source_set_timer(src->timer,dispatch_time(DISPATCH_TIME_NOW,1000000000ull),1000000000ull,100000000ull);
+        dispatch_source_set_event_handler(src->timer,^{[src tick];});
+        dispatch_resume(src->timer);
+        s->queueSource=src;
+    }
+    storeError=kSCStatusOK;return 1;
 }
 CFTypeRef SCDynamicStoreCopyValue(SCDynamicStoreRef session,CFStringRef key) {
     // A null session is the public one-shot query form.

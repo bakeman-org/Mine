@@ -827,6 +827,7 @@ static NSURL *archiveURL(NSURL *url) {
             *objects = out;
         return YES;
     } @catch (NSException *e) {
+        if (getenv("MINE_TRACE_NIB")) fprintf(stderr, "mine: nib exception %s: %s\n", e.name.UTF8String ?: "", e.reason.UTF8String ?: "");
         return NO;
     }
 }

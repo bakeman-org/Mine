@@ -425,6 +425,7 @@ int host_hardware_value(int32_t key,void *output,size_t *length) {
     int32_t integer=0;
     uint64_t frequency=0;
     int64_t boot_seconds=0;
+    uint32_t cache_size=0;
     std::string model;
     const void *value=&integer;
     size_t bytes=sizeof(integer);
@@ -596,6 +597,69 @@ int host_hardware_value(int32_t key,void *output,size_t *length) {
         double boot=static_cast<double>(now)-uptime;
         boot_seconds=static_cast<int64_t>(boot);
         value=&boot_seconds;bytes=sizeof(boot_seconds);break;
+    }
+    case MINE_HARDWARE_PAGE_SIZE: {
+        // The host virtual memory page size; every Linux host in scope
+        // reports it through sysconf, exactly like the CPU counts above.
+        errno=0;long page=::sysconf(_SC_PAGESIZE);
+        if(page<1)return darwin_errno(errno ? errno : EIO);
+        if(page>std::numeric_limits<int32_t>::max())return darwin_errno(EOVERFLOW);
+        integer=(int32_t)page;break;
+    }
+    case MINE_HARDWARE_CPUFAMILY: {
+        // CPUID leaf 0: EAX major<<4 | minor. Darwin's hw.cpufamily keeps
+        // the family, the model is in hw.cpusubtype's low bits; the value a
+        // guest sees must be the host fact, not a fixed Apple family.
+#if defined(__i386__) || defined(__x86_64__)
+        unsigned a0,b0,c0,d0;
+        integer=__get_cpuid(0,&a0,&b0,&c0,&d0) ? static_cast<int32_t>(a0) : 0;
+#else
+        return darwin_errno(ENOENT);
+#endif
+        break;
+    }
+    case MINE_HARDWARE_CACHELINE:
+    case MINE_HARDWARE_L1ICACHESIZE:
+    case MINE_HARDWARE_L1DCACHESIZE:
+    case MINE_HARDWARE_L2CACHESIZE:
+    case MINE_HARDWARE_L3CACHESIZE: {
+        // Darwin's cache sysctls report per-core bytes; Linux publishes the
+        // same facts under the host cpu0 cache topology.
+        std::string cache_root="/sys/devices/system/cpu/cpu0/cache/index";
+        auto cache_value=[&](unsigned level,const char *type)->uint32_t {
+            uint32_t value=0;
+            for(int index=0;index<32;index++) {
+                std::string base=cache_root+std::to_string(index);
+                std::string level_path=base+"/level",type_path=base+"/type",size_path=base+"/size";
+                std::ifstream level_file(level_path);std::string level_line;
+                if(!std::getline(level_file,level_line))continue;
+                std::string level_number=level_line.substr(0,level_line.find_first_not_of("0123456789"));
+                std::ifstream type_file(type_path);std::string type_line;
+                std::getline(type_file,type_line);
+                if(level_number!=std::to_string(level))continue;
+                if(type && type_line.rfind(type,0)!=0)continue;
+                std::ifstream size_file(size_path);std::string size_line;
+                if(!std::getline(size_file,size_line))continue;
+                size_t position=size_line.find_first_not_of("0123456789");
+                unsigned long long factor=size_line.compare(position,1,"K")==0 ? 1024 :
+                                      size_line.compare(position,1,"M")==0 ? 1024*1024 : 1;
+                errno=0;char *end=nullptr;
+                unsigned long long digits=strtoll(size_line.c_str(),&end,10);
+                value=digits ? (uint32_t)(digits*factor) : 0;
+                break;
+            }
+            return value;
+        };
+        if(key==MINE_HARDWARE_CACHELINE) {
+            std::ifstream file(cache_root+"0/coherency_line_size");
+            unsigned int line=0;
+            if(!(file>>line)||!line)return darwin_errno(ENOENT);
+            integer=static_cast<int32_t>(line);break;
+        }
+        cache_size=cache_value(key==MINE_HARDWARE_L1ICACHESIZE ? 1u : key==MINE_HARDWARE_L1DCACHESIZE ? 1u : key==MINE_HARDWARE_L2CACHESIZE ? 2u : 3u,
+                                        key==MINE_HARDWARE_L1ICACHESIZE ? "Instruction" : key==MINE_HARDWARE_L1DCACHESIZE ? "Data" : nullptr);
+        if(!cache_size)return darwin_errno(ENOENT);
+        value=&cache_size;bytes=sizeof(cache_size);break;
     }
     case MINE_HARDWARE_CPU_FREQUENCY:
         // Prefer nominal/base frequency over a dynamic operating frequency.

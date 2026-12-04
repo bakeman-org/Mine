@@ -204,6 +204,7 @@ def main():
         args.root / "src/system/arc4random.c",
         args.root / "src/system/catalog.c",
         args.root / "src/system/clocks.c",
+        args.root / "src/system/alarm.c",
         args.root / "src/system/common_digest.c",
         args.root / "src/system/common_sha.c",
         args.root / "src/system/commoncrypto.c",

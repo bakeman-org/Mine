@@ -300,6 +300,15 @@ int openSource(Source &source, bool checkedMachBuffer) {
         source.event.flags |= EV_ONESHOT | EV_CLEAR;
         source.fd = int(mine_native_bridge_syscall(SYS_pidfd_open, int(event.ident), 0, 0, 0, 0, 0));
         break;
+    case EVFILT_USER:
+        source.fd = ::eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
+        if (source.fd < 0) return errno;
+        source.interest = EPOLLIN;
+        if (event.fflags & NOTE_TRIGGER) {
+            uint64_t one = 1;
+            while (::write(source.fd, &one, sizeof(one)) < 0 && errno == EINTR) {}
+        }
+        break;
     default:
         return ENOTSUP;
     }
@@ -322,6 +331,15 @@ int setEnabled(Queue &queue, Source &source, bool enabled) {
 int changeSource(Queue &queue, const kevent64_s &event, std::unique_ptr<Source> incoming) {
     Key key{event.ident, event.filter};
     auto current = queue.sources.find(key);
+    if (event.filter == EVFILT_USER &&
+        !(event.flags & (EV_ADD | EV_DELETE | EV_ENABLE | EV_DISABLE))) {
+        if (current == queue.sources.end()) return ENOENT;
+        if (event.fflags & NOTE_TRIGGER) {
+            uint64_t one = 1;
+            while (::write(current->second->fd, &one, sizeof(one)) < 0 && errno == EINTR) {}
+        }
+        return 0;
+    }
     if (event.flags & EV_DELETE) {
         if (current == queue.sources.end()) return ENOENT;
         removeSource(queue, *current->second);
@@ -404,6 +422,16 @@ bool deliver(Queue &queue, Source &source, uint32_t ready, kevent64_s &event, bo
         event.data = 0;
         eof = true;
         break;
+    case EVFILT_USER: {
+        if (event.flags & EV_CLEAR) {
+            uint64_t count;
+            ssize_t got;
+            do { got = ::read(source.fd, &count, sizeof(count)); } while (got < 0 && errno == EINTR);
+        }
+        event.data = 0;
+        event.fflags = 0;
+        break;
+    }
     case EVFILT_READ: {
         int count = 0;
         if (::ioctl(source.fd, FIONREAD, &count)) count = 0;

@@ -36,6 +36,11 @@ typedef enum CWChannelBand : NSInteger {
 
 @interface CWInterface : NSObject
 @property(readonly, copy) NSString *interfaceName;
+/* The host bridge does not yet expose the associated network name or BSSID.
+ * Return nil rather than raising for guests that query these opportunistically. */
+@property(readonly, copy) NSString *ssid;
+@property(readonly, copy) NSData *ssidData;
+@property(readonly, copy) NSString *bssid;
 @property(readonly) CWInterfaceMode interfaceMode;
 @property(readonly) CWChannel *wlanChannel;
 @property(readonly) NSInteger rssiValue;

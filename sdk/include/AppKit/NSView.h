@@ -69,6 +69,8 @@ FOUNDATION_EXPORT NSNotificationName const NSViewDidUpdateTrackingAreasNotificat
 @property(readonly) CGFloat firstBaselineOffsetFromTop, lastBaselineOffsetFromBottom;
 @property(nonatomic) NSUserInterfaceLayoutDirection userInterfaceLayoutDirection;
 @property(nonatomic) BOOL wantsLayer;
+@property(nonatomic) BOOL canDrawSubviewsIntoLayer;
+@property(nonatomic) BOOL clipsToBounds;
 @property(nonatomic, retain) CALayer *layer;
 @property(nonatomic) NSViewLayerContentsRedrawPolicy layerContentsRedrawPolicy;
 @property(nonatomic) NSViewLayerContentsPlacement layerContentsPlacement;
@@ -145,6 +147,7 @@ FOUNDATION_EXPORT NSNotificationName const NSViewDidUpdateTrackingAreasNotificat
 - (void)display;
 - (void)displayIfNeeded;
 - (void)drawRect:(NSRect)dirtyRect;
+- (void)getRectsBeingDrawn:(const NSRect **)rects count:(NSInteger *)count;
 @end
 typedef NSString *NSUserInterfaceItemIdentifier;
 @protocol NSUserInterfaceItemIdentification <NSObject>

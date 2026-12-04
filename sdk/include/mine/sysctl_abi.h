@@ -34,7 +34,19 @@ enum mine_hardware_key {
     MINE_HARDWARE_AVX512F=19,
     MINE_HARDWARE_AES=20,
     /* Seconds since the epoch at kernel boot, as a signed 64-bit count. */
-    MINE_HARDWARE_BOOTTIME=21
+    MINE_HARDWARE_BOOTTIME=21,
+    /* Host virtual memory page size (hw.pagesize). */
+    MINE_HARDWARE_PAGE_SIZE=22,
+    /* Hardware cache coherency line size (hw.cachelinesize). */
+    MINE_HARDWARE_CACHELINE=23,
+    /* Level-1 instruction/data and shared level-2/3 cache sizes in bytes,
+     * read from the host CPU topology (hw.l1icachesize and friends). */
+    MINE_HARDWARE_L1ICACHESIZE=24,
+    MINE_HARDWARE_L1DCACHESIZE=25,
+    MINE_HARDWARE_L2CACHESIZE=26,
+    MINE_HARDWARE_L3CACHESIZE=27,
+    /* Host vendor/model CPU family and model (hw.cpufamily). */
+    MINE_HARDWARE_CPUFAMILY=28
 };
 /* The host service returns Darwin errno (0 on success), and always reports the
  * payload's required byte count through length. NULL output queries the size;

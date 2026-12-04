@@ -1423,7 +1423,18 @@ static void *posix_map_impl(void *hint, size_t size, int prot, int flags, int fd
             region.end = hint_addr + rounded;
             // Guest POSIX and Mach allocations can be replaced. Native VMAs
             // and loader-owned images cannot be targets of guest MAP_FIXED.
-            if (!covered(mappings, hint_addr, region.end, false)) return fail(ENOMEM);
+            // Unmapped holes are valid targets too: MAP_FIXED creates a new
+            // mapping there (Rust's stack guard pages rely on this behavior).
+            {
+                auto it = mappings.upper_bound(hint_addr);
+                if (it != mappings.begin()) --it;
+                for (uintptr_t at = hint_addr; at < region.end && it != mappings.end(); ++it) {
+                    if (it->second.end <= at) continue;
+                    if (it->first >= region.end) break;
+                    if (it->second.loader_owned) return fail(ENOMEM);
+                    at = it->second.end;
+                }
+            }
             Regions next = mappings;
             erase_range(next, hint_addr, region.end);
             next.emplace(hint_addr, region);
@@ -1585,6 +1596,37 @@ int sync_translated_posix(void *address,size_t size,int flags) {
         return -1;
     }
     return posix_sync(address,size,flags);
+}
+int advise_translated_posix(void *address, size_t size, int advice) {
+    constexpr uintptr_t mask = 16383;
+    const auto start = reinterpret_cast<uintptr_t>(address);
+    if (!size || (start & mask) || size > UINTPTR_MAX - start) {
+        guest_errno = darwin_errno(EINVAL);
+        return -1;
+    }
+    // Advice does not change the mappings themselves. Validate against the
+    // guest VM registry rather than the host page table (arm64 guests use
+    // 16 KiB logical pages while the host often runs with 4 KiB pages).
+    std::lock_guard lock(mappings_mutex);
+    if (!covered(mappings, start, start + size)) {
+        guest_errno = darwin_errno(ENOMEM);
+        return -1;
+    }
+    return posix_advise(address, size, advice);
+}
+int lock_translated_posix(const void *address, size_t size, int lock) {
+    constexpr uintptr_t mask = 16383;
+    const auto start = reinterpret_cast<uintptr_t>(address);
+    if (!size || (start & mask) || size > UINTPTR_MAX - start) {
+        guest_errno = darwin_errno(EINVAL);
+        return -1;
+    }
+    std::lock_guard lockMappings(mappings_mutex);
+    if (!covered(mappings, start, start + size)) {
+        guest_errno = darwin_errno(ENOMEM);
+        return -1;
+    }
+    return posix_lock(address, size, lock);
 }
 uintptr_t vm_symbol(const std::string &name) {
     if (name == "_mine_host_vm_region_recurse") {

@@ -57,6 +57,45 @@ pid_t waitpid(pid_t pid, int *status, int options) {
     if (result > 0 && status) memcpy(status, &value, sizeof(value));
     return (pid_t)result;
 }
+pid_t wait4(pid_t pid, int *status, int options, struct rusage *usage) {
+    pid_t result = waitpid(pid, status, options);
+    if (result > 0 && usage) getrusage(RUSAGE_CHILDREN, usage);
+    return result;
+}
+int chroot(const char *path) {
+    (void)path;
+    // The runtime keeps a single host root; chroot is never needed by the
+    // command-line tools and cannot be performed unprivileged anyway.
+    errno = ENOSYS;
+    return -1;
+}
+extern int mine_host_arm64_setpgid(pid_t, pid_t);
+extern pid_t mine_host_arm64_setsid(void);
+int setpgid(pid_t pid, pid_t pgid) { return mine_host_arm64_setpgid(pid, pgid); }
+pid_t setsid(void) { return mine_host_arm64_setsid(); }
+pid_t getpgrp(void) { return getpid(); }
+pid_t getsid(pid_t pid) {
+    if (pid && pid != getpid()) { errno = ESRCH; return -1; }
+    return getpid();
+}
+pid_t getpgid(pid_t pid) {
+    if (pid && pid != getpid()) { errno = ESRCH; return -1; }
+    return getpgrp();
+}
+int faccessat(int dirfd, const char *path, int mode, int flags) {
+    (void)dirfd; (void)flags;
+    return access(path, mode);
+}
+ssize_t readlinkat(int dirfd, const char *path, char *buffer, size_t size) {
+    (void)dirfd;
+    return readlink(path, buffer, size);
+}
+int ptrace(int request, pid_t pid, void *address, int data) {
+    (void)pid; (void)address; (void)data;
+    if (request == 0) return 0;
+    errno = ENOTSUP;
+    return -1;
+}
 int mine_task_launch(const char *path, const char *const args[], const char *const env[],
                      const char *cwd, const int32_t io[3], struct mine_task_process *child) {
     return mine_host_arm64_task_launch(path, args, env, cwd, io, child);

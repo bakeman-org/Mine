@@ -101,6 +101,9 @@ enum { kLSRolesNone = 0, kLSRolesViewer = 1, kLSRolesEditor = 2, kLSRolesShell =
 enum { kLSAcceptDefault = 1u << 0, kLSAcceptAllowLoginUI = 1u << 1 };
 OSStatus LSCanURLAcceptURL(CFURLRef appURL, CFURLRef itemURL, LSRolesMask roles,
     uint32_t acceptFlags, Boolean *accepts);
+OSStatus LSGetApplicationForURL(CFURLRef url, LSRolesMask roles, FSRef *appRef, CFURLRef *appURL);
+OSStatus LSCopyApplicationURLsForURL(CFURLRef url, LSRolesMask roles, CFArrayRef *appURLs);
+CFArrayRef LSCopyAllRoleHandlersForContentType(CFStringRef contentType, LSRolesMask roles);
 CFURLRef LSCopyDefaultApplicationURLForURL(CFURLRef url, LSRolesMask roles, CFErrorRef *error);
 CFStringRef LSCopyDefaultHandlerForURLScheme(CFStringRef scheme);
 CFStringRef LSCopyDefaultRoleHandlerForContentType(CFStringRef contentType, LSRolesMask roles);

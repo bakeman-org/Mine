@@ -82,9 +82,25 @@ NSTextTabOptionKey const NSTabColumnTerminatorsAttributeName = @"NSTabColumnTerm
     BOOL _allowsDefaultTighteningForTruncation;
     NSArray *_tabStops;
     CGFloat _defaultTabInterval;
+    CGFloat _minimumLineHeight, _maximumLineHeight, _lineHeightMultiple;
+    CGFloat _lineSpacing, _paragraphSpacing, _paragraphSpacingBefore;
+    CGFloat _firstLineHeadIndent, _headIndent, _tailIndent, _hyphenationFactor;
 }
 @end
+#define MINE_PARAGRAPH_REAL(name, Name) \
+    - (CGFloat)name { return _##name; } \
+    - (void)set##Name:(CGFloat)value { _##name = value; }
 @implementation NSParagraphStyle
+MINE_PARAGRAPH_REAL(minimumLineHeight, MinimumLineHeight)
+MINE_PARAGRAPH_REAL(maximumLineHeight, MaximumLineHeight)
+MINE_PARAGRAPH_REAL(lineHeightMultiple, LineHeightMultiple)
+MINE_PARAGRAPH_REAL(lineSpacing, LineSpacing)
+MINE_PARAGRAPH_REAL(paragraphSpacing, ParagraphSpacing)
+MINE_PARAGRAPH_REAL(paragraphSpacingBefore, ParagraphSpacingBefore)
+MINE_PARAGRAPH_REAL(firstLineHeadIndent, FirstLineHeadIndent)
+MINE_PARAGRAPH_REAL(headIndent, HeadIndent)
+MINE_PARAGRAPH_REAL(tailIndent, TailIndent)
+MINE_PARAGRAPH_REAL(hyphenationFactor, HyphenationFactor)
 + (BOOL)supportsSecureCoding { return YES; }
 - (instancetype)initWithCoder:(NSCoder *)coder {
     if (!coder.allowsKeyedCoding) {

@@ -4,6 +4,8 @@
 @class NSMutableDictionary, NSArray;
 
 @interface NSThread : NSObject
+- (instancetype)initWithTarget:(id)target selector:(SEL)selector object:(id)argument;
+- (void)start;
 + (NSThread *)currentThread;
 + (NSThread *)mainThread;
 @property(readonly, retain) NSMutableDictionary *threadDictionary;

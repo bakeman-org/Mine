@@ -7,6 +7,8 @@
 #include "../system/mach_error.inc"
 
 mach_port_t mach_task_self_ = 0x101;
+#undef mach_task_self
+mach_port_t mach_task_self(void) { return mach_task_self_; }
 extern mach_port_t mine_host_arm64_mach_host_self(void);
 extern kern_return_t mine_host_arm64_host_info(host_t,host_flavor_t,host_info_t,mach_msg_type_number_t *);
 extern kern_return_t mine_host_arm64_host_page_size(host_t, vm_size_t *);
@@ -26,6 +28,12 @@ kern_return_t host_statistics(host_t host, host_flavor_t flavor, host_info_t inf
 kern_return_t host_statistics64(host_t host, host_flavor_t flavor, host_info64_t info,
                                 mach_msg_type_number_t *count) {
     return mine_host_arm64_host_statistics(host, flavor, info, count, 1);
+}
+extern kern_return_t mine_host_arm64_processor_info(host_t, host_flavor_t, natural_t *,
+                                                     processor_info_array_t *, mach_msg_type_number_t *);
+kern_return_t host_processor_info(host_t host, host_flavor_t flavor, natural_t *count,
+                                  processor_info_array_t *info, mach_msg_type_number_t *info_count) {
+    return mine_host_arm64_processor_info(host, flavor, count, info, info_count);
 }
 vm_size_t vm_page_size = PAGE_SIZE, vm_page_mask = PAGE_MASK;
 int vm_page_shift = PAGE_SHIFT;
@@ -63,6 +71,8 @@ extern void *mine_host_arm64_posix_map(void *, size_t, int, int, int, off_t);
 extern int mine_host_arm64_posix_unmap(void *, size_t);
 extern int mine_host_arm64_posix_protect(void *, size_t, int);
 extern int mine_host_arm64_posix_sync(void *, size_t, int);
+extern int mine_host_arm64_posix_advise(void *, size_t, int);
+extern int mine_host_arm64_posix_lock(const void *, size_t, int);
 void *mmap(void *hint, size_t size, int prot, int flags, int fd, off_t offset) {
     return mine_host_arm64_posix_map(hint, size, prot, flags, fd, offset);
 }
@@ -77,6 +87,15 @@ int msync(void *address,size_t size,int flags) {
     const int result=msync_nocancel(address,size,flags);
     pthread_testcancel();
     return result;
+}
+int madvise(void *address, size_t size, int advice) {
+    return mine_host_arm64_posix_advise(address, size, advice);
+}
+int mlock(const void *address, size_t size) {
+    return mine_host_arm64_posix_lock(address, size, 1);
+}
+int munlock(const void *address, size_t size) {
+    return mine_host_arm64_posix_lock(address, size, 0);
 }
 extern kern_return_t mine_host_arm64_mach_port_peek(task_t, mach_port_t, mach_msg_trailer_type_t,
     mach_port_seqno_t *, mach_msg_size_t *, mach_msg_id_t *, mach_msg_trailer_info_t, mach_msg_type_number_t *);
@@ -226,6 +245,29 @@ kern_return_t task_info(task_t task, task_flavor_t flavor, task_info_t info, mac
 kern_return_t mach_vm_region_recurse(task_t task, mach_vm_address_t *address, mach_vm_size_t *size,
     natural_t *depth, vm_region_recurse_info_t info, mach_msg_type_number_t *count) {
     return mine_host_arm64_vm_region_recurse(task, address, size, depth, info, count);
+}
+extern kern_return_t mine_host_arm64_vm_region(task_t, mach_vm_address_t *, mach_vm_size_t *,
+    vm_region_flavor_t, vm_region_info_t, mach_msg_type_number_t *, mach_port_t *);
+kern_return_t mach_vm_region(task_t task, mach_vm_address_t *address, mach_vm_size_t *size,
+    vm_region_flavor_t flavor, vm_region_info_t info, mach_msg_type_number_t *count,
+    mach_port_t *object_name) {
+    return mine_host_arm64_vm_region(task, address, size, flavor, info, count, object_name);
+}
+kern_return_t vm_region_64(task_t task, vm_address_t *address, vm_size_t *size,
+    vm_region_flavor_t flavor, vm_region_info_t info, mach_msg_type_number_t *count,
+    mach_port_t *object_name) {
+    if (!address || !size) return KERN_INVALID_ARGUMENT;
+    mach_vm_address_t position = *address;
+    mach_vm_size_t length = 0;
+    kern_return_t result = mach_vm_region(task, &position, &length, flavor, info, count, object_name);
+    if (!result) { *address = (vm_address_t)position; *size = (vm_size_t)length; }
+    return result;
+}
+kern_return_t proc_regionfilename(int pid, uint64_t address, void *buffer, uint32_t *length) {
+    (void)pid; (void)address; (void)buffer;
+    // Mine does not attach backing-file names to anonymous guest regions.
+    if (length) *length = 0;
+    return 2; /* KERN_INVALID_ADDRESS */
 }
 kern_return_t mach_vm_read(vm_map_t task, mach_vm_address_t address, mach_vm_size_t size,
     vm_offset_t *data, mach_msg_type_number_t *count) {

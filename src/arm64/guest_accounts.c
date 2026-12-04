@@ -14,6 +14,19 @@ _Static_assert(sizeof(struct group) == 32, "Darwin group transport");
 
 int gethostname(char *name, size_t size) { return mine_host_arm64_gethostname(name, size); }
 
+extern int mine_host_arm64_setgroups(int, const gid_t *);
+int setgroups(int count, const gid_t *groups) {
+    return mine_host_arm64_setgroups(count, groups);
+}
+extern int mine_host_arm64_getgroups(int, gid_t *);
+int getgroups(int count, gid_t *groups) {
+    return mine_host_arm64_getgroups(count, groups);
+}
+extern int mine_host_arm64_setuid(uid_t);
+extern int mine_host_arm64_setgid(gid_t);
+int setuid(uid_t uid) { return mine_host_arm64_setuid(uid); }
+int setgid(gid_t gid) { return mine_host_arm64_setgid(gid); }
+
 int getpwuid_r(uid_t uid, struct passwd *entry, char *buffer, size_t size, struct passwd **result) {
     if (!result) return EINVAL;
     *result = NULL;

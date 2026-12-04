@@ -17,6 +17,7 @@ CFStringRef const kSCPropNetProxiesProxyAutoConfigURLString=(CFStringRef)@"Proxy
 CFStringRef const kSCPropNetProxiesProxyAutoDiscoveryEnable=(CFStringRef)@"ProxyAutoDiscoveryEnable";
 CFStringRef const kSCDynamicStoreDomainState=(CFStringRef)@"State:";
 CFStringRef const kSCDynamicStorePropNetPrimaryInterface=(CFStringRef)@"PrimaryInterface";
+CFStringRef const kSCDynamicStoreUseSessionKeys=(CFStringRef)@"UseSessionKeys";
 CFStringRef const kSCEntNetIPv4=(CFStringRef)@"IPv4";
 CFStringRef const kSCEntNetIPv6=(CFStringRef)@"IPv6";
 CFStringRef const kSCEntNetInterface=(CFStringRef)@"Interface";

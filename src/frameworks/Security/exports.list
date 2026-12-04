@@ -332,3 +332,5 @@ _SMCopyAllJobDictionaries
 _kSMDomainSystemLaunchd
 _kSMDomainUserLaunchd
 _SMLoginItemSetEnabled
+_kSecOIDX509V1ValidityNotAfter
+_kSecPropertyKeyValue

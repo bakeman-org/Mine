@@ -74,6 +74,9 @@ static mine_wifi_interface currentState(NSString *interfaceName) {
     [super dealloc];
 }
 - (NSString *)interfaceName { return _name; }
+- (NSString *)ssid { return nil; }
+- (NSData *)ssidData { return nil; }
+- (NSString *)bssid { return nil; }
 - (CWInterfaceMode)interfaceMode { return (CWInterfaceMode)currentState(_name).mode; }
 - (CWChannel *)wlanChannel {
     uint32_t frequency = currentState(_name).frequency_mhz;

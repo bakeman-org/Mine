@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "bundle.hpp"
 #include "app_environment.hpp"
+#include "crash_report.hpp"
 #include "disk_image.hpp"
 #include "verbose.hpp"
 #include "../platform/window_gl.hpp"
@@ -93,6 +94,7 @@ static int doctor(const fs::path &runtime) {
 } // namespace mine
 int main(int argc, char **argv) {
     using namespace mine;
+    install_crash_reporter();
     const bool retried_commpage = std::getenv(commpage_retry) != nullptr;
     if (retried_commpage) ::unsetenv(commpage_retry);
 #ifdef __linux__

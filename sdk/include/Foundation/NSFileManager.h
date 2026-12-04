@@ -34,6 +34,8 @@ typedef NSInteger NSURLRelationship;
 enum { NSURLRelationshipContains = 0, NSURLRelationshipSame = 1, NSURLRelationshipOther = 2 };
 @interface NSFileManager : NSObject
 + (NSFileManager *)defaultManager;
+@property(readonly, copy) NSURL *homeDirectoryForCurrentUser;
+@property(readonly, copy) NSURL *temporaryDirectory;
 @property(readonly, copy, nullable) id<NSObject, NSCopying, NSCoding> ubiquityIdentityToken;
 - (NSURL *)URLForUbiquityContainerIdentifier:(NSString *)identifier;
 - (nullable NSURL *)containerURLForSecurityApplicationGroupIdentifier:(NSString *)identifier;

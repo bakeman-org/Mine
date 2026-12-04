@@ -24,7 +24,7 @@
     "Darwin": {
       "source": {
         "path": "src/runtime/swift/Darwin.swift",
-        "sha256": "5a6acca5dcc79db118ab889e52243b856831a06c2269882b96d923923fc15448"
+        "sha256": "58e8a433e12cc8005e02ac579518ad079740e6c7d19b27011f302905e4365e07"
       },
       "adaptations": [
         "Select only noErr and the two-argument open from Platform.swift and re-export the underlying Clang Darwin module. Public signatures and bodies are unchanged.",

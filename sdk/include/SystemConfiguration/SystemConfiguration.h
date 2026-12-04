@@ -39,6 +39,7 @@ extern CFStringRef const kSCPropNetProxiesProxyAutoConfigURLString;
 extern CFStringRef const kSCPropNetProxiesProxyAutoDiscoveryEnable;
 extern CFStringRef const kSCDynamicStoreDomainState;
 extern CFStringRef const kSCDynamicStorePropNetPrimaryInterface;
+extern CFStringRef const kSCDynamicStoreUseSessionKeys;
 extern CFStringRef const kSCEntNetIPv4, kSCEntNetIPv6, kSCEntNetInterface;
 extern CFStringRef const kSCEntNetDNS, kSCPropNetDNSServerAddresses, kSCPropNetDNSSearchDomains, kSCPropNetDNSDomainName;
 extern CFStringRef const kSCPropNetProxiesSOCKSEnable;
@@ -51,6 +52,7 @@ CFStringRef SCDynamicStoreKeyCreateNetworkGlobalEntity(CFAllocatorRef,CFStringRe
 CFStringRef SCDynamicStoreKeyCreateProxies(CFAllocatorRef);
 Boolean SCDynamicStoreSetNotificationKeys(SCDynamicStoreRef,CFArrayRef,CFArrayRef);
 CFRunLoopSourceRef SCDynamicStoreCreateRunLoopSource(CFAllocatorRef,SCDynamicStoreRef,CFIndex);
+Boolean SCDynamicStoreSetDispatchQueue(SCDynamicStoreRef,dispatch_queue_t);
 CFStringRef SCDynamicStoreCopyComputerName(SCDynamicStoreRef,CFStringEncoding *);
 int SCError(void);
 const char *SCErrorString(int);

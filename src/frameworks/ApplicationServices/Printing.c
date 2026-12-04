@@ -404,3 +404,171 @@ PMSessionError PMGetOrientation(PMPageFormat format, PMOrientation *out) {
     if (out && !*out) *out = kPMPortrait;
     return kPMSuccess;
 }
+/* PrintCore historically exported a function whose symbol name is spelled the
+ * same as the PMSessionError status typedef. Clients still reference it; expose
+ * a success-returning stub through an asm label to avoid the typedef clash. */
+extern int mine_pm_session_error_legacy(PMPrintSession) __asm__("_PMSessionError");
+int mine_pm_session_error_legacy(PMPrintSession session) {
+    (void)session;
+    return kPMSuccess;
+}
+
+/* Remaining PrintCore entry points referenced by modern Mac clients. */
+static void page_format_defaults(MinePMRef format) {
+    double width = 612, height = 792;
+    PMOrientation orientation = kPMPortrait;
+    PMRect margins = margins_default();
+    CFDataRef data;
+    setNumber(format, mine_keys[key_width], kCFNumberDoubleType, &width);
+    setNumber(format, mine_keys[key_height], kCFNumberDoubleType, &height);
+    setNumber(format, mine_keys[key_orientation], kCFNumberSInt32Type, &orientation);
+    data = CFDataCreate(NULL, (const UInt8 *)&margins, sizeof(margins));
+    if (data) { setValue(format, mine_keys[key_margins], data); CFRelease(data); }
+}
+static void print_settings_defaults(MinePMRef settings) {
+    uint32_t copies = 1;
+    PMDuplexMode duplex = kPMDuplexNone;
+    setNumber(settings, mine_keys[key_copies], kCFNumberSInt32Type, &copies);
+    setValue(settings, mine_keys[key_collate], kCFBooleanTrue);
+    setNumber(settings, mine_keys[key_duplex], kCFNumberSInt32Type, &duplex);
+    setValue(settings, mine_keys[key_jobname], CFSTR("Untitled"));
+}
+
+PMSessionError PMRetain(void *reference) {
+    MinePMRef object = reference;
+    if (!object) return -50;
+    pthread_mutex_lock(&object->lock);
+    object->refcount++;
+    pthread_mutex_unlock(&object->lock);
+    return kPMSuccess;
+}
+PMSessionError PMCreatePageFormat(PMPageFormat *out) {
+    MinePMRef format;
+    if (!out) return -50;
+    format = objectNew(mine_format_object);
+    if (!format) return -108;
+    page_format_defaults(format);
+    *out = (PMPageFormat)format;
+    return kPMSuccess;
+}
+PMSessionError PMCreatePrintSettings(PMPrintSettings *out) {
+    MinePMRef settings;
+    if (!out) return -50;
+    settings = objectNew(mine_settings_object);
+    if (!settings) return -108;
+    print_settings_defaults(settings);
+    *out = (PMPrintSettings)settings;
+    return kPMSuccess;
+}
+PMSessionError PMSessionDefaultPageFormat(PMPrintSession session, PMPageFormat format) {
+    PMSessionError error = validate(mine_session_object, session, NULL);
+    if (error) return error;
+    error = validate(mine_format_object, format, NULL);
+    if (error) return error;
+    page_format_defaults(objectOf(mine_format_object, format));
+    return kPMSuccess;
+}
+PMSessionError PMSessionDefaultPrintSettings(PMPrintSession session, PMPrintSettings settings) {
+    PMSessionError error = validate(mine_session_object, session, NULL);
+    if (error) return error;
+    error = validate(mine_settings_object, settings, NULL);
+    if (error) return error;
+    print_settings_defaults(objectOf(mine_settings_object, settings));
+    return kPMSuccess;
+}
+PMSessionError PMGetCollate(PMPrintSettings settings, Boolean *out) {
+    PMSessionError error = validate(mine_settings_object, settings, NULL);
+    if (error) return error;
+    CFBooleanRef value = (CFBooleanRef)valueOf(objectOf(mine_settings_object, settings), mine_keys[key_collate]);
+    if (out) *out = value ? CFBooleanGetValue(value) : true;
+    return kPMSuccess;
+}
+PMSessionError PMGetCopies(PMPrintSettings settings, uint32_t *out) {
+    PMSessionError error = validate(mine_settings_object, settings, NULL);
+    if (error) return error;
+    uint32_t copies = 1;
+    numberValue(objectOf(mine_settings_object, settings), mine_keys[key_copies], kCFNumberSInt32Type, &copies);
+    if (out) *out = copies;
+    return kPMSuccess;
+}
+PMSessionError PMGetDuplex(PMPrintSettings settings, PMDuplexMode *out) {
+    PMSessionError error = validate(mine_settings_object, settings, NULL);
+    if (error) return error;
+    PMDuplexMode duplex = kPMDuplexNone;
+    numberValue(objectOf(mine_settings_object, settings), mine_keys[key_duplex], kCFNumberSInt32Type, &duplex);
+    if (out) *out = duplex;
+    return kPMSuccess;
+}
+PMSessionError PMPrintSettingsGetJobName(PMPrintSettings settings, CFStringRef *out) {
+    PMSessionError error = validate(mine_settings_object, settings, NULL);
+    if (error) return error;
+    CFStringRef name = stringValue(objectOf(mine_settings_object, settings), mine_keys[key_jobname]);
+    if (out) *out = name ? CFStringCreateCopy(NULL, name) : NULL;
+    return kPMSuccess;
+}
+PMSessionError PMPaperCreateLocalizedName(PMPaper paper, PMPrinter printer, CFStringRef *out) {
+    PMSessionError error = validate(mine_paper_object, paper, NULL);
+    if (error) return error;
+    CFStringRef name = stringValue(objectOf(mine_paper_object, paper), mine_keys[key_ppdname]);
+    if (out) *out = name ? CFStringCreateCopy(NULL, name) : CFStringCreateCopy(NULL, CFSTR("Paper"));
+    return kPMSuccess;
+}
+PMSessionError PMPrinterGetName(PMPrinter printer, CFStringRef *out) {
+    PMSessionError error = validate(mine_printer_object, printer, NULL);
+    if (error) return error;
+    CFStringRef name = stringValue(objectOf(mine_printer_object, printer), mine_keys[key_printerid]);
+    if (out) *out = name ? CFStringCreateCopy(NULL, name) : NULL;
+    return kPMSuccess;
+}
+PMSessionError PMPrinterCopyDescriptionURL(PMPrinter printer, CFStringRef language, CFURLRef *out) {
+    (void)language;
+    PMSessionError error = validate(mine_printer_object, printer, NULL);
+    if (error) return error;
+    if (out) *out = NULL;
+    return kPMSuccess;
+}
+PMSessionError PMPrinterGetLocation(PMPrinter printer, CFStringRef *out) {
+    PMSessionError error = validate(mine_printer_object, printer, NULL);
+    if (error) return error;
+    if (out) *out = NULL;
+    return kPMSuccess;
+}
+PMSessionError PMPrinterGetMakeAndModelName(PMPrinter printer, CFStringRef *out) {
+    PMSessionError error = validate(mine_printer_object, printer, NULL);
+    if (error) return error;
+    if (out) *out = CFStringCreateCopy(NULL, CFSTR("Generic Printer"));
+    return kPMSuccess;
+}
+PMSessionError PMPrinterGetMimeTypes(PMPrinter printer, PMPaper paper, CFArrayRef *out) {
+    (void)paper;
+    PMSessionError error = validate(mine_printer_object, printer, NULL);
+    if (error) return error;
+    if (out) *out = CFArrayCreate(NULL, NULL, 0, &kCFTypeArrayCallBacks);
+    return kPMSuccess;
+}
+PMSessionError PMPrinterGetOutputResolution(PMPrinter printer, PMPaper paper, PMResolution *out) {
+    (void)paper;
+    PMSessionError error = validate(mine_printer_object, printer, NULL);
+    if (error) return error;
+    if (out) *out = (PMResolution){72, 72};
+    return kPMSuccess;
+}
+PMSessionError PMPrinterGetState(PMPrinter printer, PMPrinterState *out) {
+    PMSessionError error = validate(mine_printer_object, printer, NULL);
+    if (error) return error;
+    if (out) *out = kPMPrinterIdle;
+    return kPMSuccess;
+}
+Boolean PMPrinterIsDefault(PMPrinter printer) {
+    return objectOf(mine_printer_object, printer) != NULL;
+}
+PMSessionError PMPrinterIsRemote(PMPrinter printer, Boolean *out) {
+    PMSessionError error = validate(mine_printer_object, printer, NULL);
+    if (error) return error;
+    if (out) *out = false;
+    return kPMSuccess;
+}
+PMSessionError PMServerCreatePrinterList(CFArrayRef *out) {
+    if (out) *out = CFArrayCreate(NULL, NULL, 0, &kCFTypeArrayCallBacks);
+    return kPMSuccess;
+}

@@ -74,6 +74,20 @@ int nw_path_get_status(nw_path_t path) {
     return path&&path->header.satisfied?nw_path_status_satisfied:nw_path_status_unsatisfied;
 }
 
+int nw_path_uses_interface_type(nw_path_t path,int interface_type) {
+    if (!path) return 0;
+    uint32_t type;
+    switch (interface_type) {
+    case 1: type = MINE_NETWORK_TYPE_CELLULAR; break; /* nw_interface_type_cellular */
+    case 2: type = MINE_NETWORK_TYPE_WIFI; break;     /* nw_interface_type_wifi */
+    case 3: type = MINE_NETWORK_TYPE_WIRED; break;    /* nw_interface_type_wired */
+    case 4: type = MINE_NETWORK_TYPE_LOOPBACK; break; /* nw_interface_type_loopback */
+    case 5: type = MINE_NETWORK_TYPE_OTHER; break;    /* nw_interface_type_other */
+    default: return 0;
+    }
+    return (path->header.used_types & (1u << type)) != 0;
+}
+
 /* Opaque listener/endpoint surface. Mine does not run a Network.framework
  * transport; these objects exist so clients that probe connectivity can link
  * and reach an idle listener instead of failing to load. */

@@ -11,6 +11,11 @@ Boolean AXIsProcessTrustedWithOptions(CFDictionaryRef options)
     return false;
 }
 
+Boolean AXIsProcessTrusted(void)
+{
+    return false;
+}
+
 AXUIElementRef AXUIElementCreateApplication(pid_t pid)
 {
     (void)pid;

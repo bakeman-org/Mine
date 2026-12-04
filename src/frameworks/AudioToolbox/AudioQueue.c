@@ -33,6 +33,8 @@ struct MineAudioQueue {
     pthread_t worker, deliveryThread;
     AudioStreamBasicDescription format;
     AudioQueueOutputCallback callback;
+    AudioQueueInputCallback inputCallback;
+    bool input;
     void *user;
     CFRunLoopRef loop;
     CFRunLoopSourceRef source;
@@ -285,6 +287,36 @@ static void *render_queue(void *value) {
     return NULL;
 }
 
+/* Mine has no microphone backend yet; the queue records the format and moves
+ * through its states so clients can start/stop capture without a device. */
+OSStatus AudioQueueNewInput(const AudioStreamBasicDescription *format, AudioQueueInputCallback callback,
+                            void *user, CFRunLoopRef loop, CFStringRef mode, UInt32 flags, AudioQueueRef *out) {
+    if (!out) return -50;
+    *out = NULL;
+    if (!format || !callback || flags) return -50;
+    AudioQueueRef queue = calloc(1, sizeof(*queue));
+    if (!queue) return -108;
+    if (pthread_mutex_init(&queue->lock, NULL)) {
+        free(queue);
+        return -108;
+    }
+    if (pthread_cond_init(&queue->changed, NULL)) {
+        pthread_mutex_destroy(&queue->lock);
+        free(queue);
+        return -108;
+    }
+    atomic_init(&queue->references, 1);
+    queue->input = true;
+    queue->format = *format;
+    queue->inputCallback = callback;
+    queue->user = user;
+    queue->volume = 1;
+    if (loop) queue->loop = (CFRunLoopRef)CFRetain(loop);
+    if (mode) (void)mode;
+    *out = queue;
+    return 0;
+}
+
 OSStatus AudioQueueNewOutput(const AudioStreamBasicDescription *format, AudioQueueOutputCallback callback,
                              void *user, CFRunLoopRef loop, CFStringRef mode, UInt32 flags, AudioQueueRef *out) {
     if (!out) return -50;
@@ -478,7 +510,7 @@ OSStatus AudioQueueStart(AudioQueueRef queue, const AudioTimeStamp *start) {
     if (queue->disposing) status = kAudioQueueErr_DisposalPending;
     else if (queue->resetting || queue->state == Draining) status = kAudioQueueErr_InvalidRunState;
     else if (queue->state != Running) {
-        if (!queue->stream) status = start_output(queue);
+        if (!queue->input && !queue->stream) status = start_output(queue);
         if (!status) {
             queue->startTime = deadline;
             set_state(queue, Running);
@@ -497,7 +529,9 @@ OSStatus AudioQueuePause(AudioQueueRef queue) {
     else if (queue->state == Draining) status = kAudioQueueErr_InvalidRunState;
     else if (queue->state == Running) {
         set_state(queue, Paused);
-        if (pthread_equal(queue->worker, pthread_self())) {
+        if (!queue->stream) {
+            /* Input queue without a capture device: state change is enough. */
+        } else if (pthread_equal(queue->worker, pthread_self())) {
             if (mine_sound_control(queue->stream, MINE_SOUND_CORK, true, NULL))
                 status = kAudioQueueErr_InvalidDevice;
             else queue->corked = true;

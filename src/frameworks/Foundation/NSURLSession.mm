@@ -5,6 +5,7 @@
 #include <Block.h>
 #import <Foundation/Foundation.h>
 #import <Foundation/NSURLSession.h>
+#import <objc/runtime.h>
 #include <algorithm>
 #include <arpa/inet.h>
 #include <charconv>
@@ -519,7 +520,41 @@ static int claimDownloadPartial(MineDownloadResume *resume, NSURL *temporary) {
     return fd;
 }
 
+static const void *mineHTTPMaximumConnectionsKey = &mineHTTPMaximumConnectionsKey;
+static const void *mineProtocolClassesKey = &mineProtocolClassesKey;
+static const void *mineHTTPShouldUsePipeliningKey = &mineHTTPShouldUsePipeliningKey;
+static const void *mineNetworkServiceTypeKey = &mineNetworkServiceTypeKey;
+static const void *mineURLCacheKey = &mineURLCacheKey;
 @implementation NSURLSessionConfiguration
+- (NSInteger)HTTPMaximumConnectionsPerHost {
+    return [objc_getAssociatedObject(self, mineHTTPMaximumConnectionsKey) integerValue];
+}
+- (void)setHTTPMaximumConnectionsPerHost:(NSInteger)value {
+    objc_setAssociatedObject(self, mineHTTPMaximumConnectionsKey,
+                             [NSNumber numberWithInteger:value], OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+- (NSArray *)protocolClasses { return objc_getAssociatedObject(self, mineProtocolClassesKey); }
+- (void)setProtocolClasses:(NSArray *)value {
+    objc_setAssociatedObject(self, mineProtocolClassesKey, value, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+- (BOOL)HTTPShouldUsePipelining {
+    return [objc_getAssociatedObject(self, mineHTTPShouldUsePipeliningKey) boolValue];
+}
+- (void)setHTTPShouldUsePipelining:(BOOL)value {
+    objc_setAssociatedObject(self, mineHTTPShouldUsePipeliningKey,
+                             [NSNumber numberWithBool:value], OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+- (NSInteger)networkServiceType {
+    return [objc_getAssociatedObject(self, mineNetworkServiceTypeKey) integerValue];
+}
+- (void)setNetworkServiceType:(NSInteger)value {
+    objc_setAssociatedObject(self, mineNetworkServiceTypeKey,
+                             [NSNumber numberWithInteger:value], OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+- (id)URLCache { return objc_getAssociatedObject(self, mineURLCacheKey); }
+- (void)setURLCache:(id)value {
+    objc_setAssociatedObject(self, mineURLCacheKey, value, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
 - (instancetype)init {
     if ((self = [super init])) {
         _timeoutIntervalForRequest = 60;
@@ -631,6 +666,16 @@ static NSURLSession *shared;
                                                       cachePolicy:_config.requestCachePolicy
                                                   timeoutInterval:_config.timeoutIntervalForRequest]
                    completionHandler:b];
+}
+- (NSURLSessionUploadTask *)uploadTaskWithRequest:(NSURLRequest *)r
+                                          fromData:(NSData *)body
+                                completionHandler:(DataReply)b {
+    (void)body;
+    return (NSURLSessionUploadTask *)[self mineTask:NSURLSessionUploadTask.class
+                                            request:r data:b file:nil];
+}
+- (NSURLSessionUploadTask *)uploadTaskWithRequest:(NSURLRequest *)r fromData:(NSData *)body {
+    return [self uploadTaskWithRequest:r fromData:body completionHandler:nil];
 }
 - (NSURLSessionDownloadTask *)downloadTaskWithRequest:(NSURLRequest *)r
                                     completionHandler:(FileReply)b {
@@ -1011,6 +1056,8 @@ const float NSURLSessionTaskPriorityLow=0.25f, NSURLSessionTaskPriorityDefault=0
 }
 @end
 @implementation NSURLSessionDataTask
+@end
+@implementation NSURLSessionUploadTask
 @end
 @implementation NSURLSessionDownloadTask
 - (void)cancelByProducingResumeData:(ResumeReply)reply { [self mineCancelWithResumeReply:reply]; }

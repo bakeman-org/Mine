@@ -30,5 +30,21 @@ MINE_TRACE_EXCEPTIONS=1 ./build/bin/mine run --runtime build/runtime/ app.app
 
 ## deps on $PWD/.cache folder you can find source code there
 ## TODO
-1. log file and line when crash, verbose log everywhere
+1. log file and line when crash, verbose log everywhere, log to file by default, do not log to terminal?
 2. should document comment functionality on each file header, show what it handles
+
+
+### stage1
+- support some macos cli tui programs first
+
+### stage2
+- support some macos bussiness programs
+
+
+- damn so much lib and symbol scope 
+- first class support mach-o and .app format, then probe handle the .dmg format file
+- port a bunch of get env to .env file format to let user understand how many shit env it is
+
+# the final goat for this program is
+1. just a general macos program launcher
+2. I want to final emulator the whole macos system, but I guess qemu hacking is much ok to solve this problem.

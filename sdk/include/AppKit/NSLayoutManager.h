@@ -5,6 +5,11 @@
 @class NSFont, NSTypesetter;
 @interface NSLayoutManager : NSObject
 - (NSTypesetter *)typesetter;
+@property(nonatomic) NSInteger typesetterBehavior;
+- (void)ensureLayoutForTextContainer:(NSTextContainer *)container;
+- (void)ensureLayoutForBoundingRect:(NSRect)rect inTextContainer:(NSTextContainer *)container;
+- (void)ensureLayoutForCharacterRange:(NSRange)range;
+- (void)ensureLayoutForGlyphRange:(NSRange)range;
 - (CGFloat)defaultBaselineOffsetForFont:(NSFont *)font;
 - (CGFloat)defaultLineHeightForFont:(NSFont *)font;
 - (void)setHyphenationFactor:(float)factor;

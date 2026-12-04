@@ -471,6 +471,7 @@ class Cpu {
     uint64_t loaderErrorAddress_ = 0;
     std::string loaderError_;
     std::array<GuestSignalInfo, 32> signalInfo_{};
+    GuestAltStack guestSignalStack_{nullptr, 0, 0x0004, 0};
     std::atomic<uint32_t> pendingSignals_ = 0;
     std::optional<uint32_t> suspendDeliveryMask_;
     uint64_t nativeExecutions_ = 0;

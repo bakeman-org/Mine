@@ -14,6 +14,20 @@
 NSStreamPropertyKey const NSStreamDataWrittenToMemoryStreamKey =
     @"NSStreamDataWrittenToMemoryStreamKey";
 NSStreamPropertyKey const NSStreamFileCurrentOffsetKey = @"NSStreamFileCurrentOffsetKey";
+NSStreamPropertyKey const NSStreamSocketSecurityLevelKey = @"NSStreamSocketSecurityLevelKey";
+NSStreamPropertyKey const NSStreamSOCKSProxyConfigurationKey = @"NSStreamSOCKSProxyConfigurationKey";
+NSStreamPropertyKey const NSStreamSOCKSProxyHostKey = @"NSStreamSOCKSProxyHostKey";
+NSStreamPropertyKey const NSStreamSOCKSProxyPortKey = @"NSStreamSOCKSProxyPortKey";
+NSStreamPropertyKey const NSStreamSOCKSProxyVersionKey = @"NSStreamSOCKSProxyVersionKey";
+NSStreamPropertyKey const NSStreamSOCKSProxyUserKey = @"NSStreamSOCKSProxyUserKey";
+NSStreamPropertyKey const NSStreamSOCKSProxyPasswordKey = @"NSStreamSOCKSProxyPasswordKey";
+NSString *const NSStreamSocketSecurityLevelNone = @"NSStreamSocketSecurityLevelNone";
+NSString *const NSStreamSocketSecurityLevelSSLv2 = @"NSStreamSocketSecurityLevelSSLv2";
+NSString *const NSStreamSocketSecurityLevelSSLv3 = @"NSStreamSocketSecurityLevelSSLv3";
+NSString *const NSStreamSocketSecurityLevelTLSv1 = @"NSStreamSocketSecurityLevelTLSv1";
+NSString *const NSStreamSocketSecurityLevelNegotiatedSSL = @"NSStreamSocketSecurityLevelNegotiatedSSL";
+NSString *const NSStreamSOCKSProxyVersion4 = @"NSStreamSOCKSProxyVersion4";
+NSString *const NSStreamSOCKSProxyVersion5 = @"NSStreamSOCKSProxyVersion5";
 NSStreamPropertyKey const NSStreamNetworkServiceType = @"NSStreamNetworkServiceType";
 NSStreamPropertyKey const NSStreamNetworkServiceTypeBackground =
     @"NSStreamNetworkServiceTypeBackground";

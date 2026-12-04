@@ -23,3 +23,7 @@ _kDADiskDescriptionWatchVolumePath
 _kDADiskDescriptionDeviceRevisionKey
 _kDADiskDescriptionDeviceVendorKey
 _kDADiskDescriptionMediaBSDNameKey
+_DADiskCopyWholeDisk
+_DADiskCopyIOMedia
+_DADiskUnmount
+_DADiskEject

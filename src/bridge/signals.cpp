@@ -389,11 +389,18 @@ int signal_action_impl(int signal, const GuestSignalAction *action, GuestSignalA
     if (native <= 0)
         return fail(signal == 7 || signal == 29 ? ENOTSUP : EINVAL);
     GuestSignalAction value = action ? *action : GuestSignalAction{};
+    const bool trace = std::getenv("MINE_TRACE_SIGNALS");
+    if (action && trace)
+        std::fprintf(stderr, "mine: sigaction sig=%d handler=%p mask=0x%x flags=0x%x frames=%d\n",
+                     signal, reinterpret_cast<void *>(value.handler), value.mask, value.flags,
+                     darwin_frames);
     if (action) {
         const int accepted = 0x0001 | 0x0002 | 0x0004 | 0x0008 | 0x0010 | 0x0020 | 0x0040 |
                              0x0100 | 0x0200;
-        if (value.flags & ~accepted)
+        if (value.flags & ~accepted) {
+            if (trace) std::fprintf(stderr, "mine: sigaction rejected flags=0x%x (unsupported bits)\n", value.flags & ~accepted);
             return fail(ENOTSUP);
+        }
         // SA_USERTRAMP selects a 32-bit user trampoline. This ABI is 64-bit;
         // the kernel path is not meaningful, so report it instead of ignoring.
         if (value.flags & 0x0100)
@@ -402,7 +409,8 @@ int signal_action_impl(int signal, const GuestSignalAction *action, GuestSignalA
         // has. Accepting it is a no-op, not a claim that 32-bit frames exist.
         if ((value.flags & 0x0040) && !darwin_frames && !capture)
             return fail(ENOTSUP);
-        if (reinterpret_cast<uintptr_t>(value.handler) > 1 && !darwin_frames && value.flags & 0x0001)
+        if (reinterpret_cast<uintptr_t>(value.handler) > 1 && !darwin_frames && !capture &&
+            (value.flags & 0x0001))
             return fail(ENOTSUP);
     }
     if (action && reinterpret_cast<uintptr_t>(value.handler) == UINTPTR_MAX)

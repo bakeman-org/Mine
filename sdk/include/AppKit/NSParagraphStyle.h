@@ -24,6 +24,9 @@ FOUNDATION_EXPORT NSTextTabOptionKey const NSTabColumnTerminatorsAttributeName;
 @property(readonly) BOOL allowsDefaultTighteningForTruncation;
 @property(readonly, copy) NSArray<NSTextTab *> *tabStops;
 @property(readonly) CGFloat defaultTabInterval;
+@property(readonly) CGFloat minimumLineHeight, maximumLineHeight, lineHeightMultiple;
+@property(readonly) CGFloat lineSpacing, paragraphSpacing, paragraphSpacingBefore;
+@property(readonly) CGFloat firstLineHeadIndent, headIndent, tailIndent, hyphenationFactor;
 @end
 @interface NSMutableParagraphStyle : NSParagraphStyle
 @property(nonatomic) NSTextAlignment alignment;
@@ -31,6 +34,9 @@ FOUNDATION_EXPORT NSTextTabOptionKey const NSTabColumnTerminatorsAttributeName;
 @property(nonatomic) BOOL allowsDefaultTighteningForTruncation;
 @property(nonatomic, copy) NSArray<NSTextTab *> *tabStops;
 @property(nonatomic) CGFloat defaultTabInterval;
+@property(nonatomic) CGFloat minimumLineHeight, maximumLineHeight, lineHeightMultiple;
+@property(nonatomic) CGFloat lineSpacing, paragraphSpacing, paragraphSpacingBefore;
+@property(nonatomic) CGFloat firstLineHeadIndent, headIndent, tailIndent, hyphenationFactor;
 - (void)addTabStop:(NSTextTab *)stop;
 - (void)removeTabStop:(NSTextTab *)stop;
 @end

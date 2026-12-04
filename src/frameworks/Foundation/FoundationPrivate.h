@@ -2,7 +2,9 @@
 #pragma once
 #import <Foundation/NSException.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 @class NSError;
 @class NSEnumerator;
 @class NSInputStream, NSOutputStream;
@@ -12,6 +14,9 @@ FOUNDATION_EXPORT void mineFileError(NSError **error, NSString *path, int status
 FOUNDATION_EXPORT NSEnumerator *mineCollectionObjectEnumerator(id collection);
 FOUNDATION_EXPORT void mineSetDistributedNotificationApplicationSuspended(BOOL suspended);
 static inline __attribute__((noreturn)) void mineRaise(NSExceptionName name, NSString *reason) {
+    if (getenv("MINE_TRACE_EXCEPTIONS"))
+        fprintf(stderr, "mine: raise %s: %s\n", [name UTF8String] ?: "NSException",
+                [reason UTF8String] ?: "(null)");
     @throw [NSException exceptionWithName:name reason:reason userInfo:nil];
 }
 static inline void mineCheckRange(NSRange r, NSUInteger count) {

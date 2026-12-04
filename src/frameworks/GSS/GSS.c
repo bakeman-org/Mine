@@ -25,3 +25,32 @@ OM_uint32 gss_display_status(OM_uint32 *m, OM_uint32 s, int t, gss_OID o, OM_uin
     return mine_host_gss_display_status(m, s, t, o, c, b);
 }
 OM_uint32 gss_release_buffer(OM_uint32 *m, gss_buffer_t b) { return mine_host_gss_release_buffer(m, b); }
+
+OM_uint32 gss_display_name(OM_uint32 *minor, gss_name_t name, gss_buffer_t output, gss_OID *type) {
+    (void)name;
+    if (minor) *minor = 0;
+    if (output) { output->length = 0; output->value = NULL; }
+    if (type) *type = GSS_C_NO_OID;
+    return GSS_S_UNAVAILABLE;
+}
+OM_uint32 gss_inquire_context(OM_uint32 *minor, gss_ctx_id_t context, gss_name_t *src, gss_name_t *target,
+                              OM_uint32 *lifetime, gss_OID *mech, OM_uint32 *flags,
+                              int *initiated, int *open) {
+    (void)context;
+    if (minor) *minor = 0;
+    if (src) *src = GSS_C_NO_NAME;
+    if (target) *target = GSS_C_NO_NAME;
+    if (lifetime) *lifetime = 0;
+    if (mech) *mech = GSS_C_NO_OID;
+    if (flags) *flags = 0;
+    if (initiated) *initiated = 0;
+    if (open) *open = 0;
+    return GSS_S_NO_CONTEXT;
+}
+OM_uint32 gss_wrap_size_limit(OM_uint32 *minor, gss_ctx_id_t context, int confidential,
+                              OM_uint32 qop, OM_uint32 requested, OM_uint32 *maximum) {
+    (void)context; (void)confidential; (void)qop; (void)requested;
+    if (minor) *minor = 0;
+    if (maximum) *maximum = 0;
+    return GSS_S_UNAVAILABLE;
+}

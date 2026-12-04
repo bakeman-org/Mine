@@ -62,6 +62,12 @@ const CFStringRef kCGImageSourceCreateThumbnailFromImageAlways=(CFStringRef)@"kC
 const CFStringRef kCGImageSourceCreateThumbnailWithTransform=(CFStringRef)@"kCGImageSourceCreateThumbnailWithTransform";
 const CFStringRef kCGImageSourceThumbnailMaxPixelSize=(CFStringRef)@"kCGImageSourceThumbnailMaxPixelSize";
 const CFStringRef kCGImageSourceSubsampleFactor=(CFStringRef)@"kCGImageSourceSubsampleFactor";
+const CFStringRef kCGImageSourceShouldCacheImmediately=(CFStringRef)@"kCGImageSourceShouldCacheImmediately";
+const CFStringRef kCGImageSourceShouldCacheOriginalData=(CFStringRef)@"kCGImageSourceShouldCacheOriginalData";
+const CFStringRef kCGImageDestinationEmbedThumbnail=(CFStringRef)@"kCGImageDestinationEmbedThumbnail";
+const CFStringRef kCGImageDestinationImageMaxPixelSize=(CFStringRef)@"kCGImageDestinationImageMaxPixelSize";
+const CFStringRef kCGImagePropertyAPNGLoopCount=(CFStringRef)@"LoopCount";
+const CFStringRef kCGImagePropertyAPNGDelayTimeUnclamped=(CFStringRef)@"UnclampedDelayTime";
 
 static const size_t maxXMPBytes=4*1024*1024;
 static const size_t maxICCBytes=16*1024*1024;

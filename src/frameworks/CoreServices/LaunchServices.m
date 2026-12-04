@@ -316,3 +316,28 @@ OSStatus _LSSetApplicationLaunchServicesServerConnectionStatus(uint64_t flags, v
     (void)flags; (void)connection;
     return 0;
 }
+
+// Mine has no Launch Services registration database, so there is no default
+// role handler to resolve. Report kLSApplicationNotFoundErr rather than guess a
+// bundle; callers already handle a missing handler for unregistered types.
+OSStatus LSGetApplicationForURL(CFURLRef reference, LSRolesMask roles, FSRef *appRef,
+                                CFURLRef *appURL) {
+    (void)roles;
+    if (appRef) *appRef = (FSRef){0};
+    if (appURL) *appURL = NULL;
+    if (!reference || CFGetTypeID(reference) != CFURLGetTypeID()) return -50;
+    return kLSApplicationNotFoundErr;
+}
+
+OSStatus LSCopyApplicationURLsForURL(CFURLRef reference, LSRolesMask roles, CFArrayRef *appURLs) {
+    (void)roles;
+    if (appURLs) *appURLs = NULL;
+    if (!reference || CFGetTypeID(reference) != CFURLGetTypeID()) return -50;
+    return kLSApplicationNotFoundErr;
+}
+
+CFArrayRef LSCopyAllRoleHandlersForContentType(CFStringRef contentType, LSRolesMask roles) {
+    (void)contentType;
+    (void)roles;
+    return NULL;
+}

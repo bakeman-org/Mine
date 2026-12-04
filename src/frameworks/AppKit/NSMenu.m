@@ -191,8 +191,24 @@ MINE_MENU_ITEM_SETTER(NSEventModifierFlags,setKeyEquivalentModifierMask,_mask)
 - (void)setSubmenu:(NSMenu *)menu {
     if (menu == _submenu)
         return;
-    if (menu && menu->_owner && menu->_owner != self)
-        mineRaise(NSInvalidArgumentException, @"Submenu already belongs to an item");
+    if (menu && menu->_owner && menu->_owner != self) {
+        // A menu whose owning item is no longer in any menu has no supermenu,
+        // so AppKit permits attaching it to another item. Such apps rebuild
+        // their menu bar with items they detached from the previous menu.
+        NSMenuItem *previous = menu->_owner;
+        if (previous.menu) {
+            if (getenv("MINE_TRACE_WINDOW"))
+                fprintf(stderr, "mine: submenu conflict menu=%s owner-item=%s owner-menu=%s new-item=%s new-item-menu=%s\n",
+                        menu.title.UTF8String ?: "", previous.title.UTF8String ?: "",
+                        previous.menu.title.UTF8String ?: "", _title.UTF8String ?: "",
+                        _parent.title.UTF8String ?: "(detached)");
+            mineRaise(NSInvalidArgumentException, @"Submenu already belongs to an item");
+        }
+        // The previous item is detached from every menu; drop its ownership.
+        menu->_owner = nil;
+        previous->_submenu = nil;
+        [menu release];
+    }
     for (NSMenu *p = _parent; p; p = p.supermenu)
         if (p == menu && menu)
             mineRaise(NSInvalidArgumentException, @"Recursive submenu");

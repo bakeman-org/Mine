@@ -326,6 +326,14 @@ int fsctl(const char *path, unsigned long request, void *data, unsigned int opti
 int statfs(const char *path, struct statfs *out) {
     return mine_host_statfs(path, out);
 }
+/* Darwin x86_64 clients import the 64-bit statfs entry points when the 32-bit
+ * inode layout is off; Mine's guest statfs is that layout, so forward. */
+int statfs64(const char *path, struct statfs *out) {
+    return statfs(path, out);
+}
+int fstatfs64(int fd, struct statfs *out) {
+    return fstatfs(fd, out);
+}
 
 int getfsstat(struct statfs *buffer, int size, int flags) {
     (void)flags;

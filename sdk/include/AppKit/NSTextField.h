@@ -28,7 +28,7 @@ enum { NSTextFieldSquareBezel = 0, NSTextFieldRoundedBezel = 1 };
     @property(nonatomic) NSLineBreakMode lineBreakMode;                                            \
     @property(nonatomic) NSInteger maximumNumberOfLines;                                           \
     @property(nonatomic) BOOL allowsEditingTextAttributes;                                         \
-    @property(nonatomic) BOOL wraps, usesSingleLineMode;                                           \
+    @property(nonatomic) BOOL wraps, usesSingleLineMode, truncatesLastVisibleLine;                 \
     @property(nonatomic, copy) NSString *placeholderString;                                        \
     @property(nonatomic, copy) NSAttributedString *attributedStringValue,                          \
         *placeholderAttributedString;                                                              \

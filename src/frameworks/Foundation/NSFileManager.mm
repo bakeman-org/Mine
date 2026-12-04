@@ -432,6 +432,12 @@ struct DirFrame {
     free(p);
     return s;
 }
+- (NSURL *)homeDirectoryForCurrentUser {
+    return [NSURL fileURLWithPath:NSHomeDirectory() isDirectory:YES];
+}
+- (NSURL *)temporaryDirectory {
+    return [NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES];
+}
 - (BOOL)changeCurrentDirectoryPath:(NSString *)p {
     const char *path = p.fileSystemRepresentation;
     return path && !chdir(path);

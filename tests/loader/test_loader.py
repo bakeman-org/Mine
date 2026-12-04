@@ -168,7 +168,7 @@ def main():
             'system_command': ('system-command:46 checks shell status signals CRT environment concurrent progress and child ownership\n', [], 0),
             'locale_format': ('format:locale-explicit multibyte wide scanf allocation long-double\n', [], 0),
             'process_wait': ('process:stack guard signal delivery wait stop continue termination\n', [], 0),
-            'sysctl_hardware': ('sysctl-hardware:nine keys widths host facts MIB coherence atomic short reads NULL queries readonly errors legacy process\n', [], 0),
+            'sysctl_hardware': ('sysctl-hardware:sixteen keys widths host facts MIB coherence atomic short reads NULL queries readonly errors legacy process\n', [], 0),
             'pdf_signals': ('pdf-signals:32 real renders; ignored/no-wait/reaped children; malformed/page errors preserved\n', [], 0),
             'calendar_timegm': ('timegm: 129 checks; UTC epoch/valid minus-one, leap normalization, TZ and locale independence, tm56/offset40 passed\n', [], 0),
             'socket_error': ('socket-error:159 checks ready connect refused clear translated partial null acceptconn\n', [], 0),

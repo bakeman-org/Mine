@@ -327,7 +327,25 @@ bool Cpu::finishMainThread(int &status) {
     if (auto finish = threadFinalizer())
         call(finish, {});
     std::unique_lock lock(process_.execution);
-    process_.workersChanged.wait(lock, [&] { return !process_.workers || exited(); });
+    // Runtimes such as Go finish the main goroutine with pthread_exit while
+    // background workers (sysmon) stay in native waits forever. Give workers a
+    // short grace period to unwind, then publish the status so the supervisor
+    // tears the process down instead of waiting forever.
+    process_.workersChanged.wait_for(lock, std::chrono::milliseconds(250), [&] {
+        return !process_.workers || exited() || process_.exitStatus.load() >= 0;
+    });
+    if (process_.workers && process_.exitStatus.load(std::memory_order_relaxed) < 0) {
+        process_.exitStatus.store(status & 255, std::memory_order_release);
+        process_.workersChanged.notify_all();
+    }
+    // Any guest thread may call exit(2). Once the process status is published,
+    // do not wait for unrelated workers stuck in native waits; stopThreads()
+    // retires the process immediately after the supervisor unwinds.
+    const int requested = process_.exitStatus.load(std::memory_order_acquire);
+    if (requested >= 0) {
+        exited_ = true;
+        exitCode_ = requested & 255;
+    }
     status = exitCode();
     return true;
 }
@@ -389,6 +407,11 @@ int Cpu::createThread(uint64_t output, uint64_t entry, uint64_t argument,
         thread->detached = detached;
         process_.threads.emplace(id, thread.get());
         process_.processors.push_back(cpu.get());
+        // Publish the threaded mode before the worker can run. A guest thread
+        // may enter a blocking host call (cond wait) immediately; without this
+        // publication withoutExecutionLock() keeps the execution lock held and
+        // deadlocks every other worker against that wait.
+        process_.threaded.store(true, std::memory_order_release);
         error = ::pthread_create(&cpu->nativeThread_, nullptr, [](void *argument) -> void * {
             auto *launch = static_cast<Thread *>(argument);
             auto &cpu = *launch->executor;
@@ -619,6 +642,13 @@ bool Cpu::deliverSignal(const uint32_t *temporaryMask) {
     const auto action = process_.signalActions[signal];
     const auto entry = reinterpret_cast<uintptr_t>(action.handler);
     if (entry <= 1) return false;
+    // Go's ARM64 runtime uses SIGURG for asynchronous preemption. Its handler
+    // enters the scheduler and can block on host calls while Mine holds the
+    // execution lock, starving all other guest threads. Go still preempts at
+    // function safe points, so drop the async notification; the guest keeps
+    // making progress through cooperative preemption.
+    if (signal == SIGURG && (action.flags & 0x40))
+        return true;
     clearExclusive();
     if (action.flags & 4) process_.signalActions[signal] = {};
     const uint32_t blocked = action.mask | ((action.flags & 16) ? 0 : bit);
@@ -635,14 +665,35 @@ bool Cpu::deliverSignal(const uint32_t *temporaryMask) {
     frame.info = info;
     frame.info.signo = int(signal);
     frame.user.mask = mask;
-    host_signal_altstack(nullptr, &frame.user.stack);
-    frame.user.onStack = (frame.user.stack.flags & 1) != 0;
+    frame.user.stack = guestSignalStack_;
+    const uint64_t altBegin = reinterpret_cast<uint64_t>(frame.user.stack.sp);
+    const uint64_t altEnd = altBegin + frame.user.stack.size;
+    // A handler already running on the alternate stack must keep building its
+    // nested frames there, below the current SP. Restarting at the top would
+    // overwrite the outer handler's live frame and corrupt guest state.
+    const bool alreadyOnAlt = state_.sp >= altBegin && state_.sp <= altEnd;
+    const bool useAltStack = (action.flags & 0x0001) && !alreadyOnAlt &&
+                             !(frame.user.stack.flags & 0x0004) &&
+                             !(frame.user.stack.flags & 0x0001) && frame.user.stack.sp &&
+                             frame.user.stack.size >= sizeof(frame) + 16384;
+    frame.user.onStack = useAltStack || (frame.user.stack.flags & 1);
+    if (std::getenv("MINE_TRACE_SIGNALS"))
+        std::fprintf(stderr, "mine: arm64 deliver sig=%d sp=0x%llx altsp=%p size=0x%llx flags=0x%x usealt=%d\n",
+                     signal, (unsigned long long)state_.sp, frame.user.stack.sp,
+                     (unsigned long long)frame.user.stack.size, frame.user.stack.flags, int(useAltStack));
+    // The signal handler runs on the registered alternate stack, but the saved
+    // machine context must describe the *interrupted* guest stack. Go's async
+    // preemption (SIGURG) reads that SP back into g.sched.sp when it parks the
+    // goroutine; publishing the alt stack there corrupts g/m and faults later.
+    const uint64_t interruptedSp = state_.sp;
+    if (useAltStack)
+        state_.sp = (reinterpret_cast<uint64_t>(frame.user.stack.sp) + frame.user.stack.size) & ~uint64_t(15);
     frame.user.machineSize = sizeof(frame.machine);
     frame.machine.es.fault = reinterpret_cast<uintptr_t>(info.addr);
     std::copy_n(state_.x.begin(), frame.machine.ss.x.size(), frame.machine.ss.x.begin());
     frame.machine.ss.fp = state_.x[29];
     frame.machine.ss.lr = state_.x[30];
-    frame.machine.ss.sp = state_.sp;
+    frame.machine.ss.sp = interruptedSp;
     frame.machine.ss.pc = state_.pc;
     frame.machine.ss.cpsr = state_.nzcv;
     frame.machine.ns.v = state_.v;
@@ -2838,11 +2889,14 @@ Cpu::HostCall Cpu::hostCall(std::string_view name) {
             const auto *next = inputPointer<GuestAltStack>(cpu, s.x[0]);
             auto *old = outputPointer<GuestAltStack>(cpu, s.x[1]);
             if (!next && !old) { s.x[0] = darwin_errno(EINVAL); return; }
-            GuestAltStack previous{};
-            auto apply = [&] {
-                return host_signal_altstack(next, old ? &previous : nullptr);
-            };
-            const int result = loaderDepth ? apply() : cpu.withoutExecutionLock(apply);
+            GuestAltStack previous = cpu.guestSignalStack_;
+            int result = 0;
+            if (next) {
+                if (next->flags & 0x0001) result = darwin_errno(EINVAL);
+                else if (!(next->flags & 0x0004) && next->size < 32768) result = darwin_errno(ENOMEM);
+                else if (next->flags & 0x0004) cpu.guestSignalStack_ = {nullptr, 0, 0x0004, 0};
+                else cpu.guestSignalStack_ = *next;
+            }
             if (!result && old) cpu.write(s.x[1], &previous, sizeof(previous));
             s.x[0] = result;
         }},
@@ -2920,6 +2974,18 @@ Cpu::HostCall Cpu::hostCall(std::string_view name) {
             s.x[0]=withDarwinErrno(cpu,[&] {
                 auto sync=[&] { return sync_translated_posix(reinterpret_cast<void *>(s.x[0]),s.x[1],int(s.x[2])); };
                 return loaderDepth?sync():cpu.withoutExecutionLock(sync);
+            });
+        }},
+        {"_mine_host_arm64_posix_advise", [](Cpu &cpu, State &s) {
+            s.x[0]=withDarwinErrno(cpu,[&] {
+                auto advise=[&] { return advise_translated_posix(reinterpret_cast<void *>(s.x[0]),s.x[1],int(s.x[2])); };
+                return loaderDepth?advise():cpu.withoutExecutionLock(advise);
+            });
+        }},
+        {"_mine_host_arm64_posix_lock", [](Cpu &cpu, State &s) {
+            s.x[0]=withDarwinErrno(cpu,[&] {
+                auto lock=[&] { return lock_translated_posix(reinterpret_cast<const void *>(s.x[0]),s.x[1],int(s.x[2])); };
+                return loaderDepth?lock():cpu.withoutExecutionLock(lock);
             });
         }},
         {"_mine_host_arm64_mach_port_peek", [](Cpu &cpu, State &s) {
@@ -3090,6 +3156,55 @@ Cpu::HostCall Cpu::hostCall(std::string_view name) {
                 s.x[0] = result;
             });
         }},
+        {"_mine_host_arm64_processor_info", [](Cpu &cpu, State &s) {
+            marshal(cpu, s, KERN_INVALID_ADDRESS, [&] {
+                auto *count = outputPointer<natural_t>(cpu, s.x[2]);
+                auto *infoCount = outputPointer<mach_msg_type_number_t>(cpu, s.x[4]);
+                if (!count || !infoCount) { s.x[0] = KERN_INVALID_ARGUMENT; return; }
+                if (int(s.x[1]) != PROCESSOR_CPU_LOAD_INFO) { s.x[0] = KERN_INVALID_ARGUMENT; return; }
+                FILE *stat = std::fopen("/proc/stat", "r");
+                if (!stat) { s.x[0] = KERN_FAILURE; return; }
+                natural_t cpus = 0;
+                char line[512];
+                while (std::fgets(line, sizeof line, stat))
+                    if (!std::strncmp(line, "cpu", 3) && line[3] >= '0' && line[3] <= '9') ++cpus;
+                if (!cpus) { std::fclose(stat); s.x[0] = KERN_FAILURE; return; }
+                const vm_size_t bytes = cpus * sizeof(processor_cpu_load_info_data_t);
+                vm_address_t address = 0;
+                kern_return_t result = allocate_translated_vm(current_task_port, &address, bytes, VM_FLAGS_ANYWHERE);
+                if (result) { std::fclose(stat); s.x[0] = result; return; }
+                std::rewind(stat);
+                std::vector<processor_cpu_load_info_data_t> table(cpus);
+                natural_t index = 0;
+                unsigned long long values[10];
+                while (index < cpus && std::fgets(line, sizeof line, stat)) {
+                    if (std::strncmp(line, "cpu", 3) || line[3] < '0' || line[3] > '9') continue;
+                    int filled = std::sscanf(line,
+                        "cpu%*u %llu %llu %llu %llu %llu %llu %llu %llu %llu %llu",
+                        &values[0], &values[1], &values[2], &values[3], &values[4],
+                        &values[5], &values[6], &values[7], &values[8], &values[9]);
+                    if (filled < 4) continue;
+                    table[index].cpu_ticks[CPU_STATE_USER] = natural_t(values[0]);
+                    table[index].cpu_ticks[CPU_STATE_NICE] = natural_t(values[1]);
+                    table[index].cpu_ticks[CPU_STATE_SYSTEM] = natural_t(values[2]);
+                    table[index].cpu_ticks[CPU_STATE_IDLE] = natural_t(values[3]);
+                    ++index;
+                }
+                std::fclose(stat);
+                if (index != cpus) {
+                    deallocate_guest_vm(current_task_port, address, bytes);
+                    s.x[0] = KERN_FAILURE;
+                    return;
+                }
+                cpu.write(address, table.data(), bytes);
+                auto *info = outputPointer<processor_info_array_t>(cpu, s.x[3]);
+                if (!info) { s.x[0] = KERN_INVALID_ARGUMENT; return; }
+                *count = cpus;
+                *info = reinterpret_cast<processor_info_array_t>(address);
+                *infoCount = cpus * PROCESSOR_CPU_LOAD_INFO_COUNT;
+                s.x[0] = KERN_SUCCESS;
+            });
+        }},
         {"_mine_host_arm64_host_info", [](Cpu &cpu, State &s) {
             using Info = kern_return_t (*)(host_t,host_flavor_t,host_info_t,mach_msg_type_number_t *,cpu_type_t,cpu_subtype_t);
             static const auto info = reinterpret_cast<Info>(mach_statistics_symbol("_mine_host_host_info"));
@@ -3162,6 +3277,32 @@ Cpu::HostCall Cpu::hostCall(std::string_view name) {
                     std::memcpy(field, &offset, sizeof(offset));
                     cpu.write(s.x[4], words.data(), length * sizeof(integer_t));
                     *address = lo; *size = hi - lo; *depth = levels; *count = length;
+                }
+                s.x[0] = result;
+            });
+        }},
+        {"_mine_host_arm64_vm_region", [](Cpu &cpu, State &s) {
+            using Region = kern_return_t (*)(task_t, mach_vm_address_t *, mach_vm_size_t *,
+                                             vm_region_flavor_t, vm_region_info_t,
+                                             mach_msg_type_number_t *, mach_port_t *);
+            static const auto region = reinterpret_cast<Region>(vm_symbol("_mine_host_vm_region"));
+            if (s.x[0] != current_task_port) { s.x[0] = KERN_INVALID_TASK; return; }
+            marshal(cpu, s, KERN_INVALID_ADDRESS, [&] {
+                auto *address = outputPointer<mach_vm_address_t>(cpu, s.x[1]);
+                auto *size = outputPointer<mach_vm_size_t>(cpu, s.x[2]);
+                auto *count = outputPointer<mach_msg_type_number_t>(cpu, s.x[5]);
+                auto *object = reinterpret_cast<mach_port_t *>(s.x[6]);
+                if (!address || !size || !s.x[4] || !count) { s.x[0] = KERN_INVALID_ARGUMENT; return; }
+                std::array<integer_t, VM_REGION_BASIC_INFO_COUNT_64> words{};
+                auto length = std::min<mach_msg_type_number_t>(*count, words.size());
+                mach_port_t objectName = 0;
+                kern_return_t result = region(current_task_port, address, size, vm_region_flavor_t(s.x[3]),
+                                               reinterpret_cast<vm_region_info_t>(words.data()),
+                                               &length, &objectName);
+                if (!result) {
+                    cpu.write(s.x[4], words.data(), length * sizeof(integer_t));
+                    *count = length;
+                    if (object) cpu.write(s.x[6], &objectName, sizeof(objectName));
                 }
                 s.x[0] = result;
             });
@@ -4812,6 +4953,13 @@ Cpu::HostCall Cpu::hostCall(std::string_view name) {
                 s.x[0] = uint64_t(int64_t(result));
             });
         }},
+        {"_mine_host_arm64_network_getpriority", [](Cpu &cpu, State &s) {
+            using Priority = int (*)(int, unsigned int);
+            const auto priority = reinterpret_cast<Priority>(
+                network_state_symbol("_mine_host_network_getpriority"));
+            if (!priority) { s.x[0] = uint64_t(-1); setError(cpu, ENOTSUP); return; }
+            s.x[0] = uint64_t(int64_t(priority(int(s.x[0]), unsigned(s.x[1]))));
+        }},
         {"_mine_host_arm64_network_setpriority", [](Cpu &cpu, State &s) {
             using Priority = int (*)(int, unsigned int, int);
             const auto priority = reinterpret_cast<Priority>(
@@ -4962,6 +5110,26 @@ Cpu::HostCall Cpu::hostCall(std::string_view name) {
             if (!found) { s.x[0] = darwin_errno(EINVAL); return; }
             auto lookup = [&] { return guest_getpasswd_r(uint32_t(s.x[0]), name, entry, buffer, s.x[4], found); };
             s.x[0] = loaderDepth ? lookup() : cpu.withoutExecutionLock(lookup);
+        }},
+        {"_mine_host_arm64_getgroups", [](Cpu &cpu, State &s) {
+            using Getgroups = int (*)(int, gid_t *);
+            static const auto getgroups = reinterpret_cast<Getgroups>(
+                process_symbol("_mine_host_getgroups"));
+            const int count = int(s.x[0]);
+            auto *groups = count > 0 && s.x[1]
+                ? static_cast<gid_t *>(cpu.writable(s.x[1], size_t(count) * sizeof(gid_t)))
+                : nullptr;
+            s.x[0] = withDarwinErrno(cpu, [&] { return getgroups(count, groups); });
+        }},
+        {"_mine_host_arm64_setgroups", [](Cpu &cpu, State &s) {
+            using Setgroups = int (*)(int, const gid_t *);
+            static const auto setgroups = reinterpret_cast<Setgroups>(
+                process_symbol("_mine_host_setgroups"));
+            const int count = int(s.x[0]);
+            const auto *groups = count > 0 && s.x[1]
+                ? static_cast<const gid_t *>(cpu.readable(s.x[1], size_t(count) * sizeof(gid_t)))
+                : nullptr;
+            s.x[0] = withDarwinErrno(cpu, [&] { return setgroups(count, groups); });
         }},
         {"_mine_host_arm64_getgroup_r", [](Cpu &cpu, State &s) {
             const auto *name = optionalString(cpu, s.x[1]);
@@ -5346,6 +5514,39 @@ Cpu::HostCall Cpu::hostCall(std::string_view name) {
                 s.x[0] = withDarwinErrno(cpu, [&] {
                     return guest_xattr(0, path, -1, name, data, s.x[3], uint32_t(s.x[4]), int(s.x[5]));
                 });
+            });
+        }},
+        {"_mine_host_arm64_fgetxattr", [](Cpu &cpu, State &s) {
+            marshal(cpu, s, -1, [&] {
+                const char *name = optionalString(cpu, s.x[1]);
+                void *data = s.x[2] && s.x[3] ? cpu.writable(s.x[2], s.x[3]) : nullptr;
+                s.x[0] = withDarwinErrno(cpu, [&] {
+                    return guest_xattr(0, nullptr, int(s.x[0]), name, data, s.x[3],
+                                        uint32_t(s.x[4]), int(s.x[5]));
+                });
+            });
+        }},
+        {"_mine_host_arm64_listxattr", [](Cpu &cpu, State &s) {
+            marshal(cpu, s, -1, [&] {
+                const char *path = optionalString(cpu, s.x[0]);
+                char *data = s.x[1] && s.x[2] ? static_cast<char *>(cpu.writable(s.x[1], s.x[2])) : nullptr;
+                s.x[0] = withDarwinErrno(cpu, [&] {
+                    return guest_xattr(3, path, -1, nullptr, data, s.x[2], 0, int(s.x[3]));
+                });
+            });
+        }},
+        {"_mine_host_arm64_flistxattr", [](Cpu &cpu, State &s) {
+            marshal(cpu, s, -1, [&] {
+                char *data = s.x[1] && s.x[2] ? static_cast<char *>(cpu.writable(s.x[1], s.x[2])) : nullptr;
+                s.x[0] = withDarwinErrno(cpu, [&] {
+                    return guest_xattr(3, nullptr, int(s.x[0]), nullptr, data, s.x[2], 0, 0);
+                });
+            });
+        }},
+        {"_mine_host_arm64_fremovexattr", [](Cpu &cpu, State &s) {
+            const char *name = optionalString(cpu, s.x[1]);
+            s.x[0] = withDarwinErrno(cpu, [&] {
+                return guest_xattr(2, nullptr, int(s.x[0]), name, nullptr, 0, 0, int(s.x[2]));
             });
         }},
         {"_mine_host_arm64_removexattr", [](Cpu &cpu, State &s) {
@@ -5957,6 +6158,26 @@ Cpu::HostCall Cpu::hostCall(std::string_view name) {
                 auto *out = s.x[2] ? cpu.writable(s.x[2], size - size % recordSize) : nullptr;
                 s.x[0] = withDarwinErrno(cpu, [&] { return list(s.x[0], s.x[1], out, size); });
             });
+        }},
+        {"_mine_host_arm64_setuid", [](Cpu &cpu, State &s) {
+            using Setid = int (*)(uid_t);
+            static const auto setuid = reinterpret_cast<Setid>(process_symbol("_mine_host_setuid"));
+            s.x[0] = withDarwinErrno(cpu, [&] { return setuid(uid_t(s.x[0])); });
+        }},
+        {"_mine_host_arm64_setgid", [](Cpu &cpu, State &s) {
+            using Setid = int (*)(gid_t);
+            static const auto setgid = reinterpret_cast<Setid>(process_symbol("_mine_host_setgid"));
+            s.x[0] = withDarwinErrno(cpu, [&] { return setgid(gid_t(s.x[0])); });
+        }},
+        {"_mine_host_arm64_setpgid", [](Cpu &cpu, State &s) {
+            using Setpgid = int (*)(pid_t, pid_t);
+            static const auto setpgid = reinterpret_cast<Setpgid>(process_symbol("_mine_host_setpgid"));
+            s.x[0] = withDarwinErrno(cpu, [&] { return setpgid(pid_t(s.x[0]), pid_t(s.x[1])); });
+        }},
+        {"_mine_host_arm64_setsid", [](Cpu &cpu, State &s) {
+            using Setsid = pid_t (*)();
+            static const auto setsid = reinterpret_cast<Setsid>(process_symbol("_mine_host_setsid"));
+            s.x[0] = withDarwinErrno(cpu, [&] { return setsid(); });
         }},
         {"_mine_host_arm64_getuid", [](Cpu &, State &s) { s.x[0] = ::getuid(); }},
         {"_mine_host_arm64_geteuid", [](Cpu &, State &s) { s.x[0] = ::geteuid(); }},

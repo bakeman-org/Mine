@@ -662,8 +662,10 @@ Operation decode(uint32_t word) {
         op = Opcode::FloatingAbsDifference;
     else if (match(0xbf208c00, 0x0e000800) && ((word >> 12) & 3) &&
              ((word >> 30 & 1) || (word >> 22 & 3) != 3)) op = Opcode::VectorPermute;
-    else if (match(0xffffffe0, 0xd53bd060) || match(0xffdfffc0, 0xd51b4400) ||
-             match(0xffdfffe0, 0xd51b4200))
+    else if (match(0xffffffe0, 0xd53bd060) || match(0xffffffe0, 0xd53b00e0) ||
+             match(0xffffffe0, 0xd53be000) || match(0xffffffe0, 0xd53be020) ||
+             match(0xffffffe0, 0xd53be040) ||
+             match(0xffdfffc0, 0xd51b4400) || match(0xffdfffe0, 0xd51b4200))
         op = Opcode::SystemRegister;
     else if ((match(0xffff8000, 0xdac10000) && ((word >> 10 & 31) < 8 ||
                   ((word >> 10 & 31) < 18 && (word >> 5 & 31) == 31))) ||
@@ -3057,6 +3059,26 @@ void Cpu::execute(const Operation &operation) {
     case Opcode::SystemRegister: {
         if ((word & ~31u) == 0xd53bd060) {
             set(state_, d, threadPointer(), 64);
+            return;
+        }
+        if ((word & ~31u) == 0xd53b00e0) {
+            // DCZID_EL0: DZP (bit 4) tells user space that DC ZVA is not
+            // available. Report it so Go/optimized memset routines use a
+            // supported scalar or vector zeroing loop.
+            set(state_, d, uint64_t(0x10), 64);
+            return;
+        }
+        if ((word & ~31u) == 0xd53be000) {
+            // CNTFRQ_EL0: Apple silicon exposes a 24 MHz timebase.
+            set(state_, d, uint64_t(24'000'000), 64);
+            return;
+        }
+        if ((word & ~31u) == 0xd53be020 || (word & ~31u) == 0xd53be040) {
+            // CNTVCT_EL0/CNTPCT_EL0: virtual/physical counters at CNTFRQ.
+            using namespace std::chrono;
+            const auto elapsed = duration_cast<nanoseconds>(
+                steady_clock::now().time_since_epoch()).count();
+            set(state_, d, uint64_t(elapsed * 24 / 1000), 64);
             return;
         }
         if ((word & 0xffdfffe0) == 0xd51b4200) {

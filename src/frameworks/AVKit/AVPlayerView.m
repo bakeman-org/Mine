@@ -24,7 +24,7 @@ static char currentItemContext;
     NSSlider *_position;
 }
 
-- (CALayer *)makeBackingLayer { return [AVSampleBufferDisplayLayer layer]; }
+- (CALayer *)makeBackingLayer { return [[[AVSampleBufferDisplayLayer alloc] init] autorelease]; }
 - (AVSampleBufferDisplayLayer *)displayLayer { return (AVSampleBufferDisplayLayer *)self.layer; }
 
 - (void)mineSetUp {

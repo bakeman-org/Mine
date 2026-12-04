@@ -126,6 +126,7 @@ CGEventTimestamp CGEventGetTimestamp(CGEventRef);
 CGEventType CGEventGetType(CGEventRef);
 int64_t CGEventGetIntegerValueField(CGEventRef,CGEventField);
 CGEventRef CGEventCreateFromData(CGEventSourceRef,CFDataRef);
+CFDataRef CGEventCreateData(CFAllocatorRef,CGEventRef);
 CGEventSourceRef CGEventSourceCreate(CGEventSourceStateID);
 CGEventFlags CGEventSourceFlagsState(CGEventSourceStateID);
 void CGEventKeyboardSetUnicodeString(CGEventRef,unsigned long,const unsigned short *);

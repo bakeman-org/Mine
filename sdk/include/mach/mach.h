@@ -30,6 +30,9 @@
 extern "C" {
 #endif
 extern mach_port_t mach_task_self_;
+/* libsystem_kernel also exports a functional alias; dlsym-based runtimes
+ * (for example Go's purego) request "_mach_task_self" by name. */
+mach_port_t mach_task_self(void);
 extern mach_port_t bootstrap_port;
 #define TASK_BOOTSTRAP_PORT 4
 kern_return_t task_get_special_port(task_t task, int which, mach_port_t *port);

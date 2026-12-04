@@ -226,8 +226,13 @@ int host_mutex(int operation, void *object, int type) {
                 return initialize_mutex_locked(shard, object, type);
             int error = 0;
             Mutex *raw = get_mutex_raw_locked(shard, object, error);
-            if (!raw)
+            if (!raw) {
+                if (std::getenv("MINE_TRACE_SYNC"))
+                    std::fprintf(stderr, "mine: mutex op=%d object=%p sig=0x%llx error=%d\n",
+                                 operation, object,
+                                 static_cast<unsigned long long>(signature(object)), error);
                 return error;
+            }
             if (operation == 1) {
                 int result = pthread_mutex_destroy(&raw->native);
                 if (result)
@@ -262,8 +267,13 @@ int host_mutex_trylock(void *object) {
         std::lock_guard lock(shard.mutex);
         int error = 0;
         Mutex *raw = get_mutex_raw_locked(shard, object, error);
-        if (!raw)
+        if (!raw) {
+            if (std::getenv("MINE_TRACE_SYNC"))
+                std::fprintf(stderr, "mine: mutex trylock object=%p sig=0x%llx error=%d\n",
+                             object,
+                             static_cast<unsigned long long>(signature(object)), error);
             return error;
+        }
         return darwin_errno(pthread_mutex_trylock(&raw->native));
     } catch (const std::bad_alloc &) {
         return 12;

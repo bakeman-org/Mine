@@ -183,6 +183,21 @@ int fstat(int fd, struct stat *out) {
 int fstatat(int fd, const char *path, struct stat *out, int flags) {
     return mine_host_statat(fd, path, out, flags);
 }
+/* Darwin x86_64 clients built against the 64-bit inode kernel layout import
+ * stat64 & friends as separate entry points into libSystem. Mine's guest
+ * struct stat is already that layout, so the 64-bit names just forward. */
+int stat64(const char *path, struct stat *out) {
+    return stat(path, out);
+}
+int lstat64(const char *path, struct stat *out) {
+    return lstat(path, out);
+}
+int fstat64(int fd, struct stat *out) {
+    return fstat(fd, out);
+}
+int fstatat64(int fd, const char *path, struct stat *out, int flags) {
+    return fstatat(fd, path, out, flags);
+}
 extern int mine_host_fstatfs(int, struct statfs *);
 int fstatfs(int fd, struct statfs *out) { return mine_host_fstatfs(fd, out); }
 int statvfs(const char *path, struct statvfs *out) {

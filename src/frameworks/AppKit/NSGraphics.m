@@ -488,6 +488,22 @@ static CGFloat mineLinearToSRGB(CGFloat value) {
     });
     return colors[role-1];
 }
++ (NSColor *)colorWithName:(NSColorName)name dynamicProvider:(NSColor * (^)(NSAppearance *appearance))provider {
+    NSUInteger role = systemColorRole(@"System", name);
+    if (role) {
+        static NSColor *colors[sizeof(systemColors)/sizeof(systemColors[0])];
+        static dispatch_once_t once;
+        dispatch_once(&once, ^{
+            for (NSUInteger index=0;index<sizeof(colors)/sizeof(colors[0]);++index) {
+                NSColor *color=[[NSColor alloc] init];color->_semanticRole=index+1;
+                colors[index]=color;
+            }
+        });
+        return colors[role-1];
+    }
+    NSColor *resolved = provider ? provider(nil) : nil;
+    return resolved ?: [NSColor colorWithSRGBRed:0 green:0 blue:0 alpha:1];
+}
 - (instancetype)initWithSRGBRed:(CGFloat)r green:(CGFloat)g blue:(CGFloat)b alpha:(CGFloat)a {
     if ((self=[super init])) {
         _red=r;_green=g;_blue=b;_alpha=a;

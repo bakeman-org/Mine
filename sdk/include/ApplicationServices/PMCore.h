@@ -70,6 +70,28 @@ PMSessionError PMPrinterSetOutputResolution(PMPrinter, const PMResolution *);
 PMSessionError PMGetAdjustedPaperRect(PMPageFormat, PMRect *);
 PMSessionError PMGetAdjustedPageRect(PMPageFormat, PMRect *);
 PMSessionError PMGetOrientation(PMPageFormat, PMOrientation *);
+typedef uint32_t PMPrinterState;
+enum { kPMPrinterIdle = 3, kPMPrinterProcessing = 4, kPMPrinterStopped = 5 };
+PMSessionError PMRetain(void *);
+PMSessionError PMCreatePageFormat(PMPageFormat *);
+PMSessionError PMCreatePrintSettings(PMPrintSettings *);
+PMSessionError PMSessionDefaultPageFormat(PMPrintSession, PMPageFormat);
+PMSessionError PMSessionDefaultPrintSettings(PMPrintSession, PMPrintSettings);
+PMSessionError PMGetCollate(PMPrintSettings, Boolean *);
+PMSessionError PMGetCopies(PMPrintSettings, uint32_t *);
+PMSessionError PMGetDuplex(PMPrintSettings, PMDuplexMode *);
+PMSessionError PMPrintSettingsGetJobName(PMPrintSettings, CFStringRef *);
+PMSessionError PMPaperCreateLocalizedName(PMPaper, PMPrinter, CFStringRef *);
+PMSessionError PMPrinterGetName(PMPrinter, CFStringRef *);
+PMSessionError PMPrinterCopyDescriptionURL(PMPrinter, CFStringRef, CFURLRef *);
+PMSessionError PMPrinterGetLocation(PMPrinter, CFStringRef *);
+PMSessionError PMPrinterGetMakeAndModelName(PMPrinter, CFStringRef *);
+PMSessionError PMPrinterGetMimeTypes(PMPrinter, PMPaper, CFArrayRef *);
+PMSessionError PMPrinterGetOutputResolution(PMPrinter, PMPaper, PMResolution *);
+PMSessionError PMPrinterGetState(PMPrinter, PMPrinterState *);
+Boolean PMPrinterIsDefault(PMPrinter);
+PMSessionError PMPrinterIsRemote(PMPrinter, Boolean *);
+PMSessionError PMServerCreatePrinterList(CFArrayRef *);
 #ifdef __cplusplus
 }
 #endif

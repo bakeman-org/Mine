@@ -28,6 +28,9 @@ extern const CFStringRef kAudioComponentInstanceInvalidationNotification;
 typedef UInt32 ExtAudioFilePropertyID, AudioQueuePropertyID, AudioQueueParameterID;
 typedef float AudioQueueParameterValue;
 typedef void (*AudioQueueOutputCallback)(void *, AudioQueueRef, AudioQueueBufferRef);
+typedef void (*AudioQueueInputCallback)(void *, AudioQueueRef, AudioQueueBufferRef,
+                                        const AudioTimeStamp *, UInt32,
+                                        const AudioStreamPacketDescription *);
 typedef void (*AudioQueuePropertyListenerProc)(void *, AudioQueueRef, AudioQueuePropertyID);
 typedef uint32_t AudioFormatPropertyID, AudioConverterPropertyID;
 enum {
@@ -84,6 +87,8 @@ OSStatus ExtAudioFileWrite(ExtAudioFileRef,UInt32,const AudioBufferList *);
 OSStatus ExtAudioFileSeek(ExtAudioFileRef,int64_t);
 OSStatus AudioQueueNewOutput(const AudioStreamBasicDescription *, AudioQueueOutputCallback, void *, CFRunLoopRef,
                              CFStringRef, UInt32, AudioQueueRef *);
+OSStatus AudioQueueNewInput(const AudioStreamBasicDescription *, AudioQueueInputCallback, void *, CFRunLoopRef,
+                            CFStringRef, UInt32, AudioQueueRef *);
 OSStatus AudioQueueDispose(AudioQueueRef, Boolean);
 OSStatus AudioQueueAllocateBuffer(AudioQueueRef, UInt32, AudioQueueBufferRef *);
 OSStatus AudioQueueFreeBuffer(AudioQueueRef, AudioQueueBufferRef);

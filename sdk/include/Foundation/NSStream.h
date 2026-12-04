@@ -33,6 +33,17 @@ FOUNDATION_EXPORT NSStreamPropertyKey const NSStreamDataWrittenToMemoryStreamKey
     NSStreamNetworkServiceTypeBackground, NSStreamNetworkServiceTypeVideo,
     NSStreamNetworkServiceTypeVoice, NSStreamNetworkServiceTypeVoIP,
     NSStreamNetworkServiceTypeCallSignaling;
+FOUNDATION_EXPORT NSStreamPropertyKey const NSStreamSocketSecurityLevelKey,
+    NSStreamSOCKSProxyConfigurationKey, NSStreamSOCKSProxyHostKey,
+    NSStreamSOCKSProxyPortKey, NSStreamSOCKSProxyVersionKey,
+    NSStreamSOCKSProxyUserKey, NSStreamSOCKSProxyPasswordKey;
+FOUNDATION_EXPORT NSString *const NSStreamSocketSecurityLevelNone;
+FOUNDATION_EXPORT NSString *const NSStreamSocketSecurityLevelSSLv2;
+FOUNDATION_EXPORT NSString *const NSStreamSocketSecurityLevelSSLv3;
+FOUNDATION_EXPORT NSString *const NSStreamSocketSecurityLevelTLSv1;
+FOUNDATION_EXPORT NSString *const NSStreamSocketSecurityLevelNegotiatedSSL;
+FOUNDATION_EXPORT NSString *const NSStreamSOCKSProxyVersion4;
+FOUNDATION_EXPORT NSString *const NSStreamSOCKSProxyVersion5;
 @interface NSStream : NSObject
 - (void)open;
 - (void)close;

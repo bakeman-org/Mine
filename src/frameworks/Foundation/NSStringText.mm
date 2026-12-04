@@ -406,6 +406,16 @@ static bool lineTerminator(unichar c) {
 - (NSInteger)integerValue {
     return (NSInteger)self.longLongValue;
 }
+- (unsigned long long)unsignedLongLongValue {
+    const char *s = self.UTF8String;
+    return s ? strtoull(s, NULL, 10) : 0;
+}
+- (NSUInteger)unsignedIntegerValue {
+    return (NSUInteger)self.unsignedLongLongValue;
+}
+- (unsigned int)unsignedIntValue {
+    return (unsigned int)self.unsignedLongLongValue;
+}
 - (int)intValue {
     long long n = self.longLongValue;
     return n > INT_MAX ? INT_MAX : n < INT_MIN ? INT_MIN : (int)n;

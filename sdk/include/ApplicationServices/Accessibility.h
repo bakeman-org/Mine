@@ -16,6 +16,7 @@ enum { kAXValueCGPointType = 1, kAXValueCGSizeType = 2, kAXValueCGRectType = 3 }
 extern CFStringRef const kAXTrustedCheckOptionPrompt;
 
 Boolean AXIsProcessTrustedWithOptions(CFDictionaryRef options);
+Boolean AXIsProcessTrusted(void);
 AXUIElementRef AXUIElementCreateApplication(pid_t pid);
 AXError AXUIElementCopyAttributeValue(AXUIElementRef element, CFStringRef attribute, CFTypeRef *value);
 AXError AXUIElementCopyAttributeValues(AXUIElementRef element, CFStringRef attribute,

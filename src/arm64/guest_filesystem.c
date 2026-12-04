@@ -53,6 +53,10 @@ extern int mine_host_arm64_fcopyfile(int, int, copyfile_flags_t);
 extern int mine_host_arm64_clonefile(int, const char *, int, const char *, uint32_t);
 extern int mine_host_arm64_file_upload_snapshot(int, int, int, const uint64_t *, uint64_t);
 extern ssize_t mine_host_arm64_getxattr(const char *, const char *, void *, size_t, uint32_t, int);
+extern ssize_t mine_host_arm64_fgetxattr(int, const char *, void *, size_t, uint32_t, int);
+extern ssize_t mine_host_arm64_listxattr(const char *, char *, size_t, int);
+extern ssize_t mine_host_arm64_flistxattr(int, char *, size_t);
+extern int mine_host_arm64_fremovexattr(int, const char *, int);
 extern int mine_host_arm64_removexattr(const char *, const char *, int);
 extern int mine_host_arm64_fsetxattr(int, const char *, const void *, size_t, uint32_t, int);
 extern int mine_host_arm64_file_is_alias(const char *);
@@ -179,6 +183,20 @@ int mine_file_upload_snapshot(int source, int destination, int staging, const ui
 ssize_t getxattr(const char *path, const char *name, void *data, size_t bytes,
                  uint32_t position, int options) {
     return mine_host_arm64_getxattr(path, name, data, bytes, position, options);
+}
+ssize_t fgetxattr(int fd, const char *name, void *data, size_t bytes,
+                  uint32_t position, int options) {
+    return mine_host_arm64_fgetxattr(fd, name, data, bytes, position, options);
+}
+ssize_t listxattr(const char *path, char *data, size_t bytes, int options) {
+    return mine_host_arm64_listxattr(path, data, bytes, options);
+}
+ssize_t flistxattr(int fd, char *data, size_t bytes, int options) {
+    (void)options;
+    return mine_host_arm64_flistxattr(fd, data, bytes);
+}
+int fremovexattr(int fd, const char *name, int options) {
+    return mine_host_arm64_fremovexattr(fd, name, options);
 }
 int removexattr(const char *path, const char *name, int options) {
     return mine_host_arm64_removexattr(path, name, options);

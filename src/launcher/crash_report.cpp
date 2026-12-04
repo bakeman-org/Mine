@@ -281,6 +281,71 @@ void dump_registers(ucontext_t *context) {
 #endif
 }
 
+int guest_mem_fd = -1;
+bool safe_read(uintptr_t address, void *buffer, std::size_t length) {
+    if (guest_mem_fd < 0) guest_mem_fd = ::open("/proc/self/mem", O_RDONLY | O_CLOEXEC);
+    if (guest_mem_fd < 0) return false;
+    const ssize_t got = ::pread(guest_mem_fd, buffer, length, static_cast<off_t>(address));
+    return got == static_cast<ssize_t>(length);
+}
+
+void dump_memory(uintptr_t address, std::size_t length) {
+    emit_text("--- memory @");
+    emit_hex(address);
+    emit_text(" (");
+    char size_text[24];
+    const int size_length = std::snprintf(size_text, sizeof size_text, "%zu", length);
+    if (size_length > 0) emit(size_text, static_cast<std::size_t>(size_length));
+    emit_text(" bytes) ---\n");
+    unsigned char buffer[16];
+    for (std::size_t offset = 0; offset < length; offset += 16) {
+        std::size_t chunk = length - offset;
+        if (chunk > sizeof buffer) chunk = sizeof buffer;
+        emit_hex(address + offset);
+        emit_text(":");
+        if (!safe_read(address + offset, buffer, chunk)) {
+            emit_text(" <unreadable>\n");
+            break;
+        }
+        for (std::size_t i = 0; i < chunk; ++i) {
+            char hex[4];
+            const int length_written = std::snprintf(hex, sizeof hex, " %02x", buffer[i]);
+            if (length_written > 0) emit(hex, static_cast<std::size_t>(length_written));
+        }
+        emit_text("\n");
+    }
+}
+
+void dump_chain(ucontext_t *context) {
+#if defined(__x86_64__)
+    const uintptr_t global = static_cast<uintptr_t>(context->uc_mcontext.gregs[REG_R13]);
+    emit_text("--- guest chain ---\n");
+    emit_text("global(R13)=");
+    emit_hex(global);
+    emit_text("\n");
+    uintptr_t object = 0;
+    if (!safe_read(global, &object, sizeof object) || object == 0) {
+        emit_text("object unreadable/null\n");
+        return;
+    }
+    emit_text("object=");
+    emit_hex(object);
+    emit_text("\n");
+    dump_memory(object, 96);
+    uintptr_t member = 0;
+    if (!safe_read(object + 0x10, &member, sizeof member) || member == 0) {
+        emit_text("member(+0x10) unreadable/null\n");
+        return;
+    }
+    emit_text("member(+0x10)=");
+    emit_hex(member);
+    emit_text("\n");
+    dump_memory(member, 96);
+#else
+    (void)context;
+#endif
+}
+
 int open_crash_log() {
     if (!log_file_enabled) return -1;
     char path[path_capacity + 32];
@@ -323,6 +388,21 @@ void crash_handler(int signal, siginfo_t *info, void *context_pointer) {
                          : sizeof header - 1);
 
     dump_verbose_ring();
+    if (std::getenv("MINE_CRASH_REGISTERS"))
+        dump_registers(context);
+    if (std::getenv("MINE_CRASH_STACK_DUMP")) {
+        auto *ctx = static_cast<ucontext_t *>(context);
+        const uintptr_t sp = static_cast<uintptr_t>(ctx->uc_mcontext.gregs[REG_RSP]);
+        emit_text("--- stack words ---\n");
+        const uintptr_t *words = reinterpret_cast<const uintptr_t *>(sp);
+        for (unsigned i = 0; i < 256; ++i) {
+            emit_hex(words[i]);
+            emit_text(i % 4 == 3 ? "\n" : " ");
+        }
+        emit_text("\n--- end stack words ---\n");
+    }
+    if (std::getenv("MINE_CRASH_CHAIN"))
+        dump_chain(static_cast<ucontext_t *>(context));
 
     collect_frames(context);
     emit_text("--- host backtrace ---\n");

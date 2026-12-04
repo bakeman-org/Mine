@@ -190,3 +190,49 @@ NSString *const NSTouchBarItemIdentifierOtherItemsProxy = @"NSTouchBarItemIdenti
 NSString *const NSWorkspaceDidDeactivateApplicationNotification = @"NSWorkspaceDidDeactivateApplicationNotification";
 NSString *const NSWorkspaceSessionDidBecomeActiveNotification = @"NSWorkspaceSessionDidBecomeActiveNotification";
 NSString *const NSWorkspaceSessionDidResignActiveNotification = @"NSWorkspaceSessionDidResignActiveNotification";
+
+/* Template and navigation image names used by toolbar/table clients. */
+NSString *const NSImageNameAddTemplate = @"NSAddTemplate";
+NSString *const NSImageNameRemoveTemplate = @"NSRemoveTemplate";
+NSString *const NSImageNameGoBackTemplate = @"NSGoBackTemplate";
+NSString *const NSImageNameGoForwardTemplate = @"NSGoForwardTemplate";
+NSString *const NSImageNameRefreshTemplate = @"NSRefreshTemplate";
+
+/* Image frame metadata keys. */
+NSString *const NSImageFrameCount = @"NSImageFrameCount";
+NSString *const NSImageCurrentFrame = @"NSImageCurrentFrame";
+NSString *const NSImageCurrentFrameDuration = @"NSImageCurrentFrameDuration";
+NSString *const NSImageLoopCount = @"NSImageLoopCount";
+
+/* Device and calendar constants. */
+NSString *const NSDeviceResolution = @"NSDeviceResolution";
+NSString *const NSDeviceIsPrinter = @"NSDeviceIsPrinter";
+NSString *const NSChineseCalendar = @"NSChineseCalendar";
+NSString *const NSGregorianCalendar = @"NSGregorianCalendar";
+
+/* Notification names. */
+NSNotificationName const NSApplicationDidChangeOcclusionStateNotification =
+    @"NSApplicationDidChangeOcclusionStateNotification";
+NSNotificationName const NSCalendarDayChangedNotification = @"NSCalendarDayChangedNotification";
+NSNotificationName const NSSystemClockDidChangeNotification = @"NSSystemClockDidChangeNotification";
+NSNotificationName const NSWindowDidExposeNotification = @"NSWindowDidExposeNotification";
+NSNotificationName const NSScrollViewWillStartLiveMagnifyNotification =
+    @"NSScrollViewWillStartLiveMagnifyNotification";
+NSNotificationName const NSScrollViewDidEndLiveMagnifyNotification =
+    @"NSScrollViewDidEndLiveMagnifyNotification";
+NSNotificationName const NSTextStorageDidProcessEditingNotification =
+    @"NSTextStorageDidProcessEditingNotification";
+NSNotificationName const NSTextViewDidChangeSelectionNotification =
+    @"NSTextViewDidChangeSelectionNotification";
+
+/* Table/outline view user-info keys and tooltip attributes. */
+NSString *const NSTableViewRowViewKey = @"NSTableViewRowViewKey";
+NSString *const NSOutlineViewDisclosureButtonKey = @"NSOutlineViewDisclosureButtonKey";
+NSString *const NSToolTipAttributeName = @"NSToolTipAttribute";
+
+/* Accessibility subroles. */
+NSString *const NSAccessibilityFullScreenButtonSubrole = @"AXFullScreenButton";
+
+/* Text document and printing flags. */
+NSString *const NSRTFDTextDocumentType = @"NSRTFDTextDocumentType";
+NSString *const NSPrintHeaderAndFooter = @"NSPrintHeaderAndFooter";

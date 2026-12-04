@@ -52,7 +52,10 @@
 @implementation NSTextContainer {
     __weak NSLayoutManager *_manager;
     __weak NSTextView *_textView;
+    NSInteger _lineBreakMode;
 }
+- (NSInteger)lineBreakMode { return _lineBreakMode; }
+- (void)setLineBreakMode:(NSInteger)mode { _lineBreakMode = mode; }
 - (instancetype)init {
     return [self initWithContainerSize:NSMakeSize(1e7, 1e7)];
 }
@@ -235,7 +238,16 @@ size_t lineEnd(const std::vector<Cluster> &clusters, size_t first, double availa
     std::vector<NSRange> _containerRanges;
     NSUInteger _glyphCount;
     BOOL _valid;
+    NSInteger _typesetterBehavior;
 }
+- (NSInteger)typesetterBehavior { return _typesetterBehavior; }
+- (void)setTypesetterBehavior:(NSInteger)behavior { _typesetterBehavior = behavior; }
+- (void)ensureLayoutForTextContainer:(NSTextContainer *)container { (void)container; }
+- (void)ensureLayoutForBoundingRect:(NSRect)rect inTextContainer:(NSTextContainer *)container {
+    (void)rect; (void)container;
+}
+- (void)ensureLayoutForCharacterRange:(NSRange)range { (void)range; }
+- (void)ensureLayoutForGlyphRange:(NSRange)range { (void)range; }
 - (CGFloat)defaultLineHeightForFont:(NSFont *)font
 {
     return font.pointSize * 1.2;

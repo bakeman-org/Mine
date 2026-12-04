@@ -2,6 +2,8 @@
 #pragma once
 #import <Foundation/Foundation.h>
 #import <AppKit/NSColorSpace.h>
+typedef NSString *NSColorName;
+@class NSAppearance;
 typedef NSInteger NSColorType;
 enum { NSColorTypeComponentBased=0,NSColorTypePattern=1,NSColorTypeCatalog=2 };
 typedef NSUInteger NSControlTint;
@@ -28,6 +30,7 @@ enum { NSDefaultControlTint=0,NSBlueControlTint=1,NSGraphiteControlTint=6,NSClea
 + (NSColor *)colorNamed:(NSString *)name;
 + (NSColor *)colorNamed:(NSString *)name bundle:(NSBundle *)bundle;
 + (NSColor *)colorWithCatalogName:(NSString *)catalog colorName:(NSString *)name;
++ (NSColor *)colorWithName:(NSColorName)name dynamicProvider:(NSColor * (^)(NSAppearance *appearance))provider;
 - (instancetype)initWithSRGBRed:(CGFloat)red green:(CGFloat)green blue:(CGFloat)blue alpha:(CGFloat)alpha
     __attribute__((swift_name("init(red:green:blue:alpha:)"),returns_nonnull));
 + (NSColor *)colorWithSRGBRed:(CGFloat)red

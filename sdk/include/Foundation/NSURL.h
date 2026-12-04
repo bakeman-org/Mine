@@ -58,6 +58,7 @@ FOUNDATION_EXPORT NSURLFileResourceType const NSURLFileResourceTypeSocket, NSURL
 @interface NSURL : NSObject <NSCopying>
 + (instancetype)URLWithString:(NSString *)string;
 + (instancetype)URLWithString:(NSString *)string relativeToURL:(NSURL *)base;
++ (instancetype)URLWithDataRepresentation:(NSData *)data relativeToURL:(NSURL *)base;
 - (instancetype)initWithString:(NSString *)string;
 - (instancetype)initWithString:(NSString *)string relativeToURL:(NSURL *)base;
 + (instancetype)fileURLWithPath:(NSString *)path;

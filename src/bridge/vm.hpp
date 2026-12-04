@@ -44,5 +44,7 @@ void *map_translated_posix(void *, size_t, int, int, int, int64_t);
 int unmap_translated_posix(void *, size_t);
 int protect_translated_posix(void *, size_t, int);
 int sync_translated_posix(void *, size_t, int);
+int advise_translated_posix(void *, size_t, int);
+int lock_translated_posix(const void *, size_t, int);
 uintptr_t vm_symbol(const std::string &);
 } // namespace mine

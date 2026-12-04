@@ -5,6 +5,8 @@
 #include "mach_error.inc"
 
 mach_port_t mach_task_self_ = 0x101;
+#undef mach_task_self
+mach_port_t mach_task_self(void) { return mach_task_self_; }
 mach_port_t bootstrap_port;
 extern kern_return_t mine_host_task_get_special_port(task_t, int, mach_port_t *);
 kern_return_t task_get_special_port(task_t task, int which, mach_port_t *port) {

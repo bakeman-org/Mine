@@ -547,7 +547,10 @@ static void mineAttachOpenGLLayer(CALayer *layer, NSView *view, NSGraphicsContex
     NSMutableArray *_cursorRects;
     BOOL _cursorRectsValid;
     NSRect _frame, _bounds, _dirty;
+    NSRect _drawingRect;
     BOOL _automaticLayer, _explicitRedrawPolicy, _explicitContentsPlacement;
+    BOOL _canDrawSubviewsIntoLayer;
+    BOOL _clipsToBounds;
     NSViewLayerContentsRedrawPolicy _redrawPolicy;
     NSViewLayerContentsPlacement _contentsPlacement;
     CGFloat _lastBackingScale;
@@ -858,6 +861,14 @@ static void appendKeyViews(NSView *parent, NSMutableArray *order) {
     [_layer mineSetHost:self];
     if (_explicitContentsPlacement) [self mineApplyLayerContentsPlacement];
     if (_wantsLayer && self.window.visible) mineAttachOpenGLLayer(_layer, self, nil);
+    self.needsDisplay = YES;
+}
+- (BOOL)canDrawSubviewsIntoLayer { return _canDrawSubviewsIntoLayer; }
+- (void)setCanDrawSubviewsIntoLayer:(BOOL)value { _canDrawSubviewsIntoLayer = value; }
+- (BOOL)clipsToBounds { return _clipsToBounds; }
+- (void)setClipsToBounds:(BOOL)value {
+    _clipsToBounds = value;
+    _layer.masksToBounds = value;
     self.needsDisplay = YES;
 }
 - (void)setWantsLayer:(BOOL)wants {
@@ -1474,6 +1485,12 @@ static NSRect convertRect(NSRect r, NSView *from, NSView *to) {
 }
 - (void)drawRect:(NSRect)dirtyRect {
 }
+- (void)getRectsBeingDrawn:(const NSRect **)rects count:(NSInteger *)count {
+    if (rects)
+        *rects = NSIsEmptyRect(_drawingRect) ? &_bounds : &_drawingRect;
+    if (count)
+        *count = 1;
+}
 - (BOOL)performKeyEquivalent:(NSEvent *)event {
     if (self.isHiddenOrHasHiddenAncestor)
         return NO;
@@ -1543,6 +1560,7 @@ static NSRect convertRect(NSRect r, NSView *from, NSView *to) {
 }
 - (void)mineDrawContents:(NSRect)visible inContext:(NSGraphicsContext *)context windowDamage:(const NSRect *)damage {
     _dirty = NSZeroRect;
+    _drawingRect = NSIntersectionRect(visible, _bounds);
     [context saveGraphicsState];
     @try {
         [context mineSetView:self];
@@ -1585,4 +1603,56 @@ static NSRect convertRect(NSRect r, NSView *from, NSView *to) {
     [_toolTip release];
     [super dealloc];
 }
+@end
+
+static const void *mineLinkTextAttributesKey = &mineLinkTextAttributesKey;
+@implementation NSObject (MineLinkTextAttributes)
+- (NSDictionary *)linkTextAttributes {
+    return objc_getAssociatedObject(self, mineLinkTextAttributesKey);
+}
+- (void)setLinkTextAttributes:(NSDictionary *)attributes {
+    objc_setAssociatedObject(self, mineLinkTextAttributesKey, attributes,
+                             OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+@end
+
+static const void *mineUILabelPropertiesKey = &mineUILabelPropertiesKey;
+static NSMutableDictionary *mineUILabelProperties(id self) {
+    NSMutableDictionary *properties = objc_getAssociatedObject(self, mineUILabelPropertiesKey);
+    if (!properties) {
+        properties = [NSMutableDictionary dictionary];
+        objc_setAssociatedObject(self, mineUILabelPropertiesKey, properties,
+                                 OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+    return properties;
+}
+#define MINE_UILABEL_PROPERTY(name, Name)     - (id)name { return [mineUILabelProperties(self) objectForKey:@#name]; }     - (void)set##Name:(id)value { [mineUILabelProperties(self) setObject:(value ?: NSNull.null) forKey:@#name]; }
+@implementation NSObject (MineUILabelCompat)
+MINE_UILABEL_PROPERTY(attributedString, AttributedString)
+MINE_UILABEL_PROPERTY(attributedText, AttributedText)
+MINE_UILABEL_PROPERTY(numberOfLines, NumberOfLines)
+MINE_UILABEL_PROPERTY(shadowColor, ShadowColor)
+MINE_UILABEL_PROPERTY(shadowOffset, ShadowOffset)
+MINE_UILABEL_PROPERTY(tintColor, TintColor)
+@end
+
+@implementation NSObject (MineUIViewLayoutCompat)
+- (NSSize)sizeThatFits:(NSSize)size { return size; }
+- (void)sizeToFit {}
+- (CGPoint)center {
+    NSView *view = [self isKindOfClass:NSView.class] ? (NSView *)self : nil;
+    NSRect frame = view ? view.frame : NSZeroRect;
+    return CGPointMake(NSMidX(frame), NSMidY(frame));
+}
+- (void)setCenter:(CGPoint)center {
+    NSView *view = [self isKindOfClass:NSView.class] ? (NSView *)self : nil;
+    if (!view) return;
+    NSRect frame = view.frame;
+    frame.origin = CGPointMake(center.x - NSWidth(frame) / 2, center.y - NSHeight(frame) / 2);
+    view.frame = frame;
+}
+- (NSSize)intrinsicContentSize { return NSZeroSize; }
+- (void)layoutIfNeeded {}
+- (void)layoutSubviews {}
+- (void)setNeedsLayout {}
 @end

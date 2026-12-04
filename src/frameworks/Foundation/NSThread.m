@@ -104,6 +104,34 @@ static void launchCall(struct MineThreadCall *call) {
 @implementation NSThread {
     NSMutableDictionary *_dictionary;
     pthread_t _pthread;
+    id _target;
+    SEL _selector;
+    id _argument;
+    BOOL _started;
+}
+- (instancetype)initWithTarget:(id)target selector:(SEL)selector object:(id)argument {
+    if (!(self = [super init]))
+        return nil;
+    if (!target || !selector) {
+        [self release];
+        mineRaise(NSInvalidArgumentException, @"Thread requires a target and selector");
+    }
+    _target = [target retain];
+    _argument = [argument retain];
+    _selector = selector;
+    return self;
+}
+- (void)start {
+    @synchronized(self) {
+        if (_started) return;
+        _started = YES;
+    }
+    struct MineThreadCall *call = calloc(1, sizeof(*call));
+    if (!call) abort();
+    call->target = [_target retain];
+    call->argument = [_argument retain];
+    call->selector = _selector;
+    launchCall(call);
 }
 - (instancetype)mineInitWithPthread:(pthread_t)thread {
     if ((self = [super init]))
@@ -124,6 +152,8 @@ static void launchCall(struct MineThreadCall *call) {
 }
 - (void)dealloc {
     [_dictionary release];
+    [_target release];
+    [_argument release];
     [super dealloc];
 }
 + (NSThread *)mainThread {

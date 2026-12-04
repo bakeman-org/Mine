@@ -609,6 +609,7 @@ static NSString *taggedASCIIString(const unsigned char *bytes, NSUInteger length
 }
 @end
 @implementation MineOwnedString
+- (BOOL)canBeConvertedToEncoding:(NSStringEncoding)encoding { return [self dataUsingEncoding:encoding allowLossyConversion:NO] != nil; }
 - (NSUInteger)hash {
     NSUInteger value = __atomic_load_n(&_cachedHash, __ATOMIC_RELAXED);
     if (!value) {
@@ -691,6 +692,25 @@ static NSString *taggedASCIIString(const unsigned char *bytes, NSUInteger length
 @end
 
 @implementation NSTaggedPointerString
+- (BOOL)canBeConvertedToEncoding:(NSStringEncoding)encoding { return [self dataUsingEncoding:encoding allowLossyConversion:NO] != nil; }
+- (long long)longLongValue {
+    const char *s = self.UTF8String;
+    return s ? strtoll(s, NULL, 10) : 0;
+}
+- (NSInteger)integerValue { return (NSInteger)self.longLongValue; }
+- (unsigned long long)unsignedLongLongValue {
+    const char *s = self.UTF8String;
+    return s ? strtoull(s, NULL, 10) : 0;
+}
+- (NSUInteger)unsignedIntegerValue { return (NSUInteger)self.unsignedLongLongValue; }
+- (unsigned int)unsignedIntValue { return (unsigned int)self.unsignedLongLongValue; }
+- (int)intValue { return (int)self.longLongValue; }
+- (double)doubleValue {
+    const char *s = self.UTF8String;
+    return s ? strtod(s, NULL) : 0;
+}
+- (float)floatValue { return (float)self.doubleValue; }
+- (BOOL)boolValue { return self.unsignedIntegerValue != 0 || [self.uppercaseString isEqualToString:@"TRUE"]; }
 - (NSUInteger)hash {
     uintptr_t payload = _objc_getTaggedPointerValue(self);
     NSUInteger count = payload & ((1u << TaggedStringLengthBits) - 1);
@@ -876,5 +896,11 @@ static NSString *taggedASCIIString(const unsigned char *bytes, NSUInteger length
 - (void)dealloc {
     free(_units);
     [super dealloc];
+}
+@end
+
+@implementation NSString (MineEncodingCompat)
+- (BOOL)canBeConvertedToEncoding:(NSStringEncoding)encoding {
+    return [self dataUsingEncoding:encoding allowLossyConversion:NO] != nil;
 }
 @end

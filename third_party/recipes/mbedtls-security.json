@@ -72,7 +72,8 @@
     "SecureTransport.m",
     "SecIdentity.m",
     "SecKeychain.m",
-    "SecTrustSettings.m"
+    "SecTrustSettings.m",
+    "SecOIDConstants.m"
   ],
   "config": "src/frameworks/Security/MineCSSMMbedTLS.h",
   "source_sha256": {

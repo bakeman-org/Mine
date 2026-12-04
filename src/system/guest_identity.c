@@ -129,6 +129,13 @@ int sysctlbyname(const char *name,void *out,size_t *length,void *update,size_t n
   {"hw.optional.avx1_0",MINE_HARDWARE_AVX1},{"hw.optional.avx2_0",MINE_HARDWARE_AVX2},
   {"machdep.cpu.brand_string",MINE_HARDWARE_CPU_BRAND},
   {"kern.hv_vmm_present",MINE_HARDWARE_HYPERVISOR},
+  {"hw.pagesize",MINE_HARDWARE_PAGE_SIZE},
+  {"hw.cachelinesize",MINE_HARDWARE_CACHELINE},
+  {"hw.l1icachesize",MINE_HARDWARE_L1ICACHESIZE},
+  {"hw.l1dcachesize",MINE_HARDWARE_L1DCACHESIZE},
+  {"hw.l2cachesize",MINE_HARDWARE_L2CACHESIZE},
+  {"hw.l3cachesize",MINE_HARDWARE_L3CACHESIZE},
+  {"hw.cpufamily",MINE_HARDWARE_CPUFAMILY},
  };
  for(size_t i=0;i<sizeof(hardware)/sizeof(*hardware);i++)if(!strcmp(name,hardware[i].name))
   return mine_hardware_export(hardware[i].key,out,length,update,n);

@@ -412,7 +412,8 @@ fs::path Loader::locate(const std::string &name, const Image &parent, bool dynam
             return parent.file.path.parent_path() / value.substr(13);
         if (value.starts_with("@executable_path/"))
             return executable.parent_path() / value.substr(17);
-        if (value.starts_with("/usr/lib/") || value.starts_with("/System/Library/"))
+        if (value.starts_with("/usr/lib/") || value.starts_with("/System/Library/") ||
+            value.starts_with("/usr/local/opt/"))
             return runtime / value.substr(1);
         if (!value.empty() && value[0] == '@')
             throw Error("library_path", "unsupported install-name token: " + value);
@@ -604,9 +605,25 @@ std::optional<uintptr_t> Loader::resolve(Image &image, const std::string &name, 
                 }
             }
         }
-    } else if (ordinal == 0)
+    } else if (ordinal == 0) {
         result = exported(image, name, seen);
-    else if (ordinal == -1)
+        /* Swift overlays bind many ABI symbols with library ordinal 0, which
+         * means a flat lookup in dyld rather than "this image only". If the
+         * reference is unresolved locally, search the loaded flat namespace
+         * before treating it as missing. */
+        if (!result) {
+            for (auto &candidate : images) {
+                if (candidate->hidden_exports && candidate.get() != &image)
+                    continue;
+                seen.clear();
+                auto p = exported(*candidate, name, seen);
+                if (p) {
+                    result = p;
+                    break;
+                }
+            }
+        }
+    } else if (ordinal == -1)
         result = exported(*images.front(), name, seen);
     else if (ordinal == -2 || ordinal == -3) {
         std::optional<uintptr_t> fallback;

@@ -28,6 +28,16 @@ NSNotificationName const NSControlTextDidBeginEditingNotification =
 - (void)validateEditing {
 }
 @end
+static const void *mineTruncatesLastVisibleLineKey = &mineTruncatesLastVisibleLineKey;
+@implementation NSObject (MineTruncatesLastVisibleLine)
+- (BOOL)truncatesLastVisibleLine {
+    return [objc_getAssociatedObject(self, mineTruncatesLastVisibleLineKey) boolValue];
+}
+- (void)setTruncatesLastVisibleLine:(BOOL)value {
+    objc_setAssociatedObject(self, mineTruncatesLastVisibleLineKey,
+                             [NSNumber numberWithBool:value], OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
+@end
 @implementation NSTextFieldCell
 @synthesize allowsEditingTextAttributes=_allowsEditingTextAttributes;
 @dynamic editable, bezeled, bordered, font, alignment;

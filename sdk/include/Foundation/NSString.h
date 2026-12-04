@@ -133,6 +133,10 @@ __attribute__((swift_bridge("Swift.String")))
     *decomposedStringWithCompatibilityMapping;
 @property(readonly) NSInteger integerValue;
 @property(readonly) long long longLongValue;
+@property(readonly) unsigned long long unsignedLongLongValue;
+@property(readonly) NSUInteger unsignedIntegerValue;
+@property(readonly) unsigned int unsignedIntValue;
+- (BOOL)canBeConvertedToEncoding:(NSStringEncoding)encoding;
 @property(readonly) int intValue;
 @property(readonly) float floatValue;
 @property(readonly) double doubleValue;

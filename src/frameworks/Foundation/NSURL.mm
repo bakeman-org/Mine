@@ -486,6 +486,10 @@ COMPONENT(user, User, userExtra)
 + (instancetype)URLWithString:(NSString *)s relativeToURL:(NSURL *)b {
     return [[[self alloc] initWithString:s relativeToURL:b] autorelease];
 }
++ (instancetype)URLWithDataRepresentation:(NSData *)data relativeToURL:(NSURL *)b {
+    NSString *s = [[[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] autorelease];
+    return s ? [self URLWithString:s relativeToURL:b] : nil;
+}
 - (instancetype)initWithString:(NSString *)s {
     return [self initWithString:s relativeToURL:nil];
 }

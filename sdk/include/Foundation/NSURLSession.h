@@ -63,6 +63,7 @@ FOUNDATION_EXPORT NSString *const NSURLSessionDownloadTaskResumeData;
 - (void)URLSession:(NSURLSession *)session downloadTask:(NSURLSessionDownloadTask *)task
         didResumeAtOffset:(int64_t)fileOffset expectedTotalBytes:(int64_t)expectedTotalBytes;
 @end
+@class NSURLSessionUploadTask;
 @interface NSURLSessionConfiguration : NSObject <NSCopying>
 + (NSURLSessionConfiguration *)defaultSessionConfiguration;
 + (NSURLSessionConfiguration *)ephemeralSessionConfiguration;
@@ -73,6 +74,11 @@ FOUNDATION_EXPORT NSString *const NSURLSessionDownloadTaskResumeData;
 @property(copy) NSDictionary *HTTPAdditionalHeaders;
 @property(copy) NSDictionary *connectionProxyDictionary;
 @property NSURLRequestCachePolicy requestCachePolicy;
+@property NSInteger HTTPMaximumConnectionsPerHost;
+@property(copy) NSArray *protocolClasses;
+@property BOOL HTTPShouldUsePipelining;
+@property NSInteger networkServiceType;
+@property(retain) id URLCache;
 @end
 @interface NSURLSession : NSObject
 + (NSURLSession *)sharedSession;
@@ -92,6 +98,11 @@ FOUNDATION_EXPORT NSString *const NSURLSessionDownloadTaskResumeData;
 - (NSURLSessionDataTask *)dataTaskWithURL:(NSURL *)url
                         completionHandler:
                             (void (^)(NSData *, NSURLResponse *, NSError *))completion;
+- (NSURLSessionUploadTask *)uploadTaskWithRequest:(NSURLRequest *)request
+                                           fromData:(NSData *)bodyData
+                                 completionHandler:
+                                     (void (^)(NSData *, NSURLResponse *, NSError *))completion;
+- (NSURLSessionUploadTask *)uploadTaskWithRequest:(NSURLRequest *)request fromData:(NSData *)bodyData;
 - (NSURLSessionDownloadTask *)downloadTaskWithRequest:(NSURLRequest *)request;
 - (NSURLSessionDownloadTask *)downloadTaskWithURL:(NSURL *)url;
 - (NSURLSessionDownloadTask *)downloadTaskWithRequest:(NSURLRequest *)request
@@ -120,6 +131,8 @@ FOUNDATION_EXPORT const float NSURLSessionTaskPriorityLow, NSURLSessionTaskPrior
 - (void)cancel;
 @end
 @interface NSURLSessionDataTask : NSURLSessionTask
+@end
+@interface NSURLSessionUploadTask : NSURLSessionDataTask
 @end
 @interface NSURLSessionDownloadTask : NSURLSessionTask
 - (void)cancelByProducingResumeData:(void (^)(NSData *))completion;

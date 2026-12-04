@@ -148,6 +148,7 @@ enum { NSWindowSharingNone=0, NSWindowSharingReadOnly=1, NSWindowSharingReadWrit
 @property(readonly) NSPoint mouseLocationOutsideOfEventStream;
 @property NSSize contentMinSize, minSize, contentMaxSize, maxSize;
 @property NSSize resizeIncrements;
+@property NSSize aspectRatio, contentAspectRatio;
 @property(readonly) BOOL inLiveResize;
 - (NSRect)frameRectForContentRect:(NSRect)contentRect;
 - (void)recalculateKeyViewLoop;
@@ -245,5 +246,7 @@ enum { NSWindowSharingNone=0, NSWindowSharingReadOnly=1, NSWindowSharingReadWrit
 @property(readonly, retain) NSScreen *screen;
 - (NSRect)convertRectToScreen:(NSRect)rect;
 - (NSRect)convertRectFromScreen:(NSRect)rect;
+- (NSPoint)convertPointFromScreen:(NSPoint)point;
+- (NSPoint)convertPointToScreen:(NSPoint)point;
 @property(readonly) CGFloat backingScaleFactor;
 @end

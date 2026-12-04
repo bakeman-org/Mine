@@ -246,6 +246,7 @@ static void warpBitmap(MineWindowWarp warp,NSRect frame,unsigned scale,const uin
     NSSize _minimumFrameSize,_minimumContentSize;
     NSSize _maximumFrameSize,_maximumContentSize;
     NSSize _resizeIncrements;
+    NSSize _aspectRatio, _contentAspectRatio;
     BOOL _hasFrameMinimum,_hasContentMinimum,_hasContentMaximum;
     BOOL _hiddenOnDeactivate,_applicationWantsVisible,_applicationWantsMain;
     NSWindowStyleMask _style;
@@ -361,6 +362,16 @@ static void warpBitmap(MineWindowWarp warp,NSRect frame,unsigned scale,const uin
         [self minePublishBackingChangeFromScale:self.backingScaleFactor colorSpace:previous colorChanged:YES];
 }
 - (NSSize)resizeIncrements { return _resizeIncrements; }
+- (NSSize)aspectRatio { return _aspectRatio; }
+- (void)setAspectRatio:(NSSize)ratio {
+    _aspectRatio = (isfinite(ratio.width) && isfinite(ratio.height) && ratio.width > 0 && ratio.height > 0)
+                       ? ratio : NSZeroSize;
+}
+- (NSSize)contentAspectRatio { return _contentAspectRatio; }
+- (void)setContentAspectRatio:(NSSize)ratio {
+    _contentAspectRatio = (isfinite(ratio.width) && isfinite(ratio.height) && ratio.width > 0 && ratio.height > 0)
+                              ? ratio : NSZeroSize;
+}
 - (BOOL)inLiveResize { return _inLiveResize; }
 - (void)setResizeIncrements:(NSSize)size {
     if (!isfinite(size.width) || !isfinite(size.height) || size.width < 0 || size.height < 0)
@@ -1842,6 +1853,12 @@ static void mineTraceWindow(NSWindow *w, const char *tag) {
 - (NSRect)convertRectFromScreen:(NSRect)rect {
     rect.origin.x-=_frame.origin.x;rect.origin.y-=_frame.origin.y;
     return rect;
+}
+- (NSPoint)convertPointFromScreen:(NSPoint)point {
+    return [self convertRectFromScreen:(NSRect){point, NSZeroSize}].origin;
+}
+- (NSPoint)convertPointToScreen:(NSPoint)point {
+    return [self convertRectToScreen:(NSRect){point, NSZeroSize}].origin;
 }
 - (NSPoint)mouseLocationOutsideOfEventStream {
     @synchronized(NSWindow.class) {

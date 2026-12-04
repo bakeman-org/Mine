@@ -12,3 +12,4 @@ iTerm2-3.2.0_1.darwin_16.x86_64.tbz2
 # personal fetch deps source
 # tools/fetch_source2.py
 compile_commands.json
+flow.svg

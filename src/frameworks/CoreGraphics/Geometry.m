@@ -6,6 +6,7 @@
 #include <string.h>
 #import <Foundation/Foundation.h>
 #import <CoreFoundation/CFDictionary.h>
+#import <CoreFoundation/CFData.h>
 #import <CoreFoundation/CFNumber.h>
 #import "MineColorInternal.h"
 #import "MinePaintInternal.h"
@@ -687,6 +688,16 @@ int64_t CGEventGetIntegerValueField(CGEventRef event,CGEventField field) {
         case kCGMouseEventDeltaY:return 0;
         default:return 0;
     }
+}
+CFDataRef CGEventCreateData(CFAllocatorRef allocator,CGEventRef event) {
+    MineCGEvent *value=[(id)event isKindOfClass:MineCGEvent.class]?(MineCGEvent *)event:nil;
+    struct { uint32_t magic; uint32_t type; uint64_t timestamp; uint64_t keyCode; } record;
+    if(!value)return NULL;
+    record.magic=0x4d494e45; /* "MINE" */
+    record.type=value->type;
+    record.timestamp=value->timestamp;
+    record.keyCode=value->keyCode;
+    return CFDataCreate(allocator==kCFAllocatorNull?NULL:allocator,(const UInt8 *)&record,sizeof(record));
 }
 CGEventRef CGEventCreateFromData(CGEventSourceRef source,CFDataRef data) {
     (void)data;

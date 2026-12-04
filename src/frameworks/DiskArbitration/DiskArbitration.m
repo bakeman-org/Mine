@@ -395,3 +395,25 @@ void DARegisterDiskDescriptionChangedCallback(DASessionRef s,CFDictionaryRef mat
 const CFStringRef kDADiskDescriptionDeviceRevisionKey = CFSTR("DADeviceRevision");
 const CFStringRef kDADiskDescriptionDeviceVendorKey = CFSTR("DADeviceVendor");
 const CFStringRef kDADiskDescriptionMediaBSDNameKey = CFSTR("DAMediaBSDName");
+
+// Linux has no Disk Arbitration media object or unmount authorization service.
+// The whole-disk reference is the same read-only snapshot; unmount and eject
+// complete with no dissenter so callers do not wait for a callback that will
+// never arrive. The backing volume is not actually unmounted.
+DADiskRef DADiskCopyWholeDisk(DADiskRef ref) {
+    return ref ? (DADiskRef)CFRetain((CFTypeRef)ref) : NULL;
+}
+io_object_t DADiskCopyIOMedia(DADiskRef ref) {
+    (void)ref;
+    return 0;
+}
+void DADiskUnmount(DADiskRef ref, DADiskUnmountOptions options, DADiskUnmountCallback callback, void *context) {
+    (void)options;
+    if (!callback) return;
+    dispatch_async(dispatch_get_main_queue(), ^{ callback(ref, NULL, context); });
+}
+void DADiskEject(DADiskRef ref, DADiskEjectOptions options, DADiskEjectCallback callback, void *context) {
+    (void)options;
+    if (!callback) return;
+    dispatch_async(dispatch_get_main_queue(), ^{ callback(ref, NULL, context); });
+}
