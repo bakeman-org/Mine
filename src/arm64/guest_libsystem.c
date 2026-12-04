@@ -117,6 +117,23 @@ int memcmp(const void *left, const void *right, size_t size) {
 }
 size_t strlen(const char *text) { return mine_host_arm64_strlen(text); }
 char *getenv(const char *name) { return mine_host_arm64_getenv(name,environ); }
+int confstr(int name, char *buffer, size_t length) {
+    const char *value = NULL;
+    switch (name) {
+    case _CS_PATH: value = "/usr/bin:/bin:/usr/sbin:/sbin"; break;
+    case _CS_DARWIN_USER_TEMP_DIR:
+        value = getenv("TMPDIR"); if (!value || !*value) value = "/tmp/"; break;
+    case _CS_DARWIN_USER_CACHE_DIR:
+        value = getenv("XDG_CACHE_HOME"); if (!value || !*value) value = "/tmp/"; break;
+    default: errno = EINVAL; return 0;
+    }
+    size_t needed = strlen(value) + 1;
+    if (buffer && length) {
+        size_t copy = needed < length ? needed : length;
+        memcpy(buffer, value, copy); buffer[copy - 1] = 0;
+    }
+    return (int)needed;
+}
 long read(int fd, void *out, size_t size) {
     long result = mine_host_arm64_read(fd, out, size);
     if (result < 0 && errno == EINTR) pthread_testcancel();
@@ -212,6 +229,10 @@ unsigned getegid(void) { return mine_host_arm64_getegid(); }
 int isatty(int fd) { return mine_host_arm64_isatty(fd); }
 long sysconf(int name) { return name == _SC_PAGESIZE ? PAGE_SIZE : mine_host_arm64_sysconf(name); }
 int getentropy(void *bytes, size_t size) { return mine_host_arm64_entropy(bytes, size); }
+int CCRandomGenerateBytes(void *bytes, size_t length) {
+    if (!bytes && length) return -1;
+    return length && mine_host_arm64_entropy(bytes, length) ? -1 : 0;
+}
 int nanosleep(const struct timespec *request, struct timespec *remaining) {
     return mine_host_arm64_nanosleep(request, remaining);
 }

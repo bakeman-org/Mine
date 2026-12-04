@@ -136,6 +136,9 @@ int sysctlbyname(const char *name,void *out,size_t *length,void *update,size_t n
   {"hw.l2cachesize",MINE_HARDWARE_L2CACHESIZE},
   {"hw.l3cachesize",MINE_HARDWARE_L3CACHESIZE},
   {"hw.cpufamily",MINE_HARDWARE_CPUFAMILY},
+  {"hw.nperflevels",MINE_HARDWARE_NPERFLEVELS},
+  {"hw.perflevel0.physicalcpu",MINE_HARDWARE_PERFLEVEL0_PHYSICALCPU},
+  {"hw.perflevel0.name",MINE_HARDWARE_PERFLEVEL0_NAME},
  };
  for(size_t i=0;i<sizeof(hardware)/sizeof(*hardware);i++)if(!strcmp(name,hardware[i].name))
   return mine_hardware_export(hardware[i].key,out,length,update,n);

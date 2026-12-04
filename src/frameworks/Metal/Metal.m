@@ -2735,6 +2735,9 @@ static NSArray *pipelineStageArguments(mine_metal_handle pipeline,uint32_t stage
 - (BOOL)supportsTextureSampleCount:(NSUInteger)sampleCount {
     return sampleCount<=UINT32_MAX&&mine_host_metal_sample_count_supported(_handle,(uint32_t)sampleCount);
 }
+// Multiview/vertex amplification requires layered render-target semantics the
+// host backend does not expose; clients must fall back to one pass per layer.
+- (BOOL)supportsVertexAmplificationCount:(NSUInteger)count { (void)count; return NO; }
 - (BOOL)mineGetGraphicsStats:(mine_gfx_stats *)stats {char d[256];return mine_host_metal_stats_get(_handle,stats,sizeof(*stats),d,sizeof(d))==0;}
 - (BOOL)mineGetGraphicsInteropStats:(mine_gfx_interop_stats *)stats {char d[256];return mine_host_metal_interop_stats_get(_handle,stats,sizeof(*stats),d,sizeof(d))==0;}
 static void metalTextureDescriptorError(MTLTextureDescriptor *desc) {

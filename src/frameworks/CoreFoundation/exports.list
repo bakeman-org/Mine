@@ -350,6 +350,7 @@ _CFLocaleCopyPreferredLanguages
 _CFLocaleCopyDisplayNameForPropertyValue
 _CFTimeZoneCopySystem
 _CFTimeZoneGetName
+_CFTimeZoneResetSystem
 _CFCalendarCopyCurrent
 _CFCalendarGetFirstWeekday
 _CFCalendarCreateWithIdentifier
@@ -513,6 +514,7 @@ _CFBundleGetPackageInfo
 _CFBundleCopyLocalizedString
 _CFBundleCreateBundlesFromDirectory
 _CFBundleGetFunctionPointerForName
+_CFBundleGetDataPointerForName
 _CFReadStreamSetProperty
 _CFReadStreamCopyProperty
 _CFReadStreamGetStatus

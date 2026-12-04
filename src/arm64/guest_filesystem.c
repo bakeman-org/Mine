@@ -12,15 +12,38 @@
 #include <limits.h>
 #include <sys/ioctl.h>
 #include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 extern long mine_host_arm64_pathconf(const char *, int);
 long pathconf(const char *path, int name) { return mine_host_arm64_pathconf(path, name); }
 
 extern int mine_host_arm64_terminal_size(int, struct winsize *);
 int ioctl(int fd, unsigned long request, ...) {
-    if (request != TIOCGWINSZ) { errno = ENOTTY; return -1; }
+    if (getenv("MINE_TRACE_FD"))
+        fprintf(stderr, "mine: arm64 ioctl(%d, 0x%lx)\n", fd, request);
     va_list args;
     va_start(args, request);
+    if (request == FIOCLEX || request == FIONCLEX) {
+        int flags = fcntl(fd, F_GETFD);
+        if (flags < 0) { va_end(args); return -1; }
+        if (request == FIOCLEX) flags |= FD_CLOEXEC;
+        else flags &= ~FD_CLOEXEC;
+        int result = fcntl(fd, F_SETFD, flags);
+        va_end(args);
+        return result;
+    }
+    if (request == FIONBIO) {
+        int *value = va_arg(args, int *);
+        va_end(args);
+        if (!value) { errno = EFAULT; return -1; }
+        int flags = fcntl(fd, F_GETFL);
+        if (flags < 0) return -1;
+        if (*value) flags |= O_NONBLOCK;
+        else flags &= ~O_NONBLOCK;
+        return fcntl(fd, F_SETFL, flags);
+    }
+    if (request != TIOCGWINSZ) { va_end(args); errno = ENOTTY; return -1; }
     struct winsize *size = va_arg(args, struct winsize *);
     va_end(args);
     return mine_host_arm64_terminal_size(fd, size);
@@ -72,6 +95,10 @@ _Static_assert(sizeof(struct statfs) == sizeof(struct mine_statfs), "Darwin stat
 _Static_assert(sizeof(struct statvfs) == sizeof(struct mine_statvfs), "Darwin statvfs");
 
 int access(const char *path, int how) { return mine_host_arm64_access(path, how); }
+extern int mine_host_arm64_shm_open(const char *, int, unsigned);
+extern int mine_host_arm64_shm_unlink(const char *);
+int shm_open(const char *name, int flags, mode_t mode) { return mine_host_arm64_shm_open(name, flags, (unsigned)mode); }
+int shm_unlink(const char *name) { return mine_host_arm64_shm_unlink(name); }
 int unlinkat(int fd, const char *path, int flags) { return mine_host_arm64_unlinkat(fd, path, flags); }
 int unlink(const char *path) { return unlinkat(AT_FDCWD, path, 0); }
 int rmdir(const char *path) { return unlinkat(AT_FDCWD, path, AT_REMOVEDIR); }

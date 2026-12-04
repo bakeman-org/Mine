@@ -134,6 +134,11 @@ int mine_select_extended(int,fd_set *,fd_set *,fd_set *,struct timeval *) __asm(
 int mine_select_extended(int count,fd_set *readers,fd_set *writers,fd_set *exceptions,struct timeval *timeout) {
     pthread_testcancel();int result=mine_host_network_select(count,readers,writers,exceptions,timeout);pthread_testcancel();return result;
 }
+int mine_select_extended_nocancel(int,fd_set *,fd_set *,fd_set *,struct timeval *) __asm("_select$DARWIN_EXTSN$NOCANCEL");
+int mine_select_extended_nocancel(int count,fd_set *readers,fd_set *writers,fd_set *exceptions,struct timeval *timeout) {
+    if(count>1024){errno=EINVAL;return -1;}
+    return mine_host_network_select(count,readers,writers,exceptions,timeout);
+}
 int mine_select_legacy(int,fd_set *,fd_set *,fd_set *,struct timeval *) __asm("_select");
 int mine_select_legacy(int n,fd_set*r,fd_set*w,fd_set*x,struct timeval*t) {return select(n,r,w,x,t);}
 int setpriority(int which,unsigned int who,int priority) {return mine_host_network_setpriority(which,who,priority);}

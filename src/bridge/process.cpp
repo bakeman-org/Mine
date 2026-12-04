@@ -585,6 +585,18 @@ int host_hardware_value(int32_t key,void *output,size_t *length) {
 #endif
         break;
     }
+    case MINE_HARDWARE_NPERFLEVELS:
+        // A Linux host has one uniform performance tier, unlike the two or
+        // three asymmetric tiers of Apple Silicon.
+        integer=1;break;
+    case MINE_HARDWARE_PERFLEVEL0_PHYSICALCPU: {
+        size_t needed=sizeof(integer);
+        int error=host_hardware_value(MINE_HARDWARE_PHYSICAL_CPU,&integer,&needed);
+        if(error)return error;
+        break;
+    }
+    case MINE_HARDWARE_PERFLEVEL0_NAME:
+        model="Performance";value=model.c_str();bytes=model.size()+1;break;
     case MINE_HARDWARE_BOOTTIME: {
         // Boot time is derived from the host uptime, which is the same clock
         // the guest already reads through the monotonic services.

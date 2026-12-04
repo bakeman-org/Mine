@@ -6,6 +6,7 @@
 #include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 
 @class MineFSEventStream;
 @interface MineFSEventSchedule : NSObject {
@@ -381,6 +382,14 @@ void FSEventStreamFlushSync(FSEventStreamRef value) {
 CFArrayRef FSEventStreamCopyPathsBeingWatched(ConstFSEventStreamRef value) {
     MineFSEventStream *stream = (id)value;
     return stream ? (CFArrayRef)[stream->paths copy] : NULL;
+}
+dev_t FSEventStreamGetDeviceBeingWatched(ConstFSEventStreamRef value) {
+    MineFSEventStream *stream = (id)value;
+    if (!stream || !stream->paths.count) return 0;
+    const char *path = [[stream->paths objectAtIndex:0] fileSystemRepresentation];
+    struct stat status;
+    if (!path || stat(path, &status) != 0) return 0;
+    return status.st_dev;
 }
 FSEventStreamEventId FSEventStreamGetLatestEventId(ConstFSEventStreamRef value) {
     MineFSEventStream *stream = (id)value;

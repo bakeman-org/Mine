@@ -8,6 +8,7 @@
 @protocol NSDraggingSource;
 typedef NSInteger NSFocusRingType;
 typedef NSInteger NSToolTipTag;
+typedef NSInteger NSTrackingRectTag;
 enum { NSFocusRingTypeDefault=0, NSFocusRingTypeNone=1, NSFocusRingTypeExterior=2 };
 typedef NSUInteger NSTouchTypeMask;
 enum { NSTouchTypeMaskDirect = 1UL << 0, NSTouchTypeMaskIndirect = 1UL << 1 };
@@ -84,8 +85,11 @@ FOUNDATION_EXPORT NSNotificationName const NSViewDidUpdateTrackingAreasNotificat
 - (void)setBoundsSize:(NSSize)size;
 - (void)translateOriginToPoint:(NSPoint)point;
 @property(readonly, getter=isFlipped) BOOL flipped;
-@property(readonly, getter=isOpaque) BOOL opaque;
+@property(getter=isOpaque) BOOL opaque;
 @property(readonly) BOOL mouseDownCanMoveWindow;
+- (BOOL)acceptsFirstMouse:(NSEvent *)event;
+- (NSTrackingRectTag)addTrackingRect:(NSRect)rect owner:(id)owner userData:(void *)data assumeInside:(BOOL)flag;
+- (void)removeTrackingRect:(NSTrackingRectTag)tag;
 @property(getter=isHidden) BOOL hidden;
 @property(readonly, getter=isHiddenOrHasHiddenAncestor) BOOL hiddenOrHasHiddenAncestor;
 @property BOOL autoresizesSubviews;

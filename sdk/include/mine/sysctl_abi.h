@@ -46,7 +46,12 @@ enum mine_hardware_key {
     MINE_HARDWARE_L2CACHESIZE=26,
     MINE_HARDWARE_L3CACHESIZE=27,
     /* Host vendor/model CPU family and model (hw.cpufamily). */
-    MINE_HARDWARE_CPUFAMILY=28
+    MINE_HARDWARE_CPUFAMILY=28,
+    /* Performance-level topology exposed by Apple Silicon. The host has a
+     * single uniform tier, reported as one perflevel. */
+    MINE_HARDWARE_NPERFLEVELS=29,
+    MINE_HARDWARE_PERFLEVEL0_PHYSICALCPU=30,
+    MINE_HARDWARE_PERFLEVEL0_NAME=31
 };
 /* The host service returns Darwin errno (0 on success), and always reports the
  * payload's required byte count through length. NULL output queries the size;

@@ -380,6 +380,10 @@ def main():
     symbols.append("mine_host_sgemm")
     symbols.append("mine_host_dgemm")
     symbols.append("mine_host_complex_gemm")
+    symbols += ["mine_host_mpv_" + name for name in (
+        "create", "initialize", "set_option", "set_property", "command",
+        "observe_property", "request_event", "wait_event", "destroy",
+        "terminate_destroy", "client_api_version")]
 
     # WebKit's WKWebView reaches the web helper protocol through src/system/web.c.
     symbols.append("mine_host_cc_sha256")
@@ -718,6 +722,17 @@ def main():
     if not resolver_alias.is_symlink() or resolver_alias.readlink() != Path(resolver_path.name):
         resolver_alias.unlink(missing_ok=True)
         resolver_alias.symlink_to(resolver_path.name)
+    for mpv_name in ("/opt/homebrew/opt/mpv/lib/libmpv.2.dylib",
+                     "/usr/local/opt/mpv/lib/libmpv.2.dylib"):
+        link(mpv_name, args.runtime / mpv_name.lstrip("/"),
+             ["-compatibility_version", "2.0", "-current_version", "2.0",
+              *compile_sources([args.root / "src/runtime/mpv/mpv.c"], prefix="mpv-"), host])
+    ioreport_name = "/usr/lib/libIOReport.dylib"
+    corefoundation = args.runtime / "System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"
+    link(ioreport_name, args.runtime / ioreport_name.lstrip("/"),
+         ["-compatibility_version", "1.0", "-current_version", "1.0",
+          *compile_sources([args.root / "src/runtime/ioreport/IOReport.c"], prefix="ioreport-"),
+          host, system, corefoundation])
     for name, directory, flags in (("bzip2", args.bzip2_source, []),
                                    ("zlib", args.zlib_source, ["-DHAVE_UNISTD_H"])):
         component = next(entry for entry in sources_lock["components"] if entry["name"] == name)

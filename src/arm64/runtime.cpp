@@ -194,6 +194,7 @@ uintptr_t capture_symbol(const std::string &);
 uintptr_t commoncrypto_symbol(const std::string &);
 uintptr_t multibyte_symbol(const std::string &);
 uintptr_t spawn_symbol(const std::string &);
+uintptr_t mpv_symbol(const std::string &);
 } // namespace mine
 namespace mine::arm64 {
 static_assert(sizeof(mine_notification_event) == 1036 && offsetof(mine_notification_event, text) == 12);
@@ -5683,6 +5684,18 @@ Cpu::HostCall Cpu::hostCall(std::string_view name) {
         {"_mine_host_arm64_openat", [](Cpu &cpu, State &s) {
             ioResult(cpu, s, cpu.openFile(int(s.x[0]), s.x[1], int(s.x[2]), unsigned(s.x[3])));
         }},
+        {"_mine_host_arm64_shm_open", [](Cpu &cpu, State &s) {
+            using ShmOpen = int (*)(const char *, int, unsigned);
+            static const auto shmOpen = reinterpret_cast<ShmOpen>(filesystem_symbol("_mine_host_shm_open"));
+            auto name = cpu.cString(s.x[0]);
+            ioResult(cpu, s, shmOpen(name.data(), int(s.x[1]), unsigned(s.x[2])));
+        }},
+        {"_mine_host_arm64_shm_unlink", [](Cpu &cpu, State &s) {
+            using ShmUnlink = int (*)(const char *);
+            static const auto shmUnlink = reinterpret_cast<ShmUnlink>(filesystem_symbol("_mine_host_shm_unlink"));
+            auto name = cpu.cString(s.x[0]);
+            ioResult(cpu, s, shmUnlink(name.data()));
+        }},
         {"_mine_host_arm64_stat_at", [](Cpu &cpu, State &s) {
             auto path = s.x[1] ? cpu.cString(s.x[1]).data() : nullptr;
             auto *out = s.x[2] ? static_cast<mine_stat64 *>(cpu.writable(s.x[2], sizeof(mine_stat64))) : nullptr;
@@ -6202,6 +6215,69 @@ Cpu::HostCall Cpu::hostCall(std::string_view name) {
         // The shared CommonCrypto guest code uses the same owned cryptor
         // registry and OpenSSL EVP implementation as the x86_64 ABI. Only the
         // guest's borrowed POD/buffer addresses are projected at this boundary.
+        {"_mine_host_mpv_create", [](Cpu &, State &s) {
+            using Fn = void *(*)();
+            static const auto create = reinterpret_cast<Fn>(mpv_symbol("_mine_host_mpv_create"));
+            s.x[0] = reinterpret_cast<uint64_t>(create());
+        }},
+        {"_mine_host_mpv_initialize", [](Cpu &, State &s) {
+            using Fn = int (*)(void *);
+            static const auto initialize = reinterpret_cast<Fn>(mpv_symbol("_mine_host_mpv_initialize"));
+            s.x[0] = uint64_t(initialize(reinterpret_cast<void *>(s.x[0])));
+        }},
+        {"_mine_host_mpv_set_option", [](Cpu &cpu, State &s) {
+            using Fn = int (*)(void *, const char *, int, void *);
+            static const auto setOption = reinterpret_cast<Fn>(mpv_symbol("_mine_host_mpv_set_option"));
+            auto name = cpu.cString(s.x[1]);
+            s.x[0] = uint64_t(setOption(reinterpret_cast<void *>(s.x[0]), name.data(),
+                                        int(s.x[2]), reinterpret_cast<void *>(s.x[3])));
+        }},
+        {"_mine_host_mpv_set_property", [](Cpu &cpu, State &s) {
+            using Fn = int (*)(void *, const char *, int, const void *);
+            static const auto setProperty = reinterpret_cast<Fn>(mpv_symbol("_mine_host_mpv_set_property"));
+            auto name = cpu.cString(s.x[1]);
+            s.x[0] = uint64_t(setProperty(reinterpret_cast<void *>(s.x[0]), name.data(),
+                                          int(s.x[2]), reinterpret_cast<const void *>(s.x[3])));
+        }},
+        {"_mine_host_mpv_command", [](Cpu &, State &s) {
+            using Fn = int (*)(void *, const char **);
+            static const auto command = reinterpret_cast<Fn>(mpv_symbol("_mine_host_mpv_command"));
+            s.x[0] = uint64_t(command(reinterpret_cast<void *>(s.x[0]),
+                                      reinterpret_cast<const char **>(s.x[1])));
+        }},
+        {"_mine_host_mpv_observe_property", [](Cpu &cpu, State &s) {
+            using Fn = int (*)(void *, uint64_t, const char *, int);
+            static const auto observe = reinterpret_cast<Fn>(mpv_symbol("_mine_host_mpv_observe_property"));
+            auto name = cpu.cString(s.x[2]);
+            s.x[0] = uint64_t(observe(reinterpret_cast<void *>(s.x[0]), s.x[1],
+                                      name.data(), int(s.x[3])));
+        }},
+        {"_mine_host_mpv_request_event", [](Cpu &, State &s) {
+            using Fn = int (*)(void *, int, int);
+            static const auto request = reinterpret_cast<Fn>(mpv_symbol("_mine_host_mpv_request_event"));
+            s.x[0] = uint64_t(request(reinterpret_cast<void *>(s.x[0]), int(s.x[1]), int(s.x[2])));
+        }},
+        {"_mine_host_mpv_wait_event", [](Cpu &, State &s) {
+            using Fn = void *(*)(void *, double);
+            static const auto wait = reinterpret_cast<Fn>(mpv_symbol("_mine_host_mpv_wait_event"));
+            s.x[0] = reinterpret_cast<uint64_t>(wait(reinterpret_cast<void *>(s.x[0]),
+                                                     doubleArgument(s, 0)));
+        }},
+        {"_mine_host_mpv_destroy", [](Cpu &, State &s) {
+            using Fn = void (*)(void *);
+            static const auto destroy = reinterpret_cast<Fn>(mpv_symbol("_mine_host_mpv_destroy"));
+            destroy(reinterpret_cast<void *>(s.x[0]));
+        }},
+        {"_mine_host_mpv_terminate_destroy", [](Cpu &, State &s) {
+            using Fn = void (*)(void *);
+            static const auto destroy = reinterpret_cast<Fn>(mpv_symbol("_mine_host_mpv_terminate_destroy"));
+            destroy(reinterpret_cast<void *>(s.x[0]));
+        }},
+        {"_mine_host_mpv_client_api_version", [](Cpu &, State &s) {
+            using Fn = unsigned long (*)();
+            static const auto version = reinterpret_cast<Fn>(mpv_symbol("_mine_host_mpv_client_api_version"));
+            s.x[0] = version();
+        }},
         {"_mine_host_cc_sha256", [](Cpu &cpu, State &s) {
             marshal(cpu, s, 0, [&] {
                 using Sha256 = int (*)(const void *, size_t, unsigned char *);

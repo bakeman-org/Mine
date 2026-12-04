@@ -571,6 +571,8 @@ static void mineAttachOpenGLLayer(CALayer *layer, NSView *view, NSGraphicsContex
     NSFocusRingType _focusRingType;
     NSTouchTypeMask _allowedTouchTypes;
     BOOL _postsFrameChanges, _postsBoundsChanges, _pendingFrameChange, _pendingBoundsChange;
+    BOOL _wantsBestResolutionOpenGLSurface;
+    BOOL _opaque;
 }
 @synthesize allowedTouchTypes = _allowedTouchTypes;
 - (BOOL)acceptsTouchEvents {
@@ -1035,10 +1037,25 @@ static void appendKeyViews(NSView *parent, NSMutableArray *order) {
     return [self.superview mineCursorAtWindowPoint:p];
 }
 - (BOOL)isOpaque {
+    return _opaque;
+}
+- (void)setOpaque:(BOOL)value {
+    _opaque = !!value;
+}
+- (BOOL)acceptsFirstMouse:(NSEvent *)event {
+    (void)event;
     return NO;
 }
 - (BOOL)isFlipped {
     return NO;
+}
+// Retained for API compatibility: window-server composited OpenGL surfaces
+// always sample at native backing resolution here regardless of this flag.
+- (BOOL)wantsBestResolutionOpenGLSurface {
+    return _wantsBestResolutionOpenGLSurface;
+}
+- (void)setWantsBestResolutionOpenGLSurface:(BOOL)value {
+    _wantsBestResolutionOpenGLSurface = !!value;
 }
 - (BOOL)isHidden {
     return _hidden;

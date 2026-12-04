@@ -81,7 +81,10 @@ static const struct {const char *name;int key;} hardware_names[]={
         {"hw.l1dcachesize",MINE_HARDWARE_L1DCACHESIZE},
         {"hw.l2cachesize",MINE_HARDWARE_L2CACHESIZE},
         {"hw.l3cachesize",MINE_HARDWARE_L3CACHESIZE},
-        {"hw.cpufamily",MINE_HARDWARE_CPUFAMILY}
+        {"hw.cpufamily",MINE_HARDWARE_CPUFAMILY},
+        {"hw.nperflevels",MINE_HARDWARE_NPERFLEVELS},
+        {"hw.perflevel0.physicalcpu",MINE_HARDWARE_PERFLEVEL0_PHYSICALCPU},
+        {"hw.perflevel0.name",MINE_HARDWARE_PERFLEVEL0_NAME}
     };
 
 __attribute__((visibility("hidden"))) int mine_legacy_sysctlbyname(const char *name,void *out,size_t *length,void *update,size_t n) {

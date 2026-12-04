@@ -236,3 +236,62 @@ NSString *const NSAccessibilityFullScreenButtonSubrole = @"AXFullScreenButton";
 /* Text document and printing flags. */
 NSString *const NSRTFDTextDocumentType = @"NSRTFDTextDocumentType";
 NSString *const NSPrintHeaderAndFooter = @"NSPrintHeaderAndFooter";
+
+/* About panel option keys. */
+NSString *const NSAboutPanelOptionApplicationIcon = @"ApplicationIcon";
+NSString *const NSAboutPanelOptionApplicationName = @"ApplicationName";
+NSString *const NSAboutPanelOptionApplicationVersion = @"ApplicationVersion";
+NSString *const NSAboutPanelOptionCredits = @"Credits";
+NSString *const NSAboutPanelOptionVersion = @"Version";
+
+/* Standard image names. */
+NSString *const NSImageNameAdvanced = @"NSAdvanced";
+NSString *const NSImageNameBluetoothTemplate = @"NSBluetoothTemplate";
+NSString *const NSImageNameBookmarksTemplate = @"NSBookmarksTemplate";
+NSString *const NSImageNameColorPanel = @"NSColorPanel";
+NSString *const NSImageNameColumnViewTemplate = @"NSColumnViewTemplate";
+NSString *const NSImageNameEnterFullScreenTemplate = @"NSEnterFullScreenTemplate";
+NSString *const NSImageNameEveryone = @"NSEveryone";
+NSString *const NSImageNameExitFullScreenTemplate = @"NSExitFullScreenTemplate";
+NSString *const NSImageNameFlowViewTemplate = @"NSFlowViewTemplate";
+NSString *const NSImageNameFolderBurnable = @"NSFolderBurnable";
+NSString *const NSImageNameFolderSmart = @"NSFolderSmart";
+NSString *const NSImageNameFollowLinkFreestandingTemplate = @"NSFollowLinkFreestandingTemplate";
+NSString *const NSImageNameFontPanel = @"NSFontPanel";
+NSString *const NSImageNameHomeTemplate = @"NSHomeTemplate";
+NSString *const NSImageNameIChatTheaterTemplate = @"NSIChatTheaterTemplate";
+NSString *const NSImageNameIconViewTemplate = @"NSIconViewTemplate";
+NSString *const NSImageNameInvalidDataFreestandingTemplate = @"NSInvalidDataFreestandingTemplate";
+NSString *const NSImageNameLeftFacingTriangleTemplate = @"NSLeftFacingTriangleTemplate";
+NSString *const NSImageNameListViewTemplate = @"NSListViewTemplate";
+NSString *const NSImageNameLockLockedTemplate = @"NSLockLockedTemplate";
+NSString *const NSImageNameLockUnlockedTemplate = @"NSLockUnlockedTemplate";
+NSString *const NSImageNameMenuMixedStateTemplate = @"NSMenuMixedStateTemplate";
+NSString *const NSImageNameMenuOnStateTemplate = @"NSMenuOnStateTemplate";
+NSString *const NSImageNameMobileMe = @"NSMobileMe";
+NSString *const NSImageNamePathTemplate = @"NSPathTemplate";
+NSString *const NSImageNameRefreshFreestandingTemplate = @"NSRefreshFreestandingTemplate";
+NSString *const NSImageNameRightFacingTriangleTemplate = @"NSRightFacingTriangleTemplate";
+NSString *const NSImageNameSlideshowTemplate = @"NSSlideshowTemplate";
+NSString *const NSImageNameStatusAvailable = @"NSStatusAvailable";
+NSString *const NSImageNameStatusNone = @"NSStatusNone";
+NSString *const NSImageNameStatusPartiallyAvailable = @"NSStatusPartiallyAvailable";
+NSString *const NSImageNameStatusUnavailable = @"NSStatusUnavailable";
+NSString *const NSImageNameStopProgressFreestandingTemplate = @"NSStopProgressFreestandingTemplate";
+NSString *const NSImageNameStopProgressTemplate = @"NSStopProgressTemplate";
+NSString *const NSImageNameTrashEmpty = @"NSTrashEmpty";
+NSString *const NSImageNameTrashFull = @"NSTrashFull";
+NSString *const NSImageNameUser = @"NSUser";
+NSString *const NSImageNameUserAccounts = @"NSUserAccounts";
+NSString *const NSImageNameUserGroup = @"NSUserGroup";
+NSString *const NSImageNameUserGuest = @"NSUserGuest";
+
+/* Accessibility constants. */
+NSString *const NSAccessibilityDialogSubrole = @"AXDialog";
+NSString *const NSAccessibilityFontFamilyKey = @"AXFontFamily";
+NSString *const NSAccessibilityLanguageTextAttribute = @"AXLanguage";
+NSString *const NSAccessibilityStrikethroughColorTextAttribute = @"AXStrikethroughColor";
+NSString *const NSAccessibilityTabButtonSubrole = @"AXTabButton";
+NSString *const NSAccessibilityTextAlignmentAttribute = @"AXTextAlignment";
+NSString *const NSAccessibilityToggleSubrole = @"AXToggle";
+NSString *const NSAccessibilityUnderlineColorTextAttribute = @"AXUnderlineColor";

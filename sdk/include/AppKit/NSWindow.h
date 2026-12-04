@@ -3,7 +3,7 @@
 #import <AppKit/NSView.h>
 #import <AppKit/NSEvent.h>
 @class NSColor, NSColorSpace, NSEvent, NSWindow, NSScreen, NSToolbar, NSButton;
-@class NSViewController, NSWindowController, NSButtonCell;
+@class NSViewController, NSWindowController, NSButtonCell, NSWindowTabGroup;
 @class NSText, NSMenuItem;
 typedef NSInteger NSModalResponse;
 enum { NSModalResponseOK=1, NSModalResponseCancel=0, NSModalResponseStop=-1000, NSModalResponseAbort=-1001, NSModalResponseContinue=-1002 };
@@ -154,6 +154,16 @@ enum { NSWindowSharingNone=0, NSWindowSharingReadOnly=1, NSWindowSharingReadWrit
 - (void)recalculateKeyViewLoop;
 - (void)selectNextKeyView:(id)sender;
 - (void)selectPreviousKeyView:(id)sender;
+- (void)selectNextTab:(id)sender;
+- (void)selectPreviousTab:(id)sender;
+@property(copy) NSString *tabbingIdentifier;
+@property(readonly) NSArray<NSWindow *> *tabbedWindows;
+@property(readonly) NSWindowTabGroup *tabGroup;
+@property NSSize contentResizeIncrements;
+- (BOOL)isMiniaturizable;
+- (BOOL)isResizable;
+- (void)registerForDraggedTypes:(NSArray<NSString *> *)types;
+- (void)unregisterDraggedTypes;
 - (void)selectKeyViewFollowingView:(NSView *)view;
 - (void)selectKeyViewPrecedingView:(NSView *)view;
 @property BOOL autorecalculatesKeyViewLoop;

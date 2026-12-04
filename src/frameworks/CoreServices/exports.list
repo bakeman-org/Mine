@@ -144,8 +144,10 @@ _FSEventStreamRetain
 _FSEventStreamRelease
 _FSEventStreamFlushSync
 _FSEventStreamCopyPathsBeingWatched
+_FSEventStreamGetDeviceBeingWatched
 _FSEventStreamGetLatestEventId
 _FSEventsGetCurrentEventId
+_FSEventsPurgeEventsForDeviceUpToEventId
 
 _AECreateDesc
 _AEDuplicateDesc

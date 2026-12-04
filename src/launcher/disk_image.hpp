@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <cctype>
 #include <charconv>
+#include <climits>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -298,12 +299,24 @@ inline bool command_names_image(const std::string &command, const std::string &i
 inline bool image_attached_by_other_launcher(const std::string &image) {
     if (image.empty()) return false;
     const pid_t self = ::getpid();
+    char self_exe[PATH_MAX];
+    const ssize_t self_length = ::readlink("/proc/self/exe", self_exe, sizeof(self_exe) - 1);
+    if (self_length <= 0) return false;
+    self_exe[self_length] = '\0';
     std::error_code iterated;
     for (fs::directory_iterator it("/proc", iterated), end; !iterated && it != end; it.increment(iterated)) {
         char *end_of_pid = nullptr;
         const std::string name = it->path().filename().string();
         const long pid = std::strtol(name.c_str(), &end_of_pid, 10);
         if (pid <= 0 || !end_of_pid || *end_of_pid || pid_t(pid) == self) continue;
+        // Only another copy of this launcher can hold an attachment; shells and
+        // editors also mention the image path in their command lines.
+        char candidate_exe[PATH_MAX];
+        const ssize_t candidate_length = ::readlink((it->path() / "exe").c_str(), candidate_exe,
+                                                    sizeof(candidate_exe) - 1);
+        if (candidate_length != self_length) continue;
+        candidate_exe[candidate_length] = '\0';
+        if (std::strcmp(candidate_exe, self_exe) != 0) continue;
         std::ifstream stat(it->path() / "stat");
         std::string line;
         if (!stat || !std::getline(stat, line)) continue;

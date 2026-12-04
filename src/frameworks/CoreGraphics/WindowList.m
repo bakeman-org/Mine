@@ -338,3 +338,4 @@ const CFStringRef kCGDisplayStreamPreserveAspectRatio = CFSTR("PreserveAspectRat
 const CFStringRef kCGDisplayStreamShowCursor = CFSTR("ShowCursor");
 const CFStringRef kCGDisplayStreamQueueDepth = CFSTR("QueueDepth");
 const CFStringRef kCGDisplayStreamYCbCrMatrix = CFSTR("YCbCrMatrix");
+const CFStringRef kCGDisplayShowDuplicateLowResolutionModes = CFSTR("ShowDuplicateLowResolutionModes");

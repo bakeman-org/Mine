@@ -1189,6 +1189,19 @@ void *CFBundleGetFunctionPointerForName(CFBundleRef reference, CFStringRef name)
     dlclose(image);
     return function;
 }
+void *CFBundleGetDataPointerForName(CFBundleRef reference, CFStringRef name) {
+    NSBundle *bundle = (NSBundle *)reference;
+    const char *symbol = [(NSString *)name UTF8String];
+    if (!bundle || !symbol || !symbol[0] || ![bundle load]) return NULL;
+    const char *path = bundle.executablePath.fileSystemRepresentation;
+    void *image = bundle == NSBundle.mainBundle ? dlopen(NULL, RTLD_LAZY) :
+                  path ? dlopen(path, RTLD_NOLOAD | RTLD_LAZY) : NULL;
+    if (!image && path) image = dlopen(path, RTLD_LAZY);
+    if (!image) return NULL;
+    void *data = dlsym(image, symbol);
+    dlclose(image);
+    return data;
+}
 CFBundleRef CFBundleGetMainBundle(void) {
     @autoreleasepool {
         return (CFBundleRef)[NSBundle mainBundle];

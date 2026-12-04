@@ -61,8 +61,10 @@ void FSEventStreamFlushSync(FSEventStreamRef);
 void FSEventStreamFlushAsync(FSEventStreamRef);
 CFStringRef FSEventStreamCopyDescription(ConstFSEventStreamRef);
 CFArrayRef FSEventStreamCopyPathsBeingWatched(ConstFSEventStreamRef);
+dev_t FSEventStreamGetDeviceBeingWatched(ConstFSEventStreamRef);
 FSEventStreamEventId FSEventStreamGetLatestEventId(ConstFSEventStreamRef);
 FSEventStreamEventId FSEventsGetCurrentEventId(void);
+void FSEventsPurgeEventsForDeviceUpToEventId(dev_t, FSEventStreamEventId);
 
 #ifdef __cplusplus
 }

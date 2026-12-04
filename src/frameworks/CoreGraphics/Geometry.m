@@ -594,6 +594,67 @@ uint32_t CGDisplayMirrorsDisplay(CGDirectDisplayID display) { (void)display; ret
 uint32_t CGDisplayModelNumber(CGDirectDisplayID display) { (void)display; return 0; }
 uint32_t CGDisplaySerialNumber(CGDirectDisplayID display) { (void)display; return 0; }
 uint32_t CGDisplayVendorNumber(CGDirectDisplayID display) { (void)display; return 0; }
+uint32_t CGDisplayUnitNumber(CGDirectDisplayID display) { (void)display; return 0; }
+/* Wayland exposes no output mode switching to this client. Report success so
+ * applications configured for exclusive fullscreen stay windowed. */
+CGError CGDisplaySetDisplayMode(CGDirectDisplayID display, CGDisplayModeRef mode,
+                                CFDictionaryRef options) {
+    (void)options;
+    return CGDisplayIsOnline(display) && mode ? kCGErrorSuccess : kCGErrorIllegalArgument;
+}
+/* Gamma tables are accepted but not applied: the compositor owns output
+ * transfer and a client-side identity ramp matches its default. */
+uint32_t CGDisplayGammaTableCapacity(CGDirectDisplayID display) {
+    return CGDisplayIsOnline(display) ? 256 : 0;
+}
+CGError CGGetDisplayTransferByTable(CGDirectDisplayID display, uint32_t capacity,
+                                    CGGammaValue *red, CGGammaValue *green, CGGammaValue *blue,
+                                    uint32_t *sampleCount) {
+    if (!sampleCount) return kCGErrorIllegalArgument;
+    *sampleCount = 0;
+    if (!CGDisplayIsOnline(display)) return kCGErrorIllegalArgument;
+    if (capacity > 256) capacity = 256;
+    for (uint32_t i = 0; i < capacity; ++i) {
+        const CGGammaValue value = capacity > 1 ? (CGGammaValue)i / (CGGammaValue)(capacity - 1) : 0;
+        if (red) red[i] = value;
+        if (green) green[i] = value;
+        if (blue) blue[i] = value;
+    }
+    *sampleCount = capacity;
+    return kCGErrorSuccess;
+}
+CGError CGSetDisplayTransferByTable(CGDirectDisplayID display, uint32_t capacity,
+                                    const CGGammaValue *red, const CGGammaValue *green,
+                                    const CGGammaValue *blue) {
+    if (!CGDisplayIsOnline(display)) return kCGErrorIllegalArgument;
+    if (capacity && !(red && green && blue)) return kCGErrorIllegalArgument;
+    return kCGErrorSuccess;
+}
+void CGDisplayRestoreColorSyncSettings(void) {}
+CGError CGDisplayCapture(CGDirectDisplayID display) {
+    return CGDisplayIsOnline(display) ? kCGErrorSuccess : kCGErrorIllegalArgument;
+}
+CGError CGDisplayRelease(CGDirectDisplayID display) { return CGDisplayCapture(display); }
+void CGRestorePermanentDisplayConfiguration(void) {}
+CGError CGSSetWindowBackgroundBlurRadius(void *connection, uint64_t window, uint64_t radius) {
+    (void)connection; (void)window; (void)radius;
+    return kCGErrorSuccess;
+}
+typedef struct {
+    CGOpenGLDisplayMask mask;
+    CGDirectDisplayID id;
+    uint32_t index;
+} MaskQuery;
+static void maskLookup(const struct mine_display_info *info, void *context) {
+    MaskQuery *q = context;
+    if (q->id) return;
+    if (q->mask & (1u << q->index)) q->id = info->id;
+    ++q->index;
+}
+CGDirectDisplayID CGOpenGLDisplayMaskToDisplayID(CGOpenGLDisplayMask mask) {
+    MaskQuery q = {mask, 0, 0};
+    return mine_visit_displays(maskLookup, &q) ? 0 : q.id;
+}
 uint32_t CGDisplayIDToOpenGLDisplayMask(CGDirectDisplayID display) {
     return CGDisplayIsOnline(display) ? 1 : 0;
 }
@@ -637,6 +698,11 @@ void CGEventPost(uint32_t tap, CGEventRef event) {
      * are the caller's retained records and posting is a verified no-op. */
     (void)tap;
     (void)event;
+}
+void CGEventSourceSetLocalEventsSuppressionInterval(CGEventSourceRef source,
+                                                    CFTimeInterval seconds) {
+    (void)source;
+    (void)seconds;
 }
 void *CGEventTapCreateForPid(int pid, uint32_t location, uint32_t placement, uint32_t options,
                              uint64_t events, void *callback, void *userInfo) {

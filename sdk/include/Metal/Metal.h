@@ -116,6 +116,7 @@ FOUNDATION_EXPORT NSErrorDomain const MTLBinaryArchiveDomain;
 @property(readonly,copy) NSString *name;
 @property(readonly,getter=isDepth24Stencil8PixelFormatSupported) BOOL depth24Stencil8PixelFormatSupported;
 - (BOOL)supportsTextureSampleCount:(NSUInteger)sampleCount;
+- (BOOL)supportsVertexAmplificationCount:(NSUInteger)count;
 @property(readonly) uint64_t registryID;
 @property(readonly,getter=isLowPower) BOOL lowPower;
 @property(readonly,getter=isHeadless) BOOL headless;
@@ -360,6 +361,7 @@ enum { MTLBlitOptionNone=0, MTLBlitOptionDepthFromDepthStencil=1u<<0,
 @property(copy) NSString *label;
 - (void)synchronizeResource:(id)resource;
 - (void)synchronizeTexture:(MTLTexture *)texture slice:(NSUInteger)slice level:(NSUInteger)level;
+- (void)fillBuffer:(MTLBuffer *)buffer range:(NSRange)range value:(uint8_t)value;
 - (void)generateMipmapsForTexture:(MTLTexture *)texture;
 - (void)updateFence:(id<MTLFence>)fence;
 - (void)waitForFence:(id<MTLFence>)fence;

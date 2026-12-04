@@ -2,6 +2,7 @@
  * Application-side Darwin ABI. Only named scalar/pointer bridge calls cross
  * into ELF; no Linux FILE, pthread or stat object is exposed to Mach-O code. */
 #include <dlfcn.h>
+#include <stdio.h>
 #include <fcntl.h>
 #include <pthread.h>
 #include <pthread/qos.h>
@@ -109,7 +110,19 @@ int ioctl(int fd, unsigned long request, ...) {
         else flags &= ~O_NONBLOCK;
         return fcntl(fd, F_SETFL, flags);
     }
-    if (request != TIOCGWINSZ) { errno = ENOTTY; return -1; }
+    if (request == FIOCLEX || request == FIONCLEX) {
+        int flags = fcntl(fd, F_GETFD);
+        if (flags < 0) return -1;
+        if (request == FIOCLEX) flags |= FD_CLOEXEC;
+        else flags &= ~FD_CLOEXEC;
+        return fcntl(fd, F_SETFD, flags);
+    }
+    if (request != TIOCGWINSZ) {
+        if (getenv("MINE_TRACE_FD"))
+            fprintf(stderr, "mine: ioctl(%d, 0x%lx) unsupported -> ENOTTY\n", fd, request);
+        errno = ENOTTY;
+        return -1;
+    }
     return (int)checked(mine_host_winsize(fd, argument));
 }
 ssize_t readv(int fd, const struct iovec *iov, int count) {

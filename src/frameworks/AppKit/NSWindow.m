@@ -862,6 +862,22 @@ static CGFloat titlebarHeightForStyle(Class windowClass, NSWindowStyleMask style
     NSResponder *responder=self.firstResponder;
     [self mineSelectKeyViewRelativeTo:[responder isKindOfClass:NSView.class]?(NSView *)responder:nil forward:NO];
 }
+- (void)selectNextTab:(id)sender { (void)sender; }
+- (void)selectPreviousTab:(id)sender { (void)sender; }
+- (BOOL)isMiniaturizable { return (_style & NSWindowStyleMaskMiniaturizable) != 0; }
+- (BOOL)isResizable { return (_style & NSWindowStyleMaskResizable) != 0; }
+- (NSSize)contentResizeIncrements { return _resizeIncrements; }
+- (void)setContentResizeIncrements:(NSSize)size {
+    _resizeIncrements = NSMakeSize(MAX(1, size.width), MAX(1, size.height));
+}
+// AppKit's window-level drag registration is a conveniences that forwards to
+// the content view, which owns the actual pasteboard registration.
+- (void)registerForDraggedTypes:(NSArray<NSString *> *)types {
+    [self.contentView registerForDraggedTypes:types];
+}
+- (void)unregisterDraggedTypes {
+    [self.contentView unregisterDraggedTypes];
+}
 - (void)selectKeyViewFollowingView:(NSView *)view {
     [self mineSelectKeyViewRelativeTo:view forward:YES];
 }

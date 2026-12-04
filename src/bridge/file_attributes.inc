@@ -471,6 +471,148 @@ int host_getattrlistbulk(int fd, const attrlist *attrs, void *out, size_t size, 
     }
 }
 
+int commonAttributeSize(unsigned bit) {
+    switch (bit) {
+    case 0: return 8;   // ATTR_CMN_NAME: attrreference
+    case 1: return 4;   // ATTR_CMN_DEVID
+    case 2: return 8;   // ATTR_CMN_FSID
+    case 3: return 4;   // ATTR_CMN_OBJTYPE
+    case 4: return 4;   // ATTR_CMN_OBJTAG
+    case 5: case 6: case 7: return 8; // OBJID, OBJPERMANENTID, PAROBJID
+    case 8: return 4;   // ATTR_CMN_SCRIPT
+    case 9: case 10: case 11: case 12: case 13: return 16; // timespec fields
+    case 14: return 32; // ATTR_CMN_FNDRINFO
+    case 15: case 16: case 17: case 18: return 4; // OWNERID, GRPID, ACCESSMASK, FLAGS
+    case 19: case 20: case 21: return 4; // GEN_COUNT, DOCUMENT_ID, USERACCESS
+    case 22: return 8;  // ATTR_CMN_EXTENDED_SECURITY
+    case 23: case 24: return 16; // UUID, GRPUUID
+    case 25: case 26: return 8; // FILEID, PARENTID
+    case 27: return 8;  // ATTR_CMN_FULLPATH
+    case 28: return 16; // ATTR_CMN_ADDEDTIME
+    case 29: case 30: return 4; // ERROR, DATA_PROTECT_FLAGS
+    case 31: return 20; // ATTR_CMN_RETURNED_ATTRS
+    default: return -1;
+    }
+}
+
+// setattrlist packs common attributes in bit order, each field starting on a
+// 4-byte boundary; ATTR_CMN_NAME string data follows the fixed fields and its
+// reference is relative to the field itself. Apply the fields with a Linux
+// equivalent and reject (rather than silently drop) the rest.
+int host_setattrlist(const char *path, int fd, const attrlist *attrs, const void *buffer,
+                     size_t size, unsigned options) {
+    if (!attrs || (!buffer && size) || (fd < 0 && (!path || !*path))) return fail(EFAULT);
+    if (attrs->bitmapcount != ATTR_BIT_MAP_COUNT || attrs->volattr || attrs->dirattr ||
+        attrs->fileattr || attrs->forkattr)
+        return fail(ENOTSUP);
+    constexpr unsigned applicable = ATTR_CMN_NAME | ATTR_CMN_CRTIME | ATTR_CMN_MODTIME |
+        ATTR_CMN_ACCTIME | ATTR_CMN_BKUPTIME | ATTR_CMN_FNDRINFO | ATTR_CMN_OWNERID |
+        ATTR_CMN_GRPID | ATTR_CMN_ACCESSMASK | ATTR_CMN_FLAGS;
+    constexpr unsigned ignored = ATTR_CMN_CHGTIME | ATTR_CMN_GEN_COUNT | ATTR_CMN_DOCUMENT_ID |
+        ATTR_CMN_ADDEDTIME | ATTR_CMN_DATA_PROTECT_FLAGS;
+    if (attrs->commonattr & ~(applicable | ignored)) return fail(ENOTSUP);
+
+    struct Field { size_t offset; size_t length; };
+    std::array<Field, 32> fields{};
+    size_t cursor = 0;
+    for (unsigned bit = 0; bit < 32; ++bit) {
+        if (!(attrs->commonattr & (1u << bit))) continue;
+        const int length = commonAttributeSize(bit);
+        if (length < 0) return fail(ENOTSUP);
+        cursor = (cursor + 3) & ~size_t{3};
+        if (cursor + size_t(length) > size) return fail(EINVAL);
+        fields[bit] = {cursor, size_t(length)};
+        cursor += size_t(length);
+    }
+
+    NamespacePath mapped(path, AT_FDCWD, !(options & FSOPT_NOFOLLOW));
+    if (path && mapped.error()) return fail(mapped.error());
+    const char *name = path ? mapped.get() : nullptr;
+    char descriptor[64];
+    if (!name) {
+        std::snprintf(descriptor, sizeof(descriptor), "/proc/self/fd/%d", fd);
+        name = descriptor;
+    }
+    auto bytes = static_cast<const unsigned char *>(buffer);
+    const bool nofollow = options & FSOPT_NOFOLLOW;
+    std::string renamed;
+    if (attrs->commonattr & ATTR_CMN_NAME) {
+        if (fd >= 0) return fail(ENOTSUP);
+        attrreference_t reference{};
+        std::memcpy(&reference, bytes + fields[0].offset, sizeof(reference));
+        const auto begin = int64_t(fields[0].offset) + reference.attr_dataoffset;
+        if (begin < 0 || uint64_t(begin) + reference.attr_length > size) return fail(EINVAL);
+        std::string_view newName(reinterpret_cast<const char *>(bytes + begin),
+                                 reference.attr_length);
+        if (newName.ends_with('\0')) newName.remove_suffix(1);
+        if (newName.empty() || newName.find('/') != newName.npos ||
+            newName.find('\0') != newName.npos)
+            return fail(EINVAL);
+        renamed.assign(name);
+        const auto slash = renamed.rfind('/');
+        if (slash == renamed.npos) return fail(EINVAL);
+        renamed.resize(slash + 1);
+        renamed.append(newName);
+        if (::rename(name, renamed.c_str())) return fail();
+        name = renamed.c_str();
+    }
+    if (attrs->commonattr & (ATTR_CMN_OWNERID | ATTR_CMN_GRPID)) {
+        uint32_t owner = uint32_t(-1), group = uint32_t(-1);
+        if (attrs->commonattr & ATTR_CMN_OWNERID)
+            std::memcpy(&owner, bytes + fields[15].offset, 4);
+        if (attrs->commonattr & ATTR_CMN_GRPID)
+            std::memcpy(&group, bytes + fields[16].offset, 4);
+        if (fd >= 0 ? ::fchown(fd, owner, group) : ::chown(name, owner, group)) return fail();
+    }
+    if (attrs->commonattr & ATTR_CMN_ACCESSMASK) {
+        uint32_t mode;
+        std::memcpy(&mode, bytes + fields[17].offset, 4);
+        mode &= 07777;
+        if (fd >= 0 ? ::fchmod(fd, mode) : ::chmod(name, mode)) return fail();
+    }
+    if (attrs->commonattr & (ATTR_CMN_MODTIME | ATTR_CMN_ACCTIME)) {
+        timespec times[2] = {{0, UTIME_OMIT}, {0, UTIME_OMIT}};
+        if (attrs->commonattr & ATTR_CMN_ACCTIME)
+            std::memcpy(&times[0], bytes + fields[12].offset, sizeof(times[0]));
+        if (attrs->commonattr & ATTR_CMN_MODTIME)
+            std::memcpy(&times[1], bytes + fields[10].offset, sizeof(times[1]));
+        if (fd >= 0 ? ::futimens(fd, times)
+                    : ::utimensat(AT_FDCWD, name, times, nofollow ? AT_SYMLINK_NOFOLLOW : 0))
+            return fail();
+    }
+    if (attrs->commonattr & ATTR_CMN_CRTIME) {
+        mine_file_time birth{};
+        std::memcpy(&birth, bytes + fields[9].offset, sizeof(birth));
+        if (fd >= 0 ? write_birth_fd(fd, birth)
+                    : host_file_set_birth_time(name, &birth, nofollow))
+            return fail();
+    }
+    if (attrs->commonattr & ATTR_CMN_FLAGS) {
+        uint32_t flags;
+        std::memcpy(&flags, bytes + fields[18].offset, 4);
+        AttributeDescriptor opened{fd >= 0 ? -1 : ::open(name, O_RDONLY | O_NONBLOCK |
+            O_CLOEXEC | (nofollow ? O_NOFOLLOW : 0))};
+        const int target = fd >= 0 ? fd : opened.fd;
+        if (target < 0) return fail();
+        unsigned long nativeFlags = 0;
+        if (::ioctl(target, FS_IOC_GETFLAGS, &nativeFlags)) return fail();
+        auto assign = [&](unsigned darwin, unsigned long linuxFlag) {
+            nativeFlags = (flags & darwin) ? nativeFlags | linuxFlag : nativeFlags & ~linuxFlag;
+        };
+        assign(0x00000001, FS_NODUMP_FL);
+        assign(0x00000002, FS_IMMUTABLE_FL);
+        assign(0x00000004, FS_APPEND_FL);
+        if (::ioctl(target, FS_IOC_SETFLAGS, &nativeFlags)) return fail();
+    }
+    if (attrs->commonattr & ATTR_CMN_FNDRINFO) {
+        const void *info = bytes + fields[14].offset;
+        if (fd >= 0 ? ::fsetxattr(fd, "user.com.apple.FinderInfo", info, 32, 0)
+                    : ::lsetxattr(name, "user.com.apple.FinderInfo", info, 32, 0))
+            return fail();
+    }
+    return 0;
+}
+
 ssize_t host_fsgetpath(char *out, size_t size, const void *fsid, uint64_t inode) {
     if ((!out && size) || !fsid) return fail(EFAULT);
     if (size > 8192 || !inode) return fail(EINVAL);

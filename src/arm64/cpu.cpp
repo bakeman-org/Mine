@@ -607,6 +607,10 @@ Operation decode(uint32_t word) {
     else if (match(0xfffffc00, 0x5ef1b800) ||
              (match(0xbf20fc00, 0x0e20bc00) && ((word >> 30 & 1) || (word >> 22 & 3) != 3)))
         op = Opcode::VectorPairAdd;
+    // UMAXP/UMINP/SMAXP/SMINP: pairwise max/min across lanes. Bit 29 selects
+    // signedness, bit 11 selects min over max, bits 23:22 the element size.
+    else if (match(0x9f20f400, 0x0e20a400) && (word >> 22 & 3) != 3)
+        op = Opcode::VectorPairMinMax;
     else if (match(0xffffcc00, 0x4e284800)) op = Opcode::AesRound;
     else if (match(0xffffec00, 0x5e280800) || match(0xffe0cc00, 0x5e000000))
         op = Opcode::Sha1;
@@ -635,6 +639,9 @@ Operation decode(uint32_t word) {
         op = Opcode::VectorExtract;
     else if ((match(0xbf3ffc00, 0x0e31b800) || match(0x9f3ffc00, 0x0e303800)) &&
              (word >> 22 & 3) < ((word >> 30 & 1) ? 3u : 2u)) op = Opcode::VectorSum;
+    else if ((match(0xbf3ffc00, 0x0e30a800) || match(0xbf3ffc00, 0x0e31a800) ||
+              match(0xbf3ffc00, 0x2e30a800) || match(0xbf3ffc00, 0x2e31a800)) &&
+             (word >> 22 & 3) != 3) op = Opcode::VectorReduce;
     else if (match(0xffe08400, 0x6e000400) || match(0x9fe08400, 0x0e000400) ||
              match(0xffe0fc00, 0x5e000400))
         op = Opcode::VectorCopy;
@@ -2925,6 +2932,25 @@ void Cpu::execute(const Operation &operation) {
         state_.v[d] = result;
         return;
     }
+    case Opcode::VectorPairMinMax: {
+        const unsigned bits = 8u << (word >> 22 & 3);
+        const unsigned lanes = (word >> 30 & 1 ? 128 : 64) / bits;
+        const bool minimum = word & (1u << 11), sign = !(word & (1u << 29));
+        const auto mask = lowMask(bits);
+        std::array<uint64_t, 2> result{};
+        for (unsigned i = 0; i < lanes; ++i) {
+            const auto &input = i < lanes / 2 ? state_.v[n] : state_.v[m];
+            const unsigned first = (2 * i % lanes) * bits, second = first + bits;
+            const uint64_t a = (input[first / 64] >> (first % 64)) & mask;
+            const uint64_t b = (input[second / 64] >> (second % 64)) & mask;
+            const int64_t left = sign ? signedField(a, bits) : int64_t(a);
+            const int64_t right = sign ? signedField(b, bits) : int64_t(b);
+            const uint64_t chosen = uint64_t(minimum ? std::min(left, right) : std::max(left, right));
+            result[i * bits / 64] |= (chosen & mask) << (i * bits % 64);
+        }
+        state_.v[d] = result;
+        return;
+    }
     case Opcode::VectorSum: {
         const unsigned bits = 8u << (word >> 22 & 3);
         const unsigned count = (word >> 30 & 1 ? 128 : 64) / bits;
@@ -2936,6 +2962,20 @@ void Cpu::execute(const Operation &operation) {
             sum += sign ? uint64_t(signedField(lane, bits)) : lane;
         }
         state_.v[d] = {sum & lowMask(widen ? bits * 2 : bits), 0};
+        return;
+    }
+    case Opcode::VectorReduce: {
+        const unsigned bits = 8u << (word >> 22 & 3);
+        const unsigned count = (word >> 30 & 1 ? 128 : 64) / bits;
+        const bool minimum = word & (1u << 16), sign = !(word & (1u << 29));
+        const auto input = state_.v[n];
+        int64_t best = 0;
+        for (unsigned i = 0; i < count; ++i) {
+            const uint64_t lane = (input[i * bits / 64] >> (i * bits % 64)) & lowMask(bits);
+            const int64_t value = sign ? int64_t(signedField(lane, bits)) : int64_t(lane);
+            if (!i || (minimum ? value < best : value > best)) best = value;
+        }
+        state_.v[d] = {uint64_t(best) & lowMask(bits), 0};
         return;
     }
     case Opcode::VectorNarrowWiden: {

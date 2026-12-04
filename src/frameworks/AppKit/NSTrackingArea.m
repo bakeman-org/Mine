@@ -216,6 +216,36 @@ static void updateRegistration(NSView *view) {
     return handled;
 }
 @end
+// Legacy tracking rectangles are expressed in terms of the same per-view
+// tracking-area machinery so enter/exit dispatch needs no second event path.
+static char trackingRectTagsKey;
+@implementation NSView (MineLegacyTrackingRect)
+- (NSTrackingRectTag)addTrackingRect:(NSRect)rect owner:(id)owner userData:(void *)data assumeInside:(BOOL)flag {
+    NSMutableDictionary *tags=objc_getAssociatedObject(self,&trackingRectTagsKey);
+    if(!tags){
+        tags=[NSMutableDictionary dictionary];
+        objc_setAssociatedObject(self,&trackingRectTagsKey,tags,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+    NSTrackingRectTag tag=1;
+    while(tags[@(tag)])++tag;
+    NSTrackingAreaOptions options=NSTrackingMouseEnteredAndExited|NSTrackingActiveAlways|(flag?NSTrackingAssumeInside:0);
+    NSTrackingArea *area=[[NSTrackingArea alloc]initWithRect:rect options:options owner:owner userInfo:nil];
+    [self addTrackingArea:area];
+    tags[@(tag)]=area;
+    [area release];
+    (void)data;
+    return tag;
+}
+- (void)removeTrackingRect:(NSTrackingRectTag)tag {
+    NSMutableDictionary *tags=objc_getAssociatedObject(self,&trackingRectTagsKey);
+    NSTrackingArea *area=tags[@(tag)];
+    if(!area)return;
+    [area retain];
+    [tags removeObjectForKey:@(tag)];
+    [self removeTrackingArea:area];
+    [area release];
+}
+@end
 @implementation NSWindow (MineTrackingDispatch)
 - (BOOL)mineDispatchTrackingEvent:(NSEvent*)event ordinaryRecipient:(id)recipient {
     NSEventType type=event.type;

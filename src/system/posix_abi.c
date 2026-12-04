@@ -49,6 +49,7 @@ extern int mine_host_madvise(void *, size_t, int);
 extern int mine_host_mlock(const void *, size_t, int);
 extern int mine_host_statfs(const char *, struct statfs *);
 extern int mine_host_getmntinfo(struct statfs *, int);
+extern int mine_host_unmount(const char *, int);
 extern pid_t mine_host_waitpid(pid_t, int *, int);
 extern pid_t mine_host_getpid(void);
 _Static_assert(sizeof(struct timeval) == 16 && sizeof(((struct timeval *)0)->tv_usec) == 4,
@@ -325,6 +326,9 @@ int fsctl(const char *path, unsigned long request, void *data, unsigned int opti
 
 int statfs(const char *path, struct statfs *out) {
     return mine_host_statfs(path, out);
+}
+int unmount(const char *dir, int flags) {
+    return mine_host_unmount(dir, flags);
 }
 /* Darwin x86_64 clients import the 64-bit statfs entry points when the 32-bit
  * inode layout is off; Mine's guest statfs is that layout, so forward. */

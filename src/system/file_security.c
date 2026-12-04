@@ -55,3 +55,25 @@ acl_t acl_get_file(const char *path,acl_type_t type){return readACL(path,type,0)
 acl_t acl_get_link_np(const char *path,acl_type_t type){return readACL(path,type,1);}
 int acl_set_file(const char *path,acl_type_t type,acl_t acl){return writeACL(path,type,acl,0);}
 int acl_set_link_np(const char *path,acl_type_t type,acl_t acl){return writeACL(path,type,acl,1);}
+/* Entry-level editing needs a parsed ACL model we do not expose; report
+ * unsupported instead of pretending the mutation succeeded. */
+int acl_set_fd(int fd,acl_t acl){(void)fd;(void)acl;errno=ENOTSUP;return -1;}
+int acl_add_flag_np(acl_flagset_t set,unsigned int flag){(void)set;(void)flag;errno=ENOTSUP;return -1;}
+int acl_add_perm(acl_permset_t set,unsigned int perm){(void)set;(void)perm;errno=ENOTSUP;return -1;}
+int acl_clear_flags_np(acl_flagset_t set){(void)set;errno=ENOTSUP;return -1;}
+int acl_clear_perms(acl_permset_t set){(void)set;errno=ENOTSUP;return -1;}
+int acl_create_entry(acl_t *acl,acl_entry_t *entry){(void)acl;(void)entry;errno=ENOTSUP;return -1;}
+int acl_get_flag_np(acl_flagset_t set,unsigned int flag){(void)set;(void)flag;return 0;}
+int acl_get_flagset_np(void *object,acl_flagset_t *set){(void)object;(void)set;errno=ENOTSUP;return -1;}
+int acl_get_perm_np(acl_permset_t set,unsigned int perm){(void)set;(void)perm;return 0;}
+int acl_get_permset(acl_entry_t entry,acl_permset_t *set){(void)entry;(void)set;errno=ENOTSUP;return -1;}
+void *acl_get_qualifier(acl_entry_t entry){(void)entry;errno=ENOTSUP;return NULL;}
+int acl_get_tag_type(acl_entry_t entry,unsigned int *tag){(void)entry;(void)tag;errno=ENOTSUP;return -1;}
+int acl_set_qualifier(acl_entry_t entry,const void *qualifier){(void)entry;(void)qualifier;errno=ENOTSUP;return -1;}
+int acl_set_tag_type(acl_entry_t entry,unsigned int tag){(void)entry;(void)tag;errno=ENOTSUP;return -1;}
+/* Darwin membership API: only used to render owner names/ACLs. */
+int mbr_uid_to_uuid(unsigned int id,unsigned char *uuid){(void)id;(void)uuid;errno=ENOENT;return -1;}
+int mbr_gid_to_uuid(unsigned int id,unsigned char *uuid){(void)id;(void)uuid;errno=ENOENT;return -1;}
+int mbr_uuid_to_id(const unsigned char *uuid,unsigned int *id,int *id_type){
+    (void)uuid;(void)id;(void)id_type;errno=ENOENT;return -1;
+}

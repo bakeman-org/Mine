@@ -139,6 +139,8 @@ int getattrlist(const char *, void *, void *, size_t, unsigned long);
 int getattrlistat(int, const char *, void *, void *, size_t, unsigned long);
 int fgetattrlist(int, void *, void *, size_t, unsigned long);
 int getattrlistbulk(int, void *, void *, size_t, uint64_t);
+int setattrlist(const char *, struct attrlist *, void *, size_t, unsigned long);
+int fsetattrlist(int, struct attrlist *, void *, size_t, unsigned int);
 int searchfs(const char *, struct fssearchblock *, unsigned long *, unsigned long,
              unsigned long, struct searchstate *);
 #ifdef __cplusplus

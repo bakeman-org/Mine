@@ -35,6 +35,7 @@
 #include <string>
 #include <sys/file.h>
 #include <sys/mman.h>
+#include <sys/mount.h>
 #include <sys/acl.h>
 #include <sys/ioctl.h>
 #include <sys/stat.h>
@@ -495,6 +496,15 @@ int host_statfs(const char *path, mine_statfs *out) {
     int result = host_fstatfs(fd, out);
     ::close(fd);
     return result;
+}
+int host_unmount(const char *dir, int flags) {
+    if (!dir) return fail(EFAULT);
+    NamespacePath name(dir);
+    if (name.error()) return fail(name.error());
+    // Darwin only defines MNT_FORCE for unmount; no other flag has a Linux
+    // equivalent, so drop them rather than failing the call.
+    const int native = (flags & 0x00080000) ? ::MNT_FORCE : 0;
+    return checked(::umount2(name.get(), native));
 }
 int host_getmntinfo(mine_statfs *out, int capacity) {
     std::vector<std::string> mounts;
@@ -1886,6 +1896,8 @@ uintptr_t filesystem_symbol(const std::string &name) {
     FILESYSTEM(file_upload_snapshot);
     FILESYSTEM(sysconf);
     FILESYSTEM(statfs);
+    FILESYSTEM(unmount);
+    FILESYSTEM(setattrlist);
     FILESYSTEM(getmntinfo);
 #undef FILESYSTEM
     return 0;

@@ -247,10 +247,15 @@ int mkfifoat(int fd, const char *path, mode_t mode) {
 int lutimes(const char *path, const void *times) {
     (void)path; (void)times; errno = ENOSYS; return -1;
 }
-int fsetattrlist(int fd, const void *attrList, const void *attrBuf,
+extern int mine_host_setattrlist(const char *, int, const void *, const void *, size_t, unsigned int);
+int setattrlist(const char *path, const void *attrList, void *attrBuf,
+                size_t attrBufSize, unsigned long options) {
+    return mine_host_setattrlist(path, -1, attrList, attrBuf, attrBufSize,
+                                 (unsigned int)options);
+}
+int fsetattrlist(int fd, const void *attrList, void *attrBuf,
                  size_t attrBufSize, unsigned int options) {
-    (void)fd; (void)attrList; (void)attrBuf; (void)attrBufSize; (void)options;
-    errno = ENOTSUP; return -1;
+    return mine_host_setattrlist(NULL, fd, attrList, attrBuf, attrBufSize, options);
 }
 void change_fdguard_np(int fd, const void *fdguard, void *oldfdguard, uint32_t flags) {
     (void)fd; (void)fdguard; (void)oldfdguard; (void)flags;

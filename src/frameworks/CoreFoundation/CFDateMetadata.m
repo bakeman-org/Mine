@@ -203,6 +203,7 @@ CFStringRef CFLocaleCopyDisplayNameForPropertyValue(CFLocaleRef locale,CFStringR
 }
 CFTimeZoneRef CFTimeZoneCopySystem(void) { @autoreleasepool {return (CFTimeZoneRef)[NSTimeZone.systemTimeZone copy];} }
 CFStringRef CFTimeZoneGetName(CFTimeZoneRef zone) { return (CFStringRef)[(NSTimeZone *)zone name]; }
+void CFTimeZoneResetSystem(void) {}
 CFTimeZoneRef CFTimeZoneCreateWithName(CFAllocatorRef allocator, CFStringRef name, Boolean tryAbbrev) {
     if (!mineCFSystemAllocator(allocator) || ![(id)name isKindOfClass:NSString.class]) return NULL;
     @autoreleasepool {

@@ -8,6 +8,7 @@ extern "C" {
 typedef struct CGDisplayMode *CGDisplayModeRef;
 CGDisplayModeRef CGDisplayCopyDisplayMode(CGDirectDisplayID display);
 CFArrayRef CGDisplayCopyAllDisplayModes(CGDirectDisplayID display, CFDictionaryRef options);
+extern const CFStringRef kCGDisplayShowDuplicateLowResolutionModes;
 CGSize CGDisplayScreenSize(CGDirectDisplayID display);
 uint32_t CGDisplayModeGetIOFlags(CGDisplayModeRef);
 size_t CGDisplayModeGetWidth(CGDisplayModeRef);
@@ -15,6 +16,17 @@ size_t CGDisplayModeGetHeight(CGDisplayModeRef);
 size_t CGDisplayModeGetPixelWidth(CGDisplayModeRef);
 size_t CGDisplayModeGetPixelHeight(CGDisplayModeRef);
 double CGDisplayModeGetRefreshRate(CGDisplayModeRef);
+CGError CGDisplaySetDisplayMode(CGDirectDisplayID, CGDisplayModeRef, CFDictionaryRef);
+uint32_t CGDisplayUnitNumber(CGDirectDisplayID);
+typedef float CGGammaValue;
+uint32_t CGDisplayGammaTableCapacity(CGDirectDisplayID);
+CGError CGGetDisplayTransferByTable(CGDirectDisplayID,uint32_t,CGGammaValue *,CGGammaValue *,
+    CGGammaValue *,uint32_t *);
+CGError CGSetDisplayTransferByTable(CGDirectDisplayID,uint32_t,const CGGammaValue *,
+    const CGGammaValue *,const CGGammaValue *);
+void CGDisplayRestoreColorSyncSettings(void);
+typedef uint32_t CGOpenGLDisplayMask;
+CGDirectDisplayID CGOpenGLDisplayMaskToDisplayID(CGOpenGLDisplayMask);
 CFTypeID CGDisplayModeGetTypeID(void);
 typedef struct CGDataConsumer *CGDataConsumerRef;
 typedef size_t (*CGDataConsumerPutBytesCallback)(void *,const void *,size_t);

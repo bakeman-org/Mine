@@ -22,6 +22,12 @@ CFStringRef FSEventStreamCopyDescription(ConstFSEventStreamRef stream)
     return (CFStringRef)CFRetain(CFSTR("Mine FSEventStream"));
 }
 
+void FSEventsPurgeEventsForDeviceUpToEventId(unsigned int device, unsigned long long eventId)
+{
+    (void)device;
+    (void)eventId;
+}
+
 OSStatus LSCanURLAcceptURL(CFURLRef appURL, CFURLRef itemURL, LSRolesMask roles,
     uint32_t acceptFlags, Boolean *accepts)
 {

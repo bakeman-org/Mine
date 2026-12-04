@@ -31,6 +31,7 @@ static char responderContextKey;
 - (void)setAllowedInputSourceLocales:(NSArray*)locales {
     NSArray *copy=[locales copy];[_allowedInputSourceLocales release];_allowedInputSourceLocales=copy;
 }
+- (id)selectedKeyboardInputSource{return nil;}
 - (void)dealloc{[self deactivate];[_allowedInputSourceLocales release];[super dealloc];}
 + (NSTextInputContext*)currentInputContext {
     MineInputContextWeakBox *box=[NSThread currentThread].threadDictionary[currentContextKey];

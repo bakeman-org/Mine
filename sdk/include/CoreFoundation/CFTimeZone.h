@@ -9,6 +9,7 @@ CFTypeID CFTimeZoneGetTypeID(void);
 CFTimeZoneRef CFTimeZoneCreateWithName(CFAllocatorRef, CFStringRef, Boolean);
 CFTimeZoneRef CFTimeZoneCopySystem(void);
 CFStringRef CFTimeZoneGetName(CFTimeZoneRef);
+void CFTimeZoneResetSystem(void);
 #ifdef __cplusplus
 }
 #endif

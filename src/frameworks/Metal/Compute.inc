@@ -584,6 +584,18 @@ static BOOL encodeTextureBlit(MTLCommandBuffer *command,MTLTexture *source,MTLTe
  int status=mine_host_metal_compute_mipmaps(_command->_handle,texture->_handle,text,sizeof(text));
  if(status)computeReject(_command,text,status);
 }
+- (void)fillBuffer:(MTLBuffer *)buffer range:(NSRange)range value:(uint8_t)value {
+ if(_ended||![buffer isKindOfClass:MTLBuffer.class]||buffer.device!=self.device||
+    range.location>buffer.length||range.length>buffer.length-range.location) {
+    computeReject(_command,"Buffer fill requires an active encoder and an in-range region of a same-device buffer",MINE_METAL_INVALID);
+    return;
+ }
+ void *contents=[buffer contents];
+ if(!contents){computeReject(_command,"Buffer fill requires host-visible buffer storage",MINE_METAL_UNSUPPORTED);return;}
+ // Managed buffers are coherent host-visible allocations; the queue records a
+ // host-write barrier before the following GPU submission reads the range.
+ memset((char *)contents+range.location,value,range.length);
+}
 - (void)copyFromBuffer:(MTLBuffer *)source sourceOffset:(NSUInteger)sourceOffset
     toBuffer:(MTLBuffer *)destination destinationOffset:(NSUInteger)destinationOffset size:(NSUInteger)size {
  if(_ended||![source isKindOfClass:MTLBuffer.class]||![destination isKindOfClass:MTLBuffer.class]||

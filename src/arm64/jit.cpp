@@ -2945,6 +2945,8 @@ bool lower(Emitter &out, uint64_t pc, const Operation &operation, bool pointerAu
         return out.vectorInteger(word);
     case Opcode::VectorPairAdd:
         return out.pairAdd(word);
+    case Opcode::VectorPairMinMax:
+        return false;
     case Opcode::VectorWidenShift:
         out.vectorWidenShift(word);
         return true;
@@ -2972,6 +2974,8 @@ bool lower(Emitter &out, uint64_t pc, const Operation &operation, bool pointerAu
         if ((word >> 22 & 3) || !(word & ((1u << 15) | (1u << 29)))) return false;
         out.sumUnsignedBytes(word);
         return true;
+    case Opcode::VectorReduce:
+        return false;
     case Opcode::VectorExtract:
         out.vectorExtract(word);
         return true;

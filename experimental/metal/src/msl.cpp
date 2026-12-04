@@ -1635,8 +1635,16 @@ class Parser {
         std::set<std::string> names;
         while (tok().text != "<end>") {
             if (take("using")) {
-                require("namespace");
+                if (take("namespace")) {
+                    require("metal");
+                    require(";");
+                    continue;
+                }
+                // naga emits `using metal::uint;` (and other single-name
+                // imports) to work around Metal's missing uint alias.
                 require("metal");
+                require("::");
+                identifier();
                 require(";");
                 continue;
             }

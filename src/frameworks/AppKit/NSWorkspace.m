@@ -189,6 +189,10 @@ static NSBundle *findInstalled(NSString *query,BOOL identifier) {
 }
 - (BOOL)openURL:(NSURL *)url { return url && !mine_workspace_open(url.absoluteURL.absoluteString.UTF8String); }
 - (BOOL)openFile:(NSString *)path { return path && [self openURL:[NSURL fileURLWithPath:path]]; }
+- (BOOL)setIcon:(NSImage *)image forFile:(NSString *)path options:(NSUInteger)options {
+    (void)image;(void)path;(void)options;
+    return NO; // Stamping a custom icon needs FinderInfo/resource-fork support we do not provide.
+}
 - (BOOL)mineReveal:(NSArray *)urls {
     if(!urls.count)return NO;
     const char **uris=calloc(urls.count,sizeof(*uris));BOOL valid=YES;
