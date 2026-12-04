@@ -379,6 +379,14 @@ def main():
                    'mine_host_login_items_live', 'mine_host_login_items_insert',
                    'mine_host_login_items_remove')
     host_symbols = sorted(set(host_symbols) | set(login_hosts))
+    # libmpv's shim lives outside src/system, so declare its host entry points.
+    mpv_hosts = ('mine_host_mpv_create', 'mine_host_mpv_initialize',
+                 'mine_host_mpv_set_option', 'mine_host_mpv_set_property',
+                 'mine_host_mpv_command', 'mine_host_mpv_observe_property',
+                 'mine_host_mpv_request_event', 'mine_host_mpv_wait_event',
+                 'mine_host_mpv_destroy', 'mine_host_mpv_terminate_destroy',
+                 'mine_host_mpv_client_api_version')
+    host_symbols = sorted(set(host_symbols) | set(mpv_hosts))
     (obj / 'libLoginHost.tbd').write_text('--- !tapi-tbd-v3\narchs: [ x86_64 ]\nplatform: macosx\n'
         "install-name: '/usr/lib/mine/libHost.dylib'\nexports:\n  - archs: [ x86_64 ]\n    symbols: [ "
         + ', '.join('_' + s for s in login_hosts) + ' ]\n...\n')
@@ -477,6 +485,12 @@ def main():
         '-funwind-tables', '-fno-omit-frame-pointer', '-fno-optimize-sibling-calls',
         '-D_LIBUNWIND_IS_NATIVE_ONLY', '-I', str(unwind_source / 'include')])
     run(system_link + [str(backtrace_object), '-reexport_library', str(unwind), '-reexport_library', str(blocks_runtime)])
+    mpv_object = compile_file(ROOT / 'src/runtime/mpv/mpv.c', 'mpv-client')
+    mpv_library = build / 'runtime/usr/local/opt/mpv/lib/libmpv.2.dylib'
+    mpv_library.parent.mkdir(parents=True, exist_ok=True)
+    run(linker + ['-no_fixup_chains', '-dylib', '-install_name',
+                  '/usr/local/opt/mpv/lib/libmpv.2.dylib', str(mpv_object), str(tbd),
+                  '-o', str(mpv_library)])
     tramp_objects = [str(compile_file(tramp_source / file, 'trampoline-' + Path(file).name,
                                      tramp_recipe['flags'])) for file in tramp_recipe['sources']]
     tramp_objects += [str(compile_file(ROOT / file, 'trampoline-' + Path(file).name,

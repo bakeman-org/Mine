@@ -31,6 +31,9 @@ int fcntl(int fd, int command, ...) {
     case F_GETFD:
     case F_GETFL:
         break;
+    case 48: /* F_NOCACHE */
+    case 51: /* F_FULLFSYNC: used by Rust File::sync_data/sync_all */
+        break;
     default:
         va_end(args);
         errno = EINVAL;

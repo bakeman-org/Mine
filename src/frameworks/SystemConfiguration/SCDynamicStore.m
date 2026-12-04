@@ -88,6 +88,14 @@ SCDynamicStoreRef SCDynamicStoreCreate(CFAllocatorRef allocator,CFStringRef name
     if(context){store->context=*context;if(context->retain && context->info)store->context.info=(void*)context->retain(context->info);}
     storeError=kSCStatusOK;return (SCDynamicStoreRef)store;
 }
+SCDynamicStoreRef SCDynamicStoreCreateWithOptions(CFAllocatorRef allocator,CFStringRef name,
+                                                   CFDictionaryRef options,SCDynamicStoreContext *context) {
+    // The options dictionary selects connection/reachability policies that
+    // mine does not model. A plain dynamic store is observationally
+    // equivalent for proxy/interface snapshots and notification keys.
+    (void)options;
+    return SCDynamicStoreCreate(allocator,name,NULL,context);
+}
 
 // Snapshot real namespace interface/address data; no invented service IDs, routes or IPv6 primary.
 static NSDictionary *interfaceSnapshot(void) {

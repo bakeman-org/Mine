@@ -47,6 +47,7 @@ extern CFStringRef const kSCPropNetProxiesSOCKSPort;
 extern CFStringRef const kSCPropNetProxiesSOCKSProxy;
 CFDictionaryRef SCDynamicStoreCopyProxies(SCDynamicStoreRef);
 SCDynamicStoreRef SCDynamicStoreCreate(CFAllocatorRef,CFStringRef,SCDynamicStoreCallBack,SCDynamicStoreContext *);
+SCDynamicStoreRef SCDynamicStoreCreateWithOptions(CFAllocatorRef,CFStringRef,CFDictionaryRef,SCDynamicStoreContext *);
 CFTypeRef SCDynamicStoreCopyValue(SCDynamicStoreRef,CFStringRef);
 CFStringRef SCDynamicStoreKeyCreateNetworkGlobalEntity(CFAllocatorRef,CFStringRef,CFStringRef);
 CFStringRef SCDynamicStoreKeyCreateProxies(CFAllocatorRef);

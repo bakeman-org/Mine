@@ -340,6 +340,15 @@ int host_fcntl(int fd, int command, uintptr_t argument) {
     }
     case 67:
         return checked(socket_aware_fcntl_dup(fd, F_DUPFD_CLOEXEC, static_cast<int>(argument)));
+    case 48:
+        // F_NOCACHE (macOS): bypass the buffer cache for this descriptor.
+        // Linux has no exact equivalent; a no-op keeps callers working.
+        return 0;
+    case 51:
+        // F_FULLFSYNC (macOS): flush data to physical media. Rust's
+        // File::sync_all() and atomic-write helpers issue this on Darwin.
+        // Linux fsync is the closest durable flush available.
+        return checked(::fsync(fd));
     case 50: {
         if (!argument)return fail(EFAULT);
         if (filesystem_syscall(SYS_fcntl,fd,F_GETFD,0,0,0,0)<0)return fail();
@@ -365,6 +374,9 @@ int host_fcntl(int fd, int command, uintptr_t argument) {
             reinterpret_cast<long>(&remote),1,0)==static_cast<long>(bytes) ? 0 : fail(EFAULT);
     }
     default:
+        if (std::getenv("MINE_TRACE_FD"))
+            std::fprintf(stderr, "mine: fcntl(%d, cmd=%d, arg=%llu) -> EINVAL (unhandled)\n",
+                         fd, command, static_cast<unsigned long long>(argument));
         return fail(EINVAL);
     }
 }

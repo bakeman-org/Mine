@@ -61,6 +61,7 @@ uintptr_t spelling_symbol(const std::string &);
 uintptr_t token_watcher_symbol(const std::string &name);
 uintptr_t sound_symbol(const std::string &name);
 uintptr_t sound_file_symbol(const std::string &name);
+uintptr_t mpv_symbol(const std::string &name);
 uintptr_t opengl_symbol(const std::string &name);
 uintptr_t metal_symbol(const std::string &name);
 uintptr_t decode_symbol(const std::string &name);
@@ -689,6 +690,7 @@ uintptr_t bridge_symbol(const std::string &name) {
     if (name=="_mine_host_token_snapshot") return token_watcher_symbol(name);
     if (auto symbol = sound_symbol(name)) return symbol;
     if (auto symbol = sound_file_symbol(name)) return symbol;
+    if (auto symbol = mpv_symbol(name)) return symbol;
     if (auto symbol = opengl_symbol(name)) return symbol;
     if (auto symbol = metal_symbol(name)) return symbol;
     if (auto symbol = decode_symbol(name)) return symbol;

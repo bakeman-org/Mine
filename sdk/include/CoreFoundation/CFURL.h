@@ -71,6 +71,8 @@ void CFURLClearResourcePropertyCache(CFURLRef);
 void CFURLClearResourcePropertyCacheForKey(CFURLRef,CFStringRef);
 Boolean CFURLCopyResourcePropertyForKey(CFURLRef, CFStringRef, void *, CFErrorRef *);
 CFDictionaryRef CFURLCopyResourcePropertiesForKeys(CFURLRef, CFArrayRef, CFErrorRef *);
+Boolean CFURLResourceIsReachable(CFURLRef, CFErrorRef *);
+CFURLRef CFURLCreateFileReferenceURL(CFAllocatorRef, CFURLRef, CFErrorRef *);
 typedef CFOptionFlags CFURLBookmarkResolutionOptions;
 typedef CFOptionFlags CFURLBookmarkCreationOptions;
 typedef CFOptionFlags CFURLBookmarkFileCreationOptions;

@@ -3,6 +3,8 @@
 #import "CFPrivate.h"
 #import <Foundation/NSDictionary.h>
 #import <Foundation/NSException.h>
+#import <Foundation/NSFileManager.h>
+#import <Foundation/NSError.h>
 #import <Foundation/NSLocale.h>
 #import <Foundation/NSNumber.h>
 #import <Foundation/NSPathUtilities.h>
@@ -18,6 +20,7 @@
 #import <Foundation/NSUserDefaults.h>
 #include <unicode/ucnv.h>
 #include <unicode/ucnv_err.h>
+#include <errno.h>
 #include <errno.h>
 #include <dlfcn.h>
 #include <limits.h>
@@ -833,6 +836,44 @@ CFDictionaryRef CFURLCopyResourcePropertiesForKeys(CFURLRef url, CFArrayRef keys
         return NULL;
     }
     return (CFDictionaryRef)[values copy];
+}
+Boolean CFURLResourceIsReachable(CFURLRef url, CFErrorRef *error) {
+    if (error)
+        *error = NULL;
+    if (![(id)url isKindOfClass:NSURL.class])
+        return 0;
+    @autoreleasepool {
+        NSURL *target = (NSURL *)url;
+        // Only file URLs have a locally verifiable reachability state. Remote
+        // URLs are treated as reachable so callers do not skip network loads
+        // based on the filesystem.
+        if (!target.isFileURL)
+            return 1;
+        if ([NSFileManager.defaultManager fileExistsAtPath:target.path])
+            return 1;
+        if (error)
+            *error = (CFErrorRef)[[NSError errorWithDomain:NSPOSIXErrorDomain
+                                                     code:ENOENT
+                                                 userInfo:nil] retain];
+        return 0;
+    }
+}
+CFURLRef CFURLCreateFileReferenceURL(CFAllocatorRef allocator, CFURLRef url, CFErrorRef *error) {
+    if (error)
+        *error = NULL;
+    if (!mineCFSystemAllocator(allocator) || ![(id)url isKindOfClass:NSURL.class])
+        return NULL;
+    @autoreleasepool {
+        NSURL *reference = [(NSURL *)url fileReferenceURL];
+        if (!reference) {
+            if (error)
+                *error = (CFErrorRef)[[NSError errorWithDomain:NSPOSIXErrorDomain
+                                                         code:ENOENT
+                                                     userInfo:nil] retain];
+            return NULL;
+        }
+        return (CFURLRef)[reference retain];
+    }
 }
 @interface NSURL (MineFileBookmark)
 + (BOOL)mineIsFileBookmarkData:(NSData *)bookmark;
