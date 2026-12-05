@@ -3,13 +3,7 @@
  * class to hold a layer reference; Mine's guest video path renders through
  * the AppKit view hierarchy, so the layer has no backing frame content. */
 #import <Foundation/Foundation.h>
-
-@class CALayer;
-@interface CALayer : NSObject
-@end
-
-@implementation CALayer
-@end
+#import <QuartzCore/QuartzCore.h>
 
 @interface AVPlayerLayer : NSObject
 @property(nonatomic, strong) id layer;

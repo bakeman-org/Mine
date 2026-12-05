@@ -96,6 +96,7 @@ enum class Opcode : uint8_t {
     VectorWideMultiply, PolynomialMultiply, VectorThreeInputBits, VectorSaturatingAdd,
     VectorHalving, VectorDoubleMultiplyHigh, VectorWidenPairAdd, VectorTableLookup, VectorNot,
     VectorAbsoluteDifference, AesRound, Sha1, Sha256, VectorSaturatingNarrowShift, VectorInsertBits, VectorIndexedMultiply,
+    VectorFixedConvert, VectorFloatingRound,
 };
 enum class LaneComparison { Equal, Greater, GreaterEqual, Less, LessEqual, Higher, HigherSame, Test };
 std::optional<LaneComparison> decodeLaneComparison(uint32_t word);

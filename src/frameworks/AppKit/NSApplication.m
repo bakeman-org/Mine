@@ -58,6 +58,7 @@ NSNotificationName const NSApplicationWillTerminateNotification =
     NSMutableArray *_pending, *_windows;
     NSMutableDictionary *_windowItems, *_windowsByNumber;
     NSMenu *_mainMenu;
+    NSMenu *_appleMenu;
     NSMenu *_windowsMenu;
     NSMenu *_servicesMenu;
     NSMenu *_helpMenu;
@@ -110,6 +111,12 @@ NSNotificationName const NSApplicationWillTerminateNotification =
 - (NSMenu *)mainMenu{return _mainMenu;}
 - (void)setMainMenu:(NSMenu *)menu {
  if(menu==_mainMenu)return;[menu retain];[_mainMenu release];_mainMenu=menu;mineMenuMainMenuChanged();
+}
+/* Private ABI implemented by AppKit and used by SDL to register the
+   application ("Apple") menu. */
+- (NSMenu *)appleMenu{return _appleMenu;}
+- (void)setAppleMenu:(NSMenu *)menu {
+ if(menu==_appleMenu)return;[menu retain];[_appleMenu release];_appleMenu=menu;
 }
 - (NSImage *)applicationIconImage {
     if (_applicationIconImage) return [[_applicationIconImage retain] autorelease];
@@ -939,6 +946,7 @@ static BOOL tracesInputPresentation(void) {
 }
 - (void)dealloc {
     [_mainMenu release];
+    [_appleMenu release];
     [_servicesMenu release];
     [_helpMenu release];
     [_applicationIconImage release];

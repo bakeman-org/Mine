@@ -11,6 +11,7 @@
 #include <fcntl.h>
 #include <limits.h>
 #include <sys/ioctl.h>
+#include <termios.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -42,6 +43,18 @@ int ioctl(int fd, unsigned long request, ...) {
         if (*value) flags |= O_NONBLOCK;
         else flags &= ~O_NONBLOCK;
         return fcntl(fd, F_SETFL, flags);
+    }
+    if (request == TIOCGETA) {
+        struct termios *tty = va_arg(args, struct termios *);
+        va_end(args);
+        return tcgetattr(fd, tty);
+    }
+    if (request == TIOCSETA || request == TIOCSETAW || request == TIOCSETAF) {
+        const struct termios *tty = va_arg(args, const struct termios *);
+        va_end(args);
+        const int action = request == TIOCSETA ? TCSANOW
+                         : request == TIOCSETAW ? TCSADRAIN : TCSAFLUSH;
+        return tcsetattr(fd, action, tty);
     }
     if (request != TIOCGWINSZ) { va_end(args); errno = ENOTTY; return -1; }
     struct winsize *size = va_arg(args, struct winsize *);

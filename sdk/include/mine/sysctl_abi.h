@@ -51,7 +51,10 @@ enum mine_hardware_key {
      * single uniform tier, reported as one perflevel. */
     MINE_HARDWARE_NPERFLEVELS=29,
     MINE_HARDWARE_PERFLEVEL0_PHYSICALCPU=30,
-    MINE_HARDWARE_PERFLEVEL0_NAME=31
+    MINE_HARDWARE_PERFLEVEL0_NAME=31,
+    /* Host swap geometry as three 64-bit byte counts: total, available and
+     * used. Darwin's vm.swapusage sysctl is built from this payload. */
+    MINE_HARDWARE_SWAP_USAGE=32
 };
 /* The host service returns Darwin errno (0 on success), and always reports the
  * payload's required byte count through length. NULL output queries the size;

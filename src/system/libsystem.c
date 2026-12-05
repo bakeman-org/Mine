@@ -10,6 +10,7 @@
 #include <string.h>
 #include <sys/uio.h>
 #include <sys/ioctl.h>
+#include <termios.h>
 #include <limits.h>
 #include <stdint.h>
 #include <stdarg.h>
@@ -34,6 +35,8 @@ extern int *mine_host_error(void);
 extern int mine_host_atexit(void (*)(void *), void *, void *, int);
 extern void mine_host_finalize(void *);
 extern void mine_host_exit(int, int) __attribute__((noreturn));
+extern int mine_host_pty_control(int);
+extern int mine_host_winsize_set(int, const void *);
 extern void mine_host_abort(void) __attribute__((noreturn));
 extern void *mine_host_dlopen(const char *, int, const void *);
 extern void *mine_host_dlsym(void *, const char *, const void *);
@@ -117,6 +120,16 @@ int ioctl(int fd, unsigned long request, ...) {
         else flags &= ~FD_CLOEXEC;
         return fcntl(fd, F_SETFD, flags);
     }
+    if (request == TIOCGETA)
+        return tcgetattr(fd, (struct termios *)argument);
+    if (request == TIOCSETA || request == TIOCSETAW || request == TIOCSETAF)
+        return tcsetattr(fd, request == TIOCSETA ? TCSANOW
+                          : request == TIOCSETAW ? TCSADRAIN : TCSAFLUSH,
+                          (const struct termios *)argument);
+    if (request == TIOCSCTTY)
+        return (int)checked(mine_host_pty_control(fd));
+    if (request == TIOCSWINSZ)
+        return (int)checked(mine_host_winsize_set(fd, argument));
     if (request != TIOCGWINSZ) {
         if (getenv("MINE_TRACE_FD"))
             fprintf(stderr, "mine: ioctl(%d, 0x%lx) unsupported -> ENOTTY\n", fd, request);

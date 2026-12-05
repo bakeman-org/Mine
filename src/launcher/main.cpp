@@ -182,7 +182,8 @@ Examples:
         if (index >= argc)
             throw Error("arguments", "missing Mach-O or app path", "input");
         // A .dmg input is attached read-only with the same disk-image helpers
-        // the guest hdiutil drives, and the contained .app bundle is launched.
+        // the guest hdiutil drives, and its .app bundle is installed into
+        // Applications before being launched.
         fs::path input_path = argv[index];
         std::string extension = input_path.extension().string();
         for (auto &c : extension) c = char(std::tolower((unsigned char)c));
@@ -191,9 +192,32 @@ Examples:
         // detaches the mounted volume once the guest exits, so repeated
         // launches stop leaving /dev/loop* and /media entries behind.
         AttachmentGuard image_mounts;
-        if (from_image)
-            input_path = resolve_disk_image(
-                input_path, (saw_runtime ? runtime : runtime_path()) / "usr/libexec/mine/apfs-fuse", image_mounts);
+        if (from_image) {
+            const fs::path apfs_helper =
+                (saw_runtime ? runtime : runtime_path()) / "usr/libexec/mine/apfs-fuse";
+            std::error_code unresolved;
+            const fs::path image = fs::canonical(input_path, unresolved);
+            const fs::path applications = command == "run" ? applications_directory() : fs::path();
+            // A .dmg installs into Applications like a Finder drag: the bundle
+            // is copied out, the read-only volume is released and the installed
+            // copy is launched. An installed copy that still matches the image
+            // is reused, so a repeat launch skips decoding and mounting.
+            fs::path installed;
+            if (!unresolved)
+                installed = installed_bundle_for_image(image.string(), applications);
+            if (!installed.empty())
+                input_path = installed;
+            else {
+                input_path = resolve_disk_image(input_path, apfs_helper, image_mounts);
+                const fs::path copy = install_bundle(input_path, image.string(), applications);
+                if (!copy.empty()) {
+                    for (auto &entity : image_mounts.entities)
+                        detach_mounted_entity(entity);
+                    image_mounts.entities.clear();
+                    input_path = copy;
+                }
+            }
+        }
         std::string bundle_minimum;
         auto path = application(input_path, &bundle_minimum);
         verbose_event("bundle", "guest executable " + path.string() +

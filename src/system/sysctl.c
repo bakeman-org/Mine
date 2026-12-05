@@ -99,6 +99,32 @@ __attribute__((visibility("hidden"))) int mine_legacy_sysctlbyname(const char *n
 __attribute__((visibility("hidden"))) int mine_legacy_sysctl(int *mib, unsigned int count, void *out, size_t *length, void *update, size_t n) {
     if (!mib) { errno = EFAULT; return -1; }
     if (count < 2 || count > CTL_MAXNAME) { errno = EINVAL; return -1; }
+    /* Darwin publishes swap geometry through [CTL_VM, VM_SWAPUSAGE]. */
+    enum { MINE_CTL_VM = 2, MINE_VM_SWAPUSAGE = 5 };
+    if (mib[0] == MINE_CTL_VM && count == 2 && mib[1] == MINE_VM_SWAPUSAGE) {
+        if (update && n) { errno = EPERM; return -1; }
+        if (!length) { errno = EFAULT; return -1; }
+        uint64_t swap[3] = {0, 0, 0};
+        size_t size = sizeof(swap);
+        int error = mine_host_hardware_value(MINE_HARDWARE_SWAP_USAGE, swap, &size);
+        if (error) { errno = error; return -1; }
+        struct { uint64_t total, avail, used; uint32_t pagesize; uint32_t encrypted; } usage;
+        usage.total = swap[0];
+        usage.avail = swap[1];
+        usage.used = swap[2];
+#if defined(__aarch64__) || defined(__arm64__)
+        usage.pagesize = 16384;
+#else
+        usage.pagesize = 4096;
+#endif
+        usage.encrypted = 1;
+        size = sizeof(usage);
+        if (!out) { *length = size; return 0; }
+        if (*length < size) { *length = 0; errno = ENOMEM; return -1; }
+        memcpy(out, &usage, size);
+        *length = size;
+        return 0;
+    }
     if(mib[0]==CTL_HW) {
         int key=0,legacy_frequency=0;
         if(count==2)switch(mib[1]) {

@@ -155,6 +155,7 @@ struct Field {
     int type = 0;
     Attr attr;
     unsigned offset = 0;
+    unsigned arrayLength = 0;
 };
 struct Structure {
     std::string name;
@@ -315,7 +316,8 @@ struct Program {
         {"float2x2",float2x2Type}, {"float3x3",float3x3Type}, {"float4x4",float4x4Type},
         {"int2",int2Type},{"int3",int3Type},{"int4",int4Type},
         {"uint",uintScalarType},{"uint2",uint2Type},{"uint3",uint3Type},{"uint4",uint4Type},
-        {"bool", boolType}, {"bool2", boolType+1}, {"bool3", boolType+2}, {"bool4", boolType+3}};
+        {"bool", boolType}, {"bool2", boolType+1}, {"bool3", boolType+2}, {"bool4", boolType+3},
+        {"char8", intType}};
     std::map<std::string, Symbol> symbols;
     std::map<std::string, GlobalConstant> constants;
     std::vector<std::string> arguments;
@@ -396,6 +398,10 @@ class Parser {
     }
     int type() {
         auto t = identifier();
+        if (t.text == "metal" || t.text == "simd") {
+            require("::");
+            t = identifier();
+        }
         if (t.text == "texture2d" || t.text == "texture2d_array" || t.text == "texture3d" ||
             t.text == "texturecube") {
             require("<");
@@ -1148,19 +1154,29 @@ class Parser {
             f.type = type();
             if (f.type >= 100)
                 bad(tok(), "nested structs unsupported");
-            if (!floatType(f.type) && matrixWidth(f.type) < 3 && f.type!=intType)
+            if (!floatType(f.type) && matrixWidth(f.type) < 3 && !integerType(f.type))
                 bad(tok(), "struct fields require int, float, vector or matrix");
             f.token = identifier();
             f.name = f.token.text;
+            if (take("[")) {
+                if (!integerType(f.type) || vectorWidth(f.type) != 1)
+                    bad(tok(), "struct arrays require a scalar integer type");
+                f.arrayLength = index(255);
+                require("]");
+            }
             f.attr = attribute(true);
             require(";");
             for (auto &old : s.fields)
                 if (old.name == f.name)
                     bad(f.token, "duplicate field", MINE_MSL_INVALID);
+            unsigned elementSize = sizeOf(f.type);
+            unsigned fieldSize = f.arrayLength ? elementSize * f.arrayLength : elementSize;
             unsigned align = alignOf(f.type);
+            if (f.arrayLength && !integerType(f.type))
+                align = 1;
             s.align = std::max(s.align, align);
             f.offset = (s.size + align - 1) / align * align;
-            s.size = f.offset + sizeOf(f.type);
+            s.size = f.offset + fieldSize;
             s.fields.push_back(f);
             if (s.fields.size() > 128)
                 bad(name, "too many fields");
@@ -3114,6 +3130,8 @@ class Emitter {
                         mine_shader_member member{};
                         member.data_type=metalDataType(field.type);
                         member.offset=field.offset;
+                        member.array_length=field.arrayLength;
+                        member.array_stride=field.arrayLength?4u:0u;
                         if (field.name.size()>=sizeof(member.name)) bad(field.token,"buffer member name is too long");
                         memcpy(member.name,field.name.data(),field.name.size());
                         fields.push_back(member);

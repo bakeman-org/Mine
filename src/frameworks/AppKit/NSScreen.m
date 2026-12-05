@@ -4,6 +4,7 @@
 #import <AppKit/NSGraphics.h>
 #import <CoreGraphics/CoreGraphics.h>
 #include <mine/display_abi.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 NSDeviceDescriptionKey const NSDeviceSize = @"NSDeviceSize";
@@ -24,7 +25,10 @@ static void collect(const struct mine_display_info *out, void *context) {
 + (NSArray *)screens {
     uint32_t count=0;CGGetOnlineDisplayList(0,NULL,&count);
     NSMutableArray *list = [NSMutableArray array];
-    mine_visit_displays(collect, list);
+    int visit_result = mine_visit_displays(collect, list);
+    if (getenv("MINE_TRACE_DISPLAYS"))
+        fprintf(stderr, "mine: NSScreen.screens cg=%u visit=%d list=%lu\n", count, visit_result,
+                (unsigned long)list.count);
     if (!list.count)
         return @[];
     NSScreen *first = list.firstObject;

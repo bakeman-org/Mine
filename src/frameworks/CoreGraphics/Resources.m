@@ -39,6 +39,8 @@ static MineDisplayMode *makeMode(const struct mine_display_timing *item) {
 }
 CGDisplayModeRef CGDisplayCopyDisplayMode(CGDirectDisplayID display) {
     struct mine_display_timing selected = {0};
+    if (getenv("MINE_TRACE_DISPLAYS"))
+        fprintf(stderr, "mine: CGDisplayCopyDisplayMode display=%u\n", display);
     if (mine_visit_display_timings(display, selectTiming, &selected) || !selected.current) return NULL;
     return (CGDisplayModeRef)makeMode(&selected);
 }
@@ -183,6 +185,19 @@ size_t CGDisplayModeGetWidth(CGDisplayModeRef d){return d?((MineDisplayMode *)d)
 size_t CGDisplayModeGetHeight(CGDisplayModeRef d){return d?((MineDisplayMode *)d)->timing.logical_height:0;}
 double CGDisplayModeGetRefreshRate(CGDisplayModeRef d){return d?((MineDisplayMode *)d)->timing.refresh_millihz/1000.:0;}
 uint32_t CGDisplayModeGetIOFlags(CGDisplayModeRef d){return d?((MineDisplayMode *)d)->timing.io_flags:0;}
+bool CGDisplayModeIsUsableForDesktopGUI(CGDisplayModeRef d){
+    if(getenv("MINE_TRACE_DISPLAYS"))
+        fprintf(stderr,"mine: IsUsableForDesktopGUI %p\n",(void*)d);
+    return d!=NULL;
+}
+CFStringRef CGDisplayModeCopyPixelEncoding(CGDisplayModeRef d){
+    if(getenv("MINE_TRACE_DISPLAYS"))
+        fprintf(stderr,"mine: CopyPixelEncoding %p\n",(void*)d);
+    if(!d)return NULL;
+    /* macOS reports the pixel layout, not a symbolic name: 8 bits per channel
+       in the order XRGB. SDL matches this exact string to pick a pixel format. */
+    return (CFStringRef)[@"--------RRRRRRRRGGGGGGGGBBBBBBBB" retain];
+}
 
 @interface MineDataConsumer : NSObject { @public void *info;CGDataConsumerCallbacks callbacks; }
 @end

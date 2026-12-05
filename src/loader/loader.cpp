@@ -413,7 +413,7 @@ fs::path Loader::locate(const std::string &name, const Image &parent, bool dynam
         if (value.starts_with("@executable_path/"))
             return executable.parent_path() / value.substr(17);
         if (value.starts_with("/usr/lib/") || value.starts_with("/System/Library/") ||
-            value.starts_with("/usr/local/opt/"))
+            value.starts_with("/usr/local/opt/") || value.starts_with("/opt/homebrew/"))
             return runtime / value.substr(1);
         if (!value.empty() && value[0] == '@')
             throw Error("library_path", "unsupported install-name token: " + value);

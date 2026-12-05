@@ -4,12 +4,15 @@
 #import <AppKit/NSColorSpace.h>
 typedef NSString *NSColorName;
 @class NSAppearance;
+@class NSImage;
 typedef NSInteger NSColorType;
 enum { NSColorTypeComponentBased=0,NSColorTypePattern=1,NSColorTypeCatalog=2 };
 typedef NSUInteger NSControlTint;
 enum { NSDefaultControlTint=0,NSBlueControlTint=1,NSGraphiteControlTint=6,NSClearControlTint=7 };
 @interface NSColor : NSObject <NSCopying>
 + (NSColor *)colorWithCGColor:(CGColorRef)color;
++ (NSColor *)colorWithPatternImage:(NSImage *)image;
+@property(readonly) NSImage *patternImage;
 + (NSColor *)colorWithColorSpace:(NSColorSpace *)space components:(const CGFloat *)components count:(NSInteger)count;
 + (NSColor *)colorWithDeviceCyan:(CGFloat)cyan magenta:(CGFloat)magenta yellow:(CGFloat)yellow black:(CGFloat)black alpha:(CGFloat)alpha;
 @property(readonly) NSColorType type;

@@ -675,6 +675,47 @@ int host_ttyname_r(int fd, char *buffer, size_t size) {
     memcpy(buffer, name, strlen(name) + 1);
     return 0;
 }
+// Linux devpts already exposes an unlocked slave for a fresh /dev/ptmx, so the
+// Darwin grantpt/unlockpt pair has no work left; only the name lookup and the
+// controlling-terminal attach need host support.
+constexpr unsigned long linux_tiocgptn = 0x80045430UL;
+constexpr unsigned long linux_tiocsptlck = 0x40045431UL;
+constexpr unsigned long linux_tiocsctty = 0x540EUL;
+constexpr unsigned long linux_tiocswinsz = 0x5414UL;
+int host_pty_open(int flags) {
+    int native = native_open_flags(flags);
+    if (native < 0) return fail(EINVAL);
+    int fd = ::open("/dev/ptmx", native | O_NOCTTY);
+    if (fd < 0) return fail();
+    // A legacy /dev/ptmx allocates the slave in the locked state; opening it
+    // before this clear returns EIO.
+    int unlocked = 0;
+    if (::ioctl(fd, linux_tiocsptlck, &unlocked) < 0) {
+        int error = errno;
+        ::close(fd);
+        return fail(error);
+    }
+    return fd;
+}
+int host_pty_name(int fd, char *buffer, size_t size) {
+    unsigned number = 0;
+    if (!buffer || !size) return fail(EINVAL);
+    if (::ioctl(fd, linux_tiocgptn, &number) < 0) return fail();
+    char name[64];
+    int length = std::snprintf(name, sizeof(name), "/dev/pts/%u", number);
+    if (length < 0 || size_t(length) + 1 > size) return fail(ERANGE);
+    std::memcpy(buffer, name, size_t(length) + 1);
+    return 0;
+}
+int host_pty_control(int fd) {
+    if (::ioctl(fd, linux_tiocsctty, 0) < 0) return fail();
+    return 0;
+}
+int host_winsize_set(int fd, const void *value) {
+    if (!value) return fail(EFAULT);
+    if (::ioctl(fd, linux_tiocswinsz, value) < 0) return fail();
+    return 0;
+}
 long long host_lseek(int fd, long long offset, int origin) {
     if (origin == 3) origin = SEEK_HOLE;
     else if (origin == 4) origin = SEEK_DATA;
@@ -1841,6 +1882,10 @@ uintptr_t filesystem_symbol(const std::string &name) {
     FILESYSTEM(directory_position);
     FILESYSTEM(isatty);
     FILESYSTEM(ttyname_r);
+    FILESYSTEM(pty_open);
+    FILESYSTEM(pty_name);
+    FILESYSTEM(pty_control);
+    FILESYSTEM(winsize_set);
     FILESYSTEM(lseek);
     FILESYSTEM(pread);
     FILESYSTEM(pwrite);

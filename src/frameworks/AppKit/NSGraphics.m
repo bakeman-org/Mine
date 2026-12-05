@@ -245,12 +245,61 @@ static CGFloat mineLinearToSRGB(CGFloat value) {
     CGFloat _mineValues[5];
     BOOL _mineExplicitComponents;
     NSString *_catalogName;
+    NSImage *_patternImage;
 }
 + (NSColor *)colorWithCGColor:(CGColorRef)color {
     if(!color)return nil;
     NSColorSpace *space=[[[NSColorSpace alloc] initWithCGColorSpace:CGColorGetColorSpace(color)] autorelease];
     return [self colorWithColorSpace:space components:CGColorGetComponents(color) count:CGColorGetNumberOfComponents(color)];
 }
+/* Mine paints with solid colors only, so a pattern color is approximated by
+   the average of its tile. Applications still get a usable, non-crashing
+   color and the original image back through -patternImage. */
+static MineColorComponents mineAverageImageColor(NSImage *image) {
+    MineColorComponents result = {0, 0, 0, 1};
+    for (NSImageRep *rep in image.representations) {
+        if (![rep isKindOfClass:NSBitmapImageRep.class]) continue;
+        NSBitmapImageRep *bitmap = (NSBitmapImageRep *)rep;
+        unsigned char *data = bitmap.bitmapData;
+        NSInteger width = bitmap.pixelsWide, height = bitmap.pixelsHigh;
+        NSInteger stride = bitmap.bytesPerRow, samples = bitmap.samplesPerPixel;
+        if (!data || width <= 0 || height <= 0 || stride <= 0 || samples < 3) continue;
+        BOOL alphaFirst = (bitmap.bitmapFormat & NSBitmapFormatAlphaFirst) != 0;
+        NSInteger stepX = MAX(1, width / 32), stepY = MAX(1, height / 32);
+        double red = 0, green = 0, blue = 0, alpha = 0;
+        long count = 0;
+        for (NSInteger y = 0; y < height; y += stepY)
+            for (NSInteger x = 0; x < width; x += stepX) {
+                unsigned char *pixel = data + y * stride + x * samples;
+                if (alphaFirst && samples >= 4) {
+                    alpha += pixel[0]; red += pixel[1]; green += pixel[2]; blue += pixel[3];
+                } else {
+                    red += pixel[0]; green += pixel[1]; blue += pixel[2];
+                    alpha += samples >= 4 ? pixel[3] : 255;
+                }
+                ++count;
+            }
+        if (!count) continue;
+        result.red = red / count / 255.0;
+        result.green = green / count / 255.0;
+        result.blue = blue / count / 255.0;
+        result.alpha = alpha / count / 255.0;
+        return result;
+    }
+    return result;
+}
++ (NSColor *)colorWithPatternImage:(NSImage *)image {
+    if (![image isKindOfClass:NSImage.class]) return nil;
+    NSColor *color = [[[self alloc] init] autorelease];
+    color->_patternImage = [image retain];
+    MineColorComponents value = mineAverageImageColor(image);
+    color->_red = value.red;
+    color->_green = value.green;
+    color->_blue = value.blue;
+    color->_alpha = value.alpha;
+    return color;
+}
+- (NSImage *)patternImage { return _patternImage; }
 + (NSColor *)colorWithColorSpace:(NSColorSpace *)space components:(const CGFloat *)values count:(NSInteger)count {
     if(![space isKindOfClass:NSColorSpace.class]||!values)return nil;
     NSInteger colors=space.numberOfColorComponents;
@@ -280,7 +329,7 @@ static CGFloat mineLinearToSRGB(CGFloat value) {
 + (NSColor *)colorWithDeviceCyan:(CGFloat)c magenta:(CGFloat)m yellow:(CGFloat)y black:(CGFloat)k alpha:(CGFloat)a {
     CGFloat values[]={c,m,y,k,a};return [self colorWithColorSpace:NSColorSpace.deviceCMYKColorSpace components:values count:5];
 }
-- (NSColorType)type{return (_semanticRole || _assetName)?NSColorTypeCatalog:NSColorTypeComponentBased;}
+- (NSColorType)type{return _patternImage?NSColorTypePattern:((_semanticRole || _assetName)?NSColorTypeCatalog:NSColorTypeComponentBased);}
 - (NSColorSpace *)colorSpace{return _mineSpace?:NSColorSpace.genericRGBColorSpace;}
 - (CGColorRef)CGColor {
     CGFloat components[5];
@@ -698,7 +747,7 @@ static unsigned channel(double v) {
 - (id)copyWithZone:(NSZone *)zone {
     return [self retain];
 }
-- (void)dealloc {[_mineSpace release];[_assetName release];[_assetBundle release];[_catalogName release];[super dealloc];}
+- (void)dealloc {[_mineSpace release];[_assetName release];[_assetBundle release];[_catalogName release];[_patternImage release];[super dealloc];}
 @end
 
 @interface MineGPUClip : NSObject {

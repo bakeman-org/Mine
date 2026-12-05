@@ -6143,6 +6143,40 @@ Cpu::HostCall Cpu::hostCall(std::string_view name) {
                 s.x[0] = bytes;
             });
         }},
+        {"_mine_host_arm64_proc_pid_rusage", [](Cpu &cpu, State &s) {
+            using ProcessRusage = int (*)(int, int, void *);
+            static const auto get = reinterpret_cast<ProcessRusage>(process_symbol("_mine_host_proc_pid_rusage"));
+            marshal(cpu, s, -1, [&] {
+                size_t bytes;
+                switch (int(s.x[1])) {
+                case 0: bytes = 96; break;
+                case 1: bytes = 144; break;
+                case 2: bytes = 160; break;
+                case 3: bytes = 232; break;
+                case 4: bytes = 296; break;
+                case 5: bytes = 304; break;
+                case 6: bytes = 464; break;
+                default:
+                    setError(cpu, EINVAL);
+                    s.x[0] = uint64_t(-1);
+                    return;
+                }
+                const auto output = s.x[2];
+                if (!output) {
+                    setError(cpu, EFAULT);
+                    s.x[0] = uint64_t(-1);
+                    return;
+                }
+                const int pid = int(s.x[0]), flavor = int(s.x[1]);
+                std::byte record[464];
+                auto query = [&] { return get(pid, flavor, record); };
+                const int status = withDarwinErrno(cpu, [&] {
+                    return loaderDepth ? query() : cpu.withoutExecutionLock(query);
+                });
+                if (!status) cpu.write(output, record, bytes);
+                s.x[0] = status;
+            });
+        }},
         {"_mine_host_arm64_proc_pidpath", [](Cpu &cpu, State &s) {
             using ProcessPath = int (*)(int, void *, uint32_t);
             static const auto get = reinterpret_cast<ProcessPath>(process_symbol("_mine_host_proc_pidpath"));

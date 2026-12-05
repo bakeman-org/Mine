@@ -119,6 +119,7 @@ NSString *const NSViewAnimationTargetKey = @"NSViewAnimationTargetKey";
 NSString *const NSViewBoundsDidChangeNotification = @"NSViewBoundsDidChangeNotification";
 NSString *const NSViewFrameDidChangeNotification = @"NSViewFrameDidChangeNotification";
 NSString *const NSWindowDidChangeScreenNotification = @"NSWindowDidChangeScreenNotification";
+NSString *const NSWindowDidChangeScreenProfileNotification = @"NSWindowDidChangeScreenProfileNotification";
 NSString *const NSTouchBarItemIdentifierFlexibleSpace = @"NSTouchBarItemIdentifierFlexibleSpace";
 NSString *const NSWindowWillMiniaturizeNotification = @"NSWindowWillMiniaturizeNotification";
 NSString *const NSWorkspaceApplicationKey = @"NSWorkspaceApplicationKey";

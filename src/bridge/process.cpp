@@ -426,6 +426,7 @@ int host_hardware_value(int32_t key,void *output,size_t *length) {
     uint64_t frequency=0;
     int64_t boot_seconds=0;
     uint32_t cache_size=0;
+    uint64_t swap[3]={0,0,0};
     std::string model;
     const void *value=&integer;
     size_t bytes=sizeof(integer);
@@ -609,6 +610,34 @@ int host_hardware_value(int32_t key,void *output,size_t *length) {
         double boot=static_cast<double>(now)-uptime;
         boot_seconds=static_cast<int64_t>(boot);
         value=&boot_seconds;bytes=sizeof(boot_seconds);break;
+    }
+    case MINE_HARDWARE_SWAP_USAGE: {
+        // Linux reports swap in /proc/meminfo; Darwin's vm.swapusage carries
+        // total, available and used byte counts.
+        std::ifstream file("/proc/meminfo");
+        if(!file)return darwin_errno(errno ? errno : ENOENT);
+        uint64_t total_kb=0,free_kb=0;
+        std::string line;
+        while(std::getline(file,line)) {
+            auto parse=[&](const char *name,uint64_t &out) {
+                if(line.rfind(name,0)!=0)return false;
+                const char *digits=line.c_str()+std::strlen(name);
+                while(*digits==' '||*digits=='\t')++digits;
+                errno=0;char *end=nullptr;
+                unsigned long long kb=std::strtoull(digits,&end,10);
+                if(end==digits||errno)return false;
+                out=kb;return true;
+            };
+            parse("SwapTotal:",total_kb);
+            parse("SwapFree:",free_kb);
+        }
+        if(total_kb>std::numeric_limits<uint64_t>::max()/1024)
+            return darwin_errno(EOVERFLOW);
+        if(free_kb>total_kb)free_kb=total_kb;
+        swap[0]=total_kb*1024;
+        swap[1]=free_kb*1024;
+        swap[2]=swap[0]-swap[1];
+        value=swap;bytes=sizeof(swap);break;
     }
     case MINE_HARDWARE_PAGE_SIZE: {
         // The host virtual memory page size; every Linux host in scope
@@ -1681,6 +1710,89 @@ int host_proc_pidinfo(int pid, int flavor, uint64_t arg, void *buffer, int buffe
     return size;
 }
 
+int host_proc_pid_rusage(int pid, int flavor, void *buffer) {
+    const auto fail = [](int error) {
+        guest_errno = darwin_errno(error);
+        return -1;
+    };
+    // rusage_info_v0..v6 keep every earlier field at the same offset, so one
+    // 464-byte record can serve every flavor when copied only up to its size.
+    size_t size;
+    switch (flavor) {
+    case 0: size = 96; break;
+    case 1: size = 144; break;
+    case 2: size = 160; break;
+    case 3: size = 232; break;
+    case 4: size = 296; break;
+    case 5: size = 304; break;
+    case 6: size = 464; break;
+    default: return fail(EINVAL);
+    }
+    if (!buffer) return fail(EFAULT);
+    if (pid <= 0) return fail(ESRCH);
+    std::array<std::byte, 464> record{};
+    const auto put = [&](size_t offset, uint64_t value) {
+        if (offset + sizeof(value) <= size)
+            std::memcpy(record.data() + offset, &value, sizeof(value));
+    };
+    const std::string base = "/proc/" + std::to_string(pid);
+    std::ifstream stat(base + "/stat");
+    std::string line;
+    if (!std::getline(stat, line)) return fail(errno ? errno : ESRCH);
+    const auto close = line.rfind(')');
+    if (close == std::string::npos) return fail(EIO);
+    std::istringstream fields(line.substr(close + 1));
+    // Fields 3 through 22: state, ppid, ... minflt (10), utime (14), stime
+    // (15) and starttime (22) are the ones rusage_info reports.
+    uint64_t values[20]{};
+    for (auto &value : values)
+        if (!(fields >> value)) return fail(EIO);
+    static const long ticks = sysconf(_SC_CLK_TCK);
+    if (ticks <= 0) return fail(EIO);
+    const auto ns_per_tick = 1000000000ull / static_cast<uint64_t>(ticks);
+    const uint64_t pageins = values[7];
+    const uint64_t user_ns = values[11] * ns_per_tick;
+    const uint64_t system_ns = values[12] * ns_per_tick;
+    int64_t start_seconds;
+    int32_t start_microseconds;
+    if (const int error = process_birth_time(values[19], start_seconds, start_microseconds))
+        return fail(error);
+    const uint64_t start_ns =
+        static_cast<uint64_t>(start_seconds) * 1000000000ull +
+        static_cast<uint64_t>(start_microseconds) * 1000ull;
+    uint64_t resident = 0;
+    std::ifstream statm(base + "/statm");
+    uint64_t virtual_size, resident_pages;
+    if (statm >> virtual_size >> resident_pages)
+        resident = resident_pages * static_cast<uint64_t>(::sysconf(_SC_PAGESIZE));
+    uint64_t read_bytes = 0, write_bytes = 0;
+    std::ifstream io(base + "/io");
+    std::string key;
+    uint64_t value;
+    while (io >> key >> value) {
+        if (key == "read_bytes:") read_bytes = value;
+        else if (key == "write_bytes:") write_bytes = value;
+    }
+    put(16, user_ns);
+    put(24, system_ns);
+    put(48, pageins);
+    put(64, resident);
+    put(72, resident);
+    put(80, start_ns);
+    put(144, read_bytes);
+    put(152, write_bytes);
+    put(160, user_ns + system_ns);
+    put(216, system_ns);
+    put(224, system_ns);
+    put(232, write_bytes);
+    put(240, resident);
+    put(280, resident);
+    put(304, user_ns);
+    put(312, system_ns);
+    std::memcpy(buffer, record.data(), size);
+    return 0;
+}
+
 int host_proc_pidpath(int pid, void *buffer, uint32_t capacity) {
     if (!buffer) {
         guest_errno = darwin_errno(EFAULT);
@@ -1810,6 +1922,7 @@ uintptr_t process_symbol(const std::string &name) {
     PROCESS("resource_limit", host_resource_limit);
     PROCESS("proc_name", host_proc_name);
     PROCESS("proc_pidinfo", host_proc_pidinfo);
+    PROCESS("proc_pid_rusage", host_proc_pid_rusage);
     PROCESS("proc_pidpath", host_proc_pidpath);
     PROCESS("proc_listpids", host_proc_listpids);
     PROCESS("gethostuuid", host_gethostuuid);

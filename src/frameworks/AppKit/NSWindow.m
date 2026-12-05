@@ -262,6 +262,7 @@ static void warpBitmap(MineWindowWarp warp,NSRect frame,unsigned scale,const uin
     NSArray *_titlebarAccessories;
     BOOL _titlebarAppearsTransparent, _layingOutTitlebarAccessories;
     NSWindowTitleVisibility _titleVisibility;
+    NSTitlebarSeparatorStyle _titlebarSeparatorStyle;
     NSWindowAnimationBehavior _animationBehavior;
     NSViewController *_contentController;
     NSButtonCell *_defaultButtonCell;
@@ -283,7 +284,7 @@ static void warpBitmap(MineWindowWarp warp,NSRect frame,unsigned scale,const uin
     NSTextView *_fieldEditor, *_secureEditor;
     __weak NSView *_initial;
     __weak id<NSWindowDelegate> _delegate;
-    BOOL _visible, _releaseOnClose, _closed, _dirty, _displaying, _updatingToolbar;
+    BOOL _visible, _releaseOnClose, _oneShot, _closed, _dirty, _displaying, _updatingToolbar;
     BOOL _mineSubmittedFrame, _displayInvalidatedOnly, _damageKnown;
     NSUInteger _retainedWidth, _retainedHeight;
     NSRect _damage;
@@ -599,6 +600,12 @@ static void warpBitmap(MineWindowWarp warp,NSRect frame,unsigned scale,const uin
     [self mineLayoutWindowChrome];
     [_toolbar mineLayout];
     self.viewsNeedDisplay=YES;
+}
+- (NSTitlebarSeparatorStyle)titlebarSeparatorStyle { return _titlebarSeparatorStyle; }
+- (void)setTitlebarSeparatorStyle:(NSTitlebarSeparatorStyle)style {
+    if (_titlebarSeparatorStyle == style) return;
+    _titlebarSeparatorStyle = style;
+    self.viewsNeedDisplay = YES;
 }
 - (BOOL)mineUsesContentTitlebar {
     return _titlebarAppearsTransparent&&(_style&NSWindowStyleMaskFullSizeContentView);
@@ -1261,6 +1268,14 @@ static void validateMaximum(NSSize size) {
 - (BOOL)isVisible {
     return _visible;
 }
+/* Public but rarely used setter; SDL drives window visibility through it. */
+- (void)setIsVisible:(BOOL)visible {
+    if (visible) {
+        if (!_visible) [self orderFront:nil];
+    } else if (_visible) {
+        [self orderOut:nil];
+    }
+}
 - (BOOL)isOnActiveSpace {
     int state=mine_window_on_active_space(_number);
     // xdg-shell has no workspace identity. On compositors without a desktop
@@ -1301,6 +1316,9 @@ static void validateMaximum(NSSize size) {
 - (void)setReleasedWhenClosed:(BOOL)value {
     _releaseOnClose = value;
 }
+/* Deprecated on macOS but still used by SDL and older applications. */
+- (BOOL)isOneShot { return _oneShot; }
+- (void)setOneShot:(BOOL)value { _oneShot = value; }
 - (BOOL)canBecomeKeyWindow {
     return (_style & (NSWindowStyleMaskTitled | NSWindowStyleMaskResizable)) != 0;
 }

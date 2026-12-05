@@ -179,7 +179,7 @@ static void invalid(NSString*s){[[NSException exceptionWithName:NSInvalidArgumen
 - (BOOL)allowsNextDrawableTimeout{return _allowsNextDrawableTimeout;}
 - (void)setAllowsNextDrawableTimeout:(BOOL)v{_allowsNextDrawableTimeout=v;}
 - (BOOL)displaySyncEnabled{return _displaySyncEnabled;}
-- (void)setDisplaySyncEnabled:(BOOL)v {if(!v){invalid(@"Mine Wayland Metal presentation currently requires display synchronization");return;}_displaySyncEnabled=YES;}
+- (void)setDisplaySyncEnabled:(BOOL)v {_displaySyncEnabled=v;}
 - (BOOL)presentsWithTransaction{@synchronized(self){return _presentsWithTransaction;}}
 - (void)setPresentsWithTransaction:(BOOL)v {@synchronized(self){_presentsWithTransaction=v;}}
 - (NSUInteger)maximumDrawableCount {

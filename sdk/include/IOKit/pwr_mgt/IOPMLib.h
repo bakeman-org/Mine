@@ -17,6 +17,8 @@ extern const CFStringRef kIOPMAssertionTypeNoDisplaySleep, kIOPMAssertionTypeNoI
 extern const CFStringRef kIOPMAssertionTypePreventSystemSleep;
 extern const CFStringRef kIOPMAssertionTypePreventUserIdleDisplaySleep, kIOPMAssertionTypePreventUserIdleSystemSleep;
 IOReturn IOPMAssertionCreateWithName(CFStringRef, IOPMAssertionLevel, CFStringRef, IOPMAssertionID *);
+IOReturn IOPMAssertionCreateWithDescription(CFStringRef, CFStringRef, CFStringRef, CFStringRef,
+                                            CFStringRef, CFTimeInterval, CFStringRef, IOPMAssertionID *);
 IOReturn IOPMAssertionRelease(IOPMAssertionID);
 IOReturn IOPMCopyAssertionsByProcess(CFDictionaryRef *);
 IOReturn IOPMCopyCPUPowerStatus(CFDictionaryRef *);

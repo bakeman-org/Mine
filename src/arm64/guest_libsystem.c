@@ -205,6 +205,7 @@ int getpid(void) { return mine_host_arm64_getpid(); }
 int getppid(void) { return mine_host_arm64_getppid(); }
 extern int mine_host_arm64_proc_name(int, void *, uint32_t);
 extern int mine_host_arm64_proc_pidinfo(int, int, uint64_t, void *, int);
+extern int mine_host_arm64_proc_pid_rusage(int, int, void *);
 extern int mine_host_arm64_proc_pidpath(int, void *, uint32_t);
 extern int mine_host_arm64_proc_listpids(uint32_t, uint32_t, void *, int);
 int proc_name(int pid, void *buffer, uint32_t buffersize) {
@@ -212,6 +213,9 @@ int proc_name(int pid, void *buffer, uint32_t buffersize) {
 }
 int proc_pidinfo(int pid, int flavor, uint64_t arg, void *buffer, int buffersize) {
     return mine_host_arm64_proc_pidinfo(pid, flavor, arg, buffer, buffersize);
+}
+int proc_pid_rusage(int pid, int flavor, void *buffer) {
+    return mine_host_arm64_proc_pid_rusage(pid, flavor, buffer);
 }
 int proc_pidpath(int pid, void *buffer, uint32_t buffersize) {
     return mine_host_arm64_proc_pidpath(pid, buffer, buffersize);

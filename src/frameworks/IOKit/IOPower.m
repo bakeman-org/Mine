@@ -29,6 +29,12 @@ IOReturn IOPMAssertionCreateWithName(CFStringRef type,IOPMAssertionLevel level,C
     return mine_power_create(kind,level,[(NSString *)name UTF8String],out);
 }
 IOReturn IOPMAssertionRelease(IOPMAssertionID assertion) { return mine_power_release(assertion); }
+IOReturn IOPMAssertionCreateWithDescription(CFStringRef type,CFStringRef name,CFStringRef details,
+    CFStringRef reason,CFStringRef bundle,CFTimeInterval timeout,CFStringRef action,
+    IOPMAssertionID *out) {
+    (void)details;(void)reason;(void)bundle;(void)timeout;(void)action;
+    return IOPMAssertionCreateWithName(type,kIOPMAssertionLevelOn,name,out);
+}
 IOReturn IOPMCopyAssertionsByProcess(CFDictionaryRef *output) {
     if(!output)return kIOReturnBadArgument;
     *output=(CFDictionaryRef)[NSDictionary new];

@@ -2,6 +2,7 @@
 #import <CoreGraphics/CoreGraphics.h>
 #include <math.h>
 #include <pthread.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #import <Foundation/Foundation.h>
@@ -155,6 +156,13 @@ CGError CGGetOnlineDisplayList(uint32_t max, CGDirectDisplayID *ids, uint32_t *c
     list.items = list.local;
     CGError result = kCGErrorFailure;
     if (!mine_visit_displays(collect, &list) && !list.failed) {
+        if (getenv("MINE_TRACE_DISPLAYS")) {
+            fprintf(stderr, "mine: CGGetOnlineDisplayList visit ok count=%lu ids=",
+                    (unsigned long)list.count);
+            for (uint32_t i = 0; i < list.count; ++i)
+                fprintf(stderr, "%u,", list.items[i].id);
+            fprintf(stderr, "\n");
+        }
         *count = ids && max < list.count ? max : list.count;
         if (ids)
             for (uint32_t i = 0; i < *count; ++i) ids[i] = list.items[i].id;
@@ -203,6 +211,9 @@ static void lookup(const struct mine_display_info *info, void *context) {
 CGRect CGDisplayBounds(CGDirectDisplayID id) {
     Query q = {id, CGRectZero};
     mine_visit_displays(lookup, &q);
+    if (getenv("MINE_TRACE_DISPLAYS"))
+        fprintf(stderr, "mine: CGDisplayBounds id=%u -> %gx%g+%g+%g\n", id, q.bounds.size.width,
+                q.bounds.size.height, q.bounds.origin.x, q.bounds.origin.y);
     return q.bounds;
 }
 bool CGDisplayUsesOpenGLAcceleration(CGDirectDisplayID id) {

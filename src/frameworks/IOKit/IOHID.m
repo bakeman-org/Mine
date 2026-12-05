@@ -113,6 +113,54 @@ IOHIDManagerRef IOHIDManagerCreate(CFAllocatorRef allocator, IOOptionBits option
     return (IOHIDManagerRef)[MineIOHIDManager new];
 }
 
+/* IOHIDEventSystem clients enumerate the same host-side HID services the
+ * manager does, which is none. The sensor sources in macmon still construct a
+ * client and ask for its services, so return an empty immutable array and null
+ * events/properties rather than failing the lookup at load time. */
+@interface MineIOHIDEventSystemClient : NSObject
+@property(nonatomic, copy) NSArray *services;
+@end
+@implementation MineIOHIDEventSystemClient
+@end
+
+void *IOHIDEventSystemClientCreate(CFAllocatorRef allocator) {
+    (void)allocator;
+    MineIOHIDEventSystemClient *client = [MineIOHIDEventSystemClient new];
+    client.services = @[];
+    return client;
+}
+
+void IOHIDEventSystemClientSetMatching(void *client, CFDictionaryRef matching) {
+    (void)client;
+    (void)matching;
+}
+
+CFArrayRef IOHIDEventSystemClientCopyServices(void *client) {
+    if (![(id)client isKindOfClass:MineIOHIDEventSystemClient.class]) return NULL;
+    return (CFArrayRef)[((MineIOHIDEventSystemClient *)client).services copy];
+}
+
+void *IOHIDServiceClientCopyEvent(void *service, int64_t type, int32_t options,
+                                  uint64_t timestamp) {
+    (void)service;
+    (void)type;
+    (void)options;
+    (void)timestamp;
+    return NULL;
+}
+
+CFTypeRef IOHIDServiceClientCopyProperty(void *service, CFStringRef key) {
+    (void)service;
+    (void)key;
+    return NULL;
+}
+
+double IOHIDEventGetFloatValue(void *event, int32_t field) {
+    (void)event;
+    (void)field;
+    return 0.0;
+}
+
 CFTypeID IOHIDManagerGetTypeID(void) {
     return (CFTypeID)[MineIOHIDManager class];
 }

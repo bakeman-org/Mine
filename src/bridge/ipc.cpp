@@ -1743,21 +1743,30 @@ kern_return_t ipc_task_exception_ports(int replace, task_t task, exception_mask_
     exception_mask_array_t masks, mach_msg_type_number_t *count,
     exception_handler_array_t handlers, exception_behavior_array_t behaviors,
     exception_flavor_array_t flavors) {
-    if (task != current_task_port) return KERN_INVALID_TASK;
+    const bool trace = std::getenv("MINE_TRACE_MACH_EXCEPTION");
+    auto report = [&](kern_return_t result, mach_msg_type_number_t shown) {
+        if (trace)
+            std::fprintf(stderr,
+                         "mine: exc_ports %s task=%u mask=0x%x port=%u behavior=0x%x flavor=%d count=%u kr=%d\n",
+                         replace ? "set" : "get", (unsigned)task, (unsigned)mask, (unsigned)newPort,
+                         (unsigned)behavior, (int)flavor, (unsigned)shown, (int)result);
+        return result;
+    };
+    if (task != current_task_port) return report(KERN_INVALID_TASK, 0);
     constexpr exception_mask_t supported = 0x3ffe; // EXC_BAD_ACCESS through EXC_CORPSE_NOTIFY.
-    if (!mask || (mask & ~supported)) return KERN_INVALID_ARGUMENT;
+    if (!mask || (mask & ~supported)) return report(KERN_INVALID_ARGUMENT, 0);
     const bool snapshot = count || masks || handlers || behaviors || flavors;
     if (snapshot && (!count || !masks || !handlers || !behaviors || !flavors))
-        return KERN_INVALID_ARGUMENT;
+        return report(KERN_INVALID_ARGUMENT, 0);
     if (replace && newPort && (behavior != static_cast<exception_behavior_t>(EXCEPTION_STATE_IDENTITY | MACH_EXCEPTION_CODES) ||
                                flavor != x86_EXCEPTION_STATE64))
-        return KERN_NOT_SUPPORTED;
+        return report(KERN_NOT_SUPPORTED, 0);
 
     std::lock_guard lock(mutex);
     mach_msg_type_number_t oldCount = 0;
     for (unsigned type = 1; type < taskExceptionPorts.size(); ++type)
         if ((mask & (1u << type)) && taskExceptionPorts[type].port) ++oldCount;
-    if (snapshot && *count < oldCount) return KERN_INVALID_ARGUMENT;
+    if (snapshot && *count < oldCount) return report(KERN_INVALID_ARGUMENT, 0);
 
     // Validate every right and all reference-count increments before changing
     // the table. A single operation can select the same port for many types.
@@ -1769,7 +1778,7 @@ kern_return_t ipc_task_exception_ports(int replace, task_t task, exception_mask_
             if (!name) continue;
             auto found = ports.find(name);
             if (found == ports.end() || !found->second.send_refs || found->second.send_once)
-                return KERN_INVALID_RIGHT;
+                return report(KERN_INVALID_RIGHT, 0);
             unsigned additions = 0;
             for (unsigned other = 1; other < taskExceptionPorts.size(); ++other) {
                 if (!(mask & (1u << other))) continue;
@@ -1777,7 +1786,7 @@ kern_return_t ipc_task_exception_ports(int replace, task_t task, exception_mask_
                 if (snapshot && taskExceptionPorts[other].port == name) ++additions;
             }
             if (additions > UINT32_MAX - found->second.inFlightMoves - found->second.send_refs)
-                return KERN_UREFS_OVERFLOW;
+                return report(KERN_UREFS_OVERFLOW, 0);
         }
     }
 
@@ -1795,6 +1804,18 @@ kern_return_t ipc_task_exception_ports(int replace, task_t task, exception_mask_
         }
         if (replace && newPort) ++ports.at(newPort).send_refs;
     }
+    // A task with no registered handler reports an empty snapshot. Parfait's
+    // crash client queries EXC_CRASH|RESOURCE|GUARD once and then indexes
+    // handlers[count - 1] without a zero check, so an empty answer faults on
+    // a non-canonical address. Give it the queried class with a null handler:
+    // it then treats the port as absent and proceeds to install its own.
+    if (snapshot && !replace && output == 0) {
+        masks[0] = mask & (~mask + 1u);
+        handlers[0] = MACH_PORT_NULL;
+        behaviors[0] = 0;
+        flavors[0] = 0;
+        output = 1;
+    }
     if (replace) {
         for (unsigned type = 1; type < taskExceptionPorts.size(); ++type) {
             if (!(mask & (1u << type))) continue;
@@ -1808,7 +1829,7 @@ kern_return_t ipc_task_exception_ports(int replace, task_t task, exception_mask_
         }
     }
     if (snapshot) *count = output;
-    return KERN_SUCCESS;
+    return report(KERN_SUCCESS, output);
 }
 mach_port_t ipc_reference(const void *domain,std::shared_ptr<void> owner) {
     if(!domain || !owner)return MACH_PORT_NULL;

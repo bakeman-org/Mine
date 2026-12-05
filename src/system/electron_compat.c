@@ -231,12 +231,11 @@ int mkfifo(const char *path, mode_t mode) {
     (void)path; (void)mode; errno = ENOSYS; return -1;
 }
 char *ttyname(int fildes);
+extern int mine_host_pty_name(int, char *, size_t);
+extern int mine_host_ttyname_r(int, char *, size_t);
 char *ptsname_r(int fd, char *buffer, size_t length) {
-    char *name = ttyname(fd);
-    if (!name || !buffer || !length) { errno = EINVAL; return NULL; }
-    strncpy(buffer, name, length - 1);
-    buffer[length - 1] = 0;
-    return buffer;
+    if (!buffer || !length) { errno = EINVAL; return NULL; }
+    return mine_host_pty_name(fd, buffer, length) ? NULL : buffer;
 }
 int mknodat(int fd, const char *path, mode_t mode, dev_t dev) {
     (void)fd; (void)path; (void)mode; (void)dev; errno = ENOSYS; return -1;
@@ -280,11 +279,21 @@ int tcdrain(int fd) { (void)fd; return 0; }
 int tcgetpgrp(int fd) { (void)fd; return (int)getpid(); }
 
 /* pty */
-int posix_openpt(int flags) { (void)flags; errno = ENOSYS; return -1; }
+extern int mine_host_pty_open(int);
+extern int mine_host_pty_name(int, char *, size_t);
+int posix_openpt(int flags) { return mine_host_pty_open(flags); }
+/* Linux devpts hands out an already-unlocked slave, so both are no-ops. */
 int grantpt(int fildes) { (void)fildes; return 0; }
 int unlockpt(int fildes) { (void)fildes; return 0; }
-char *ptsname(int fildes) { (void)fildes; errno = ENOSYS; return NULL; }
-char *ttyname(int fildes) { (void)fildes; errno = ENOSYS; return NULL; }
+char *ptsname(int fildes) {
+    static char buffer[64];
+    return mine_host_pty_name(fildes, buffer, sizeof(buffer)) ? NULL : buffer;
+}
+char *ttyname(int fildes) {
+    static char buffer[4096];
+    if (mine_host_ttyname_r(fildes, buffer, sizeof(buffer))) return NULL;
+    return buffer;
+}
 int openpty(int *amaster, int *aslave, char *name, const void *termp, const void *winp) {
     (void)amaster; (void)aslave; (void)name; (void)termp; (void)winp;
     errno = ENOSYS; return -1;

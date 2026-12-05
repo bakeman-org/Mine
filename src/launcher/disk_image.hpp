@@ -490,6 +490,98 @@ inline bool mount_apfs_partition(const std::string &image, const ImagePartition 
     return directly_mounted(volume);
 }
 
+// The guest maps /Applications onto a per-user directory when the host has no
+// system-wide Applications folder (see bridge/namespace_path.hpp), so
+// installing a disk image copies its bundle there exactly like a Finder drag.
+inline fs::path applications_directory() {
+    struct stat system {};
+    if (::lstat("/Applications", &system) == 0) return "/Applications";
+    const char *data = ::getenv("XDG_DATA_HOME");
+    if (data && data[0] == '/') return fs::path(data) / "mine/Applications";
+    const char *home = ::getenv("HOME");
+    if (home && home[0] == '/') return fs::path(home) / ".local/share/mine/Applications";
+    return {};
+}
+
+// Identifies one version of a disk image by path, size and modification time,
+// so an installed bundle stays in use until the image itself changes.
+inline std::string image_identity(const std::string &image) {
+    struct stat info {};
+    if (::stat(image.c_str(), &info)) return {};
+    return std::to_string((long long)info.st_size) + "-" + std::to_string((long long)info.st_mtime);
+}
+
+inline fs::path install_records(const fs::path &applications) {
+    return applications / ".mine/installed";
+}
+
+// Returns the bundle previously installed from this exact image. Launching it
+// needs neither the mounted volume nor the decoded partition, which is what
+// makes repeated launches of a .dmg fast.
+inline fs::path installed_bundle_for_image(const std::string &image, const fs::path &applications) {
+    if (applications.empty()) return {};
+    const std::string identity = image_identity(image);
+    if (identity.empty()) return {};
+    std::error_code iterated;
+    for (fs::directory_iterator it(install_records(applications), iterated), end;
+         !iterated && it != end; it.increment(iterated)) {
+        if (it->path().extension() != ".plist") continue;
+        if (plist_field(it->path(), "image-path") != image) continue;
+        if (plist_field(it->path(), "image-identity") != identity) continue;
+        const fs::path installed = plist_field(it->path(), "installed-path");
+        std::error_code probe;
+        if (installed.empty() || !fs::is_directory(installed, probe)) continue;
+        verbose_event("image", "reusing installed bundle " + installed.string());
+        return installed;
+    }
+    return {};
+}
+
+// Copies the distributed bundle into the applications directory and records
+// the image it came from. The copy is staged and renamed so a failed install
+// never leaves a half-written bundle behind. An empty result means the caller
+// should keep running from the mounted volume instead.
+inline fs::path install_bundle(const fs::path &bundle, const std::string &image,
+                               const fs::path &applications) {
+    if (applications.empty() || bundle.empty()) return {};
+    const std::string identity = image_identity(image);
+    if (identity.empty()) return {};
+    std::error_code created;
+    fs::create_directories(applications / ".mine", created);
+    if (!fs::is_directory(applications / ".mine")) return {};
+    const fs::path destination = applications / bundle.filename();
+    std::fprintf(stderr, "mine: installing %s ...\n", bundle.filename().string().c_str());
+    std::string pattern = (applications / ".mine/install.XXXXXX").string();
+    std::vector<char> buffer(pattern.begin(), pattern.end());
+    buffer.push_back('\0');
+    if (!::mkdtemp(buffer.data())) return {};
+    const fs::path staging = buffer.data();
+    const fs::path staged = staging / bundle.filename();
+    std::error_code probe;
+    const bool copied = run_helper("/usr/bin/cp", {"-a", "--", bundle.string(), staging.string()}, nullptr) &&
+                        fs::is_directory(staged, probe);
+    if (!copied) {
+        std::error_code ignored;
+        fs::remove_all(staging, ignored);
+        verbose_event("image", "cannot copy " + bundle.string() + " into " + applications.string());
+        return {};
+    }
+    std::error_code replaced;
+    fs::remove_all(destination, replaced);
+    fs::rename(staged, destination, replaced);
+    std::error_code ignored;
+    fs::remove_all(staging, ignored);
+    if (replaced) return {};
+    fs::create_directories(install_records(applications), ignored);
+    const fs::path record = install_records(applications) / (bundle.filename().string() + ".plist");
+    if (!write_plist(record, {{"image-path", image},
+                              {"image-identity", identity},
+                              {"installed-path", destination.string()}}))
+        return {};
+    std::fprintf(stderr, "mine: installed %s\n", destination.string().c_str());
+    return destination;
+}
+
 // The returned path lives inside a mounted volume; every attachment backing it
 // is appended to `attached` so the caller can detach them when it exits.
 inline fs::path resolve_disk_image(const fs::path &input, const fs::path &apfs_helper,

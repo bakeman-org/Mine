@@ -2947,6 +2947,10 @@ bool lower(Emitter &out, uint64_t pc, const Operation &operation, bool pointerAu
         return out.pairAdd(word);
     case Opcode::VectorPairMinMax:
         return false;
+    case Opcode::VectorFixedConvert:
+        return false;
+    case Opcode::VectorFloatingRound:
+        return false;
     case Opcode::VectorWidenShift:
         out.vectorWidenShift(word);
         return true;

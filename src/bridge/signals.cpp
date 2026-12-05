@@ -12,7 +12,10 @@
 #include <array>
 #include <atomic>
 #include <cerrno>
+#include <cstdint>
+#include <cstdio>
 #include <cstring>
+#include <execinfo.h>
 #include <mutex>
 #include <pthread.h>
 #include <poll.h>
@@ -514,6 +517,34 @@ int host_signal_kill(int pid, int signal) {
     int native = pid == ::getpid() ? native_signal_number(signal) : canonical_signal_number(signal);
     if (native < 0)
         return fail(signal == 7 || signal == 29 ? ENOTSUP : EINVAL);
+    if (const char *trace = std::getenv("MINE_TRACE_SIGNALS"))
+        if (trace[0]) {
+            std::fprintf(stderr, "mine: kill pid=%d signal=%d native=%d self=%d\n", pid, signal, native,
+                         pid == ::getpid() || pid == 0 || pid == -1);
+            if (pid == ::getpid()) {
+                void *frames[32];
+                int count = ::backtrace(frames, 32);
+                for (int i = 0; i < count; ++i) {
+                    auto address = (unsigned long long)(uintptr_t)frames[i];
+                    unsigned long long start = 0, end = 0;
+                    char path[512] = "";
+                    std::FILE *maps = std::fopen("/proc/self/maps", "r");
+                    if (maps) {
+                        char line[1024];
+                        while (std::fgets(line, sizeof line, maps)) {
+                            if (std::sscanf(line, "%llx-%llx %*s %*s %*s %*s %511[^\n]", &start, &end, path) >= 2 &&
+                                address >= start && address < end)
+                                break;
+                            start = end = 0;
+                            path[0] = 0;
+                        }
+                        std::fclose(maps);
+                    }
+                    std::fprintf(stderr, "mine: kill_frame %d 0x%llx %s +0x%llx\n", i, address,
+                                 start ? path : "?", start ? address - start : 0);
+                }
+            }
+        }
     int result = ::kill(pid, native);
     if (result < 0)
         fail();

@@ -611,6 +611,15 @@ Operation decode(uint32_t word) {
     // signedness, bit 11 selects min over max, bits 23:22 the element size.
     else if (match(0x9f20f400, 0x0e20a400) && (word >> 22 & 3) != 3)
         op = Opcode::VectorPairMinMax;
+    // SCVTF/UCVTF/FCVTZS/FCVTZU (vector, fixed-point): bit 29 selects
+    // signedness, bit 12 the direction, and immh:immb the element size plus
+    // the fraction bits.
+    else if (match(0x9f80fc00, 0x0f00e400) || match(0x9f80fc00, 0x0f00fc00))
+        op = Opcode::VectorFixedConvert;
+    // FRINTN/FRINTA/FRINTP/FRINTM/FRINTZ/FRINTX/FRINTI (vector). Bits 29, 23
+    // and 12 select the rounding direction; bit 22 the element size.
+    else if (match(0x9f7fef00, 0x0e218800) || match(0x9f7fef00, 0x0e618800))
+        op = Opcode::VectorFloatingRound;
     else if (match(0xffffcc00, 0x4e284800)) op = Opcode::AesRound;
     else if (match(0xffffec00, 0x5e280800) || match(0xffe0cc00, 0x5e000000))
         op = Opcode::Sha1;
@@ -2947,6 +2956,72 @@ void Cpu::execute(const Operation &operation) {
             const int64_t right = sign ? signedField(b, bits) : int64_t(b);
             const uint64_t chosen = uint64_t(minimum ? std::min(left, right) : std::max(left, right));
             result[i * bits / 64] |= (chosen & mask) << (i * bits % 64);
+        }
+        state_.v[d] = result;
+        return;
+    }
+    case Opcode::VectorFixedConvert: {
+        // SCVTF/UCVTF/FCVTZS/FCVTZU (vector, fixed-point): immh:immb names the
+        // element size and the number of fraction bits. Half precision is not
+        // modelled elsewhere, so only 32- and 64-bit lanes are handled.
+        const unsigned immediate = word >> 16 & 0x7f;
+        const unsigned bits = immediate & 0x40 ? 64 : immediate & 0x20 ? 32
+                            : immediate & 0x10 ? 16 : immediate & 0x08 ? 8 : 0;
+        const int fraction = int(2 * bits) - int(immediate);
+        if (bits < 32 || fraction <= 0 || fraction > int(bits)) break;
+        const bool sign = !(word >> 29 & 1), toInteger = word & (1u << 12);
+        const unsigned lanes = (word >> 30 & 1 ? 128 : 64) / bits;
+        const auto mask = lowMask(bits);
+        const auto input = state_.v[n];
+        std::array<uint64_t, 2> result{};
+        for (unsigned i = 0; i < lanes; ++i) {
+            const unsigned offset = i * bits;
+            const uint64_t lane = (input[offset / 64] >> (offset % 64)) & mask;
+            uint64_t converted;
+            if (toInteger) {
+                const double real = bits == 64 ? std::bit_cast<double>(lane)
+                                               : double(std::bit_cast<float>(uint32_t(lane)));
+                converted = floatingToInteger(state_, real, bits, sign, 3, fraction);
+            } else {
+                const int64_t integer = sign ? signedField(lane, bits) : int64_t(lane);
+                converted = bits == 64
+                    ? std::bit_cast<uint64_t>(std::scalbn(double(integer), -fraction))
+                    : uint64_t(std::bit_cast<uint32_t>(std::scalbn(float(integer), -fraction)));
+            }
+            result[offset / 64] |= (converted & mask) << (offset % 64);
+        }
+        state_.v[d] = result;
+        return;
+    }
+    case Opcode::VectorFloatingRound: {
+        // FRINT*: round each lane to an integral value. The three opcode bits
+        // select nearest-even, away from zero, +inf, -inf, zero, exact or the
+        // current (default nearest-even) mode.
+        const unsigned selector = (word >> 29 & 1) << 2 | (word >> 23 & 1) << 1 | (word >> 12 & 1);
+        if (selector == 6) break;
+        const bool f64 = word >> 22 & 1;
+        const unsigned bits = f64 ? 64 : 32;
+        const unsigned lanes = (word >> 30 & 1 ? 128 : 64) / bits;
+        const auto mask = lowMask(bits);
+        const auto input = state_.v[n];
+        std::array<uint64_t, 2> result{};
+        for (unsigned i = 0; i < lanes; ++i) {
+            const unsigned offset = i * bits;
+            const uint64_t lane = (input[offset / 64] >> (offset % 64)) & mask;
+            const double value = f64 ? std::bit_cast<double>(lane)
+                                     : double(std::bit_cast<float>(uint32_t(lane)));
+            double rounded;
+            switch (selector) {
+            case 4: rounded = std::round(value); break;
+            case 2: rounded = std::ceil(value); break;
+            case 1: rounded = std::floor(value); break;
+            case 3: rounded = std::trunc(value); break;
+            default: rounded = __builtin_roundeven(value); break; // N / X / I
+            }
+            if (selector == 5 && rounded != value) state_.fpsr |= 16; // IXC
+            const uint64_t converted = f64 ? std::bit_cast<uint64_t>(rounded)
+                                           : uint64_t(std::bit_cast<uint32_t>(float(rounded)));
+            result[offset / 64] |= (converted & mask) << (offset % 64);
         }
         state_.v[d] = result;
         return;

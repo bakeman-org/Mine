@@ -132,6 +132,10 @@ enum { NSWindowSharingNone=0, NSWindowSharingReadOnly=1, NSWindowSharingReadWrit
 - (NSButton *)standardWindowButton:(NSWindowButton)button;
 @property(nonatomic) BOOL titlebarAppearsTransparent;
 @property NSWindowTitleVisibility titleVisibility;
+typedef NSInteger NSTitlebarSeparatorStyle;
+enum { NSTitlebarSeparatorStyleAutomatic=0, NSTitlebarSeparatorStyleNone=1,
+       NSTitlebarSeparatorStyleLine=2, NSTitlebarSeparatorStyleShadow=3 };
+@property NSTitlebarSeparatorStyle titlebarSeparatorStyle;
 @property NSWindowAnimationBehavior animationBehavior;
 @property(nonatomic,readonly,copy) NSArray<NSTitlebarAccessoryViewController *> *titlebarAccessoryViewControllers;
 - (void)addTitlebarAccessoryViewController:(NSTitlebarAccessoryViewController *)controller;

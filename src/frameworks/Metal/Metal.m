@@ -2029,6 +2029,42 @@ static void encodeRenderPassFence(MTLCommandBuffer *command,BOOL ended,id<MTLFen
         setRenderBufferSlot(&_vertexInputs,index,buffer,offset,nil);
     }
 }
+- (void)setVertexBufferOffset:(NSUInteger)offset atIndex:(NSUInteger)index {
+    if (_ended || index>=RenderBufferSlots) {
+        metalRaise(@"Metal vertex buffer offset requires a valid active encoder binding");
+        return;
+    }
+    if (index==0) {
+        if (!_vertex) {
+            metalRaise(@"Metal vertex buffer offset requires a bound buffer");
+            return;
+        }
+        if (offset>_vertex.length) {
+            metalRaise(@"Metal vertex buffer offset exceeds the bound buffer");
+            return;
+        }
+        _vertexOffset=offset;
+        return;
+    }
+    MineRenderBufferBinding *binding=[_vertexInputs objectForKey:@(index)];
+    if (!binding || !binding->buffer || offset>binding->buffer.length) {
+        metalRaise(@"Metal vertex buffer offset requires a bound buffer");
+        return;
+    }
+    setRenderBufferSlot(&_vertexInputs,index,binding->buffer,offset,nil);
+}
+- (void)setFragmentBufferOffset:(NSUInteger)offset atIndex:(NSUInteger)index {
+    if (_ended || index>=RenderBufferSlots) {
+        metalRaise(@"Metal fragment buffer offset requires a valid active encoder binding");
+        return;
+    }
+    MineRenderBufferBinding *binding=[_fragmentInputs objectForKey:@(index)];
+    if (!binding || !binding->buffer || offset>binding->buffer.length) {
+        metalRaise(@"Metal fragment buffer offset requires a bound buffer");
+        return;
+    }
+    setRenderBufferSlot(&_fragmentInputs,index,binding->buffer,offset,nil);
+}
 - (void)setVertexBytes:(const void *)bytes length:(NSUInteger)length atIndex:(NSUInteger)index {
     if (_ended || index>=RenderBufferSlots || length>RenderInlineLimit || (length && !bytes)) {
         metalRaise(@"Metal vertex bytes require a valid active encoder binding");

@@ -607,6 +607,9 @@ int libraryCreateOptions(uint64_t h,const void *source,size_t length,const mine_
         auto library=cachedLibrary(lookup<Device>(h,Kind::Device),'S',source,length,[&](Library &object){
         auto *library=&object;
         mine_msl_library *raw=nullptr;char text[4096]{};
+        if (std::getenv("MINE_TRACE_MSL")) {
+            std::fprintf(stderr, "mine: MSL source (%zu bytes):\n%.*s\n", length, int(length), static_cast<const char *>(source));
+        }
         int status=mine_msl_parse_library_options(source,length,&compilerOptions,&raw,text,sizeof(text));
         std::unique_ptr<mine_msl_library,decltype(&mine_msl_library_destroy)> parsed(raw,mine_msl_library_destroy);
         if(status)throw Failure{status==MINE_MSL_UNSUPPORTED?MINE_METAL_UNSUPPORTED:MINE_METAL_COMPILE,text};

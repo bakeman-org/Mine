@@ -6,6 +6,53 @@
 #include <math.h>
 NSString *const GCControllerDidConnectNotification=@"GCControllerDidConnectNotification";
 NSString *const GCControllerDidDisconnectNotification=@"GCControllerDidDisconnectNotification";
+const double GCHapticDurationInfinite=INFINITY;
+NSString *const GCHapticsLocalityHandles=@"Handles";
+NSString *const GCHapticsLocalityDefault=@"Default";
+NSString *const GCHapticsLocalityAll=@"All";
+NSString *const GCHapticsLocalityLeftHandle=@"LeftHandle";
+NSString *const GCHapticsLocalityRightHandle=@"RightHandle";
+NSString *const GCHapticsLocalityLeftTrigger=@"LeftTrigger";
+NSString *const GCHapticsLocalityRightTrigger=@"RightTrigger";
+NSString *const GCHapticsLocalityTriggers=@"Triggers";
+/* Standardized input names for GCControllerButtonInput/GCControllerDirectionPad. */
+NSString *const GCInputButtonA=@"Button A";
+NSString *const GCInputButtonB=@"Button B";
+NSString *const GCInputButtonX=@"Button X";
+NSString *const GCInputButtonY=@"Button Y";
+NSString *const GCInputButtonMenu=@"Button Menu";
+NSString *const GCInputButtonOptions=@"Button Options";
+NSString *const GCInputDirectionPad=@"Direction Pad";
+NSString *const GCInputLeftShoulder=@"Left Shoulder";
+NSString *const GCInputRightShoulder=@"Right Shoulder";
+NSString *const GCInputLeftTrigger=@"Left Trigger";
+NSString *const GCInputRightTrigger=@"Right Trigger";
+NSString *const GCInputLeftThumbstick=@"Left Thumbstick";
+NSString *const GCInputRightThumbstick=@"Right Thumbstick";
+NSString *const GCInputLeftThumbstickButton=@"Left Thumbstick Button";
+NSString *const GCInputRightThumbstickButton=@"Right Thumbstick Button";
+NSString *const GCInputDualShockTouchpadButton=@"DualShock Touchpad Button";
+NSString *const GCInputDualShockTouchpadOne=@"DualShock Touchpad One";
+NSString *const GCInputDualShockTouchpadTwo=@"DualShock Touchpad Two";
+NSString *const GCInputXboxPaddleOne=@"Xbox Paddle One";
+NSString *const GCInputXboxPaddleTwo=@"Xbox Paddle Two";
+NSString *const GCInputXboxPaddleThree=@"Xbox Paddle Three";
+NSString *const GCInputXboxPaddleFour=@"Xbox Paddle Four";
+@interface GCColor:NSObject
+@property(nonatomic) float red,green,blue,alpha;
++ (instancetype)colorWithRed:(float)red green:(float)green blue:(float)blue alpha:(float)alpha;
+@end
+@implementation GCColor
++ (instancetype)colorWithRed:(float)red green:(float)green blue:(float)blue alpha:(float)alpha {
+    GCColor *color=[GCColor new];
+    color.red=red;color.green=green;color.blue=blue;color.alpha=alpha;
+    return color;
+}
+@end
+/* macOS GameController re-exports these CoreHaptics identifiers. */
+NSString *const CHHapticEventTypeHapticContinuous=@"HapticContinuous";
+NSString *const CHHapticEventParameterIDHapticIntensity=@"HapticIntensity";
+NSString *const CHHapticDynamicParameterIDHapticIntensityControl=@"HapticIntensityControl";
 @interface MinePadSource:NSObject {@public mine_gamepad_info device;}
 - (float)value:(int)element;
 @end

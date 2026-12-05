@@ -978,8 +978,69 @@ uintptr_t x11_displays_symbol(const std::string &name) {
             return 0;
         });
     if (name == "_mine_host_visit_display_timings")
-        return reinterpret_cast<uintptr_t>(+[](uint32_t, mine_display_timing_visitor, void *) {
-            return -1;
+        return reinterpret_cast<uintptr_t>(+[](uint32_t id, mine_display_timing_visitor visit, void *context) {
+            if (!connect() || !visit)
+                return -1;
+            const uint32_t output = firstOutput();
+            if (!id || id != output)
+                return -1;
+            int major = 0, event = 0;
+            if (!XRRQueryExtension(state.display, &event, &major))
+                return -1;
+            XRRScreenResources *resources = XRRGetScreenResources(state.display, state.root);
+            if (!resources)
+                return -1;
+            XRRCrtcInfo *crtc = resources->ncrtc > 0
+                ? XRRGetCrtcInfo(state.display, resources, resources->crtcs[0]) : nullptr;
+            int monitorCount = 0, width_mm = 0, height_mm = 0;
+            XRRMonitorInfo *monitors = XRRGetMonitors(state.display, state.root, False, &monitorCount);
+            if (monitors && monitorCount > 0) {
+                width_mm = monitors->mwidth;
+                height_mm = monitors->mheight;
+            }
+            if (!width_mm || !height_mm) {
+                width_mm = DisplayWidthMM(state.display, state.screen);
+                height_mm = DisplayHeightMM(state.display, state.screen);
+            }
+            int emitted = 0;
+            for (int i = 0; i < resources->nmode; ++i) {
+                const auto &mode = resources->modes[i];
+                if (mode.width <= 0 || mode.height <= 0)
+                    continue;
+                mine_display_timing timing{};
+                timing.pixel_width = uint32_t(mode.width);
+                timing.pixel_height = uint32_t(mode.height);
+                timing.logical_width = uint32_t(mode.width);
+                timing.logical_height = uint32_t(mode.height);
+                if (mode.hTotal && mode.vTotal)
+                    timing.refresh_millihz = int(double(mode.dotClock) * 1000.0 /
+                                                (double(mode.hTotal) * double(mode.vTotal)));
+                timing.physical_width_mm = uint32_t(width_mm);
+                timing.physical_height_mm = uint32_t(height_mm);
+                timing.current = crtc && crtc->mode == mode.id;
+                // IOGraphics valid, safe, default and native mode flags.
+                timing.io_flags = 3 | (timing.current ? 4 : 0);
+                visit(&timing, context);
+                ++emitted;
+            }
+            if (!emitted) {
+                mine_display_timing timing{};
+                timing.pixel_width = uint32_t(DisplayWidth(state.display, state.screen));
+                timing.pixel_height = uint32_t(DisplayHeight(state.display, state.screen));
+                timing.logical_width = timing.pixel_width;
+                timing.logical_height = timing.pixel_height;
+                timing.physical_width_mm = uint32_t(width_mm);
+                timing.physical_height_mm = uint32_t(height_mm);
+                timing.current = 1;
+                timing.io_flags = 3 | 4;
+                visit(&timing, context);
+            }
+            if (monitors)
+                XRRFreeMonitors(monitors);
+            if (crtc)
+                XRRFreeCrtcInfo(crtc);
+            XRRFreeScreenResources(resources);
+            return 0;
         });
     return 0;
 }
